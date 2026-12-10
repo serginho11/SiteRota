@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>ROTA – 1º BPChq</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --vermelho: #bd1e2d;
+      --preto: #050505;
+      --branco: #fff;
+      --cinza: #cfd0d2;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: var(--cinza);
+      color: var(--branco);
+      font-family: "Roboto Condensed", Arial, sans-serif;
+    }
+
+    header {
+      height: 54px;
+      background: #050505;
+      border-bottom: 3px solid var(--vermelho);
+      display: flex;
+      align-items: center;
+      padding: 0 17%;
+      position: relative;
+      z-index: 10;
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-right: auto;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .marca img {
+      width: 46px;
+      height: 46px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .marca-texto strong {
+      display: block;
+      font-size: 18px;
+      line-height: 17px;
+      font-weight: 900;
+    }
+
+    .marca-texto span {
+      display: block;
+      font-size: 12px;
+      letter-spacing: .5px;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 27px;
+      height: 100%;
+    }
+
+    nav a,
+    .menu-institucional-botao {
+      color: #d8d8d8;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    nav a:hover,
+    .menu-institucional-botao:hover {
+      color: #fff;
+    }
+
+    .menu-institucional {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .menu-institucional-botao {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .menu-institucional-botao .seta {
+      font-size: 12px;
+      transition: transform .2s ease;
+    }
+
+    .menu-institucional.aberto .menu-institucional-botao .seta {
+      transform: rotate(180deg);
+    }
+
+    .submenu-institucional {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: -12px;
+      width: 235px;
+      padding: 4px 0;
+      background: #151515;
+      border: 1px solid #444;
+      border-top: 3px solid var(--vermelho);
+      box-shadow: 0 8px 18px rgba(0,0,0,.45);
+    }
+
+    .menu-institucional:hover .submenu-institucional,
+    .menu-institucional:focus-within .submenu-institucional,
+    .menu-institucional.aberto .submenu-institucional {
+      display: block;
+    }
+
+    .submenu-institucional a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      color: #c9c9c9;
+      font-size: 14px;
+      font-weight: 400;
+      text-transform: none;
+    }
+
+    .submenu-institucional a:hover {
+      background: #292929;
+      color: #fff;
+    }
+
+    .submenu-icone {
+      width: 14px;
+      text-align: center;
+    }
+
+    .portal-topo {
+      height: 40px;
+      display: flex;
+      align-items: center;
+      padding: 0 17px;
+      background: var(--vermelho);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      margin-left: 0;
+    }
+
+    .hero {
+      min-height: calc(100vh - 54px);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      background:
+        linear-gradient(90deg,
+          rgba(0,0,0,1) 0%,
+          rgba(0,0,0,.98) 29%,
+          rgba(0,0,0,.7) 43%,
+          rgba(0,0,0,.35) 65%,
+          rgba(0,0,0,.42) 100%),
+        linear-gradient(rgba(0,0,0,.38), rgba(0,0,0,.38)),
+        url("hero.jpg") center center / cover no-repeat;
+    }
+
+    .conteudo {
+      width: 1270px;
+      max-width: 90%;
+      margin: 0 auto;
+      padding: 40px 0 100px;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
+      max-width: 490px;
+      font-size: clamp(70px, 7vw, 134px);
+      line-height: .9;
+      letter-spacing: -4px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      max-width: 500px;
+      margin-top: 20px;
+      font-size: clamp(26px, 2.5vw, 42px);
+      line-height: 1;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .descricao {
+      max-width: 380px;
+      margin-top: 23px;
+      color: #dedede;
+      font-size: 18px;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    .botoes {
+      display: flex;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .botao {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 24px;
+      text-decoration: none;
+      text-transform: uppercase;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .botao-vermelho { background: var(--vermelho); color: #fff; }
+    .botao-branco { background: #fff; color: #111; }
+
+    .faixa {
+      position: absolute;
+      z-index: 3;
+      left: -2%;
+      bottom: -34px;
+      width: 105%;
+      height: 78px;
+      background: var(--vermelho);
+      transform: rotate(-1.8deg);
+      border-top: 10px solid #f5f5f5;
+    }
+
+    .faixa::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -25px;
+      width: 100%;
+      height: 25px;
+      background: var(--cinza);
+    }
+
+    /* Janela de acesso demonstrativa */
+    .login-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0,0,0,.88);
+    }
+    .login-modal.aberto { display: flex; }
+    .login-caixa {
+      width: min(100%, 390px);
+      padding: 30px;
+      background: #101012;
+      border: 1px solid #343438;
+      border-top: 3px solid var(--vermelho);
+      box-shadow: 0 20px 70px rgba(0,0,0,.6);
+      position: relative;
+    }
+    .login-fechar {
+      position: absolute;
+      top: 10px;
+      right: 13px;
+      border: 0;
+      background: transparent;
+      color: #aaa;
+      font-size: 25px;
+      cursor: pointer;
+    }
+    .login-marca { display:block; width:66px; height:66px; object-fit:contain; margin: 0 auto 14px; }
+    .login-caixa h2 { max-width:none; margin:0; text-align:center; font-size:25px; }
+    .login-subtitulo { margin:8px 0 22px; color:#aaa; text-align:center; font-size:13px; line-height:1.5; }
+    .login-campo { display:block; margin:14px 0; color:#ccc; font-size:13px; font-weight:700; }
+    .login-campo input {
+      width:100%; margin-top:7px; padding:12px 13px; border:1px solid #414146;
+      background:#09090a; color:#fff; font:inherit; outline:none;
+    }
+    .login-campo input:focus { border-color:#bd1e2d; }
+    .login-enviar { width:100%; min-height:45px; margin-top:8px; border:0; background:var(--vermelho); color:#fff; font:900 14px inherit; text-transform:uppercase; cursor:pointer; }
+    .login-aviso { margin-top:15px; color:#999; font-size:11px; line-height:1.5; text-align:center; }
+    .login-erro { min-height:18px; margin-top:8px; color:#ff9b9b; font-size:12px; text-align:center; }
+    .painel-demo {
+      position:fixed; inset:0; z-index:1100; display:none; overflow:auto;
+      background:#0d0d0f; color:#eee; font-family:"Roboto Condensed",Arial,sans-serif;
+    }
+    .painel-demo.aberto { display:block; }
+    .painel-topo { min-height:58px; display:flex; align-items:center; justify-content:space-between; gap:15px; padding:10px 22px; border-bottom:2px solid var(--vermelho); background:#050505; }
+    .painel-identidade { display:flex; align-items:center; gap:10px; font-weight:900; }
+    .painel-identidade img { width:36px; height:36px; object-fit:contain; }
+    .painel-identidade small { display:block; color:#aaa; font-size:10px; font-weight:400; }
+    .painel-sair { padding:9px 13px; border:1px solid #555; background:#171719; color:#fff; cursor:pointer; }
+    .painel-corpo { display:grid; grid-template-columns:220px 1fr; min-height:calc(100vh - 58px); }
+    .painel-menu { padding:20px 13px; border-right:1px solid #333; background:#101012; }
+    .painel-menu strong { display:block; margin:12px 8px 7px; color:#888; font-size:10px; letter-spacing:1px; }
+    .painel-menu span { display:block; padding:9px 8px; color:#ccc; font-size:13px; border-bottom:1px solid #242427; }
+    .menu-grupo { margin:8px 0; border-bottom:1px solid #303034; }
+    .menu-grupo-titulo { display:flex; width:100%; align-items:center; justify-content:space-between; gap:8px; padding:11px 9px; border:0; background:transparent; color:#eee; text-align:left; font:900 12px "Roboto Condensed",Arial,sans-serif; letter-spacing:.7px; cursor:pointer; }
+    .menu-grupo-titulo:hover,.menu-grupo.aberto .menu-grupo-titulo { background:#202024; }
+    .menu-grupo-titulo .seta-menu { color:#999; transition:transform .2s; }
+    .menu-grupo.aberto .seta-menu { transform:rotate(180deg); }
+    .menu-subitens { display:none; padding:2px 0 8px 9px; }
+    .menu-grupo.aberto .menu-subitens { display:block; }
+    .menu-subitem { display:block; width:100%; padding:9px 10px; border:0; border-left:2px solid transparent; background:transparent; color:#bdbdc2; text-align:left; font:13px "Roboto Condensed",Arial,sans-serif; cursor:pointer; }
+    .menu-subitem:hover,.menu-subitem.ativo { border-left-color:var(--vermelho); background:#242427; color:#fff; }
+    .modulo-placeholder { padding:24px; border:1px dashed #555; background:#111113; color:#bbb; font-size:13px; line-height:1.7; }
+    .modulo-placeholder h3 { margin-bottom:8px; color:#fff; font-size:17px; }
+    .painel-conteudo { width:min(1100px,94%); margin:30px auto; }
+    .painel-perfil { display:flex; align-items:center; gap:15px; padding-bottom:22px; border-bottom:1px solid #444; }
+    .painel-selo { width:54px; height:54px; display:grid; place-items:center; border:1px solid #c6a64a; border-radius:50%; color:#e6c35e; font-weight:900; }
+    .painel-perfil h2 { margin:0; font-size:26px; }
+    .painel-perfil p,.painel-nota { color:#aaa; font-size:12px; }
+    .painel-aviso { margin-top:22px; padding:18px; border:1px dashed #555; color:#bbb; font-size:13px; }
+    .painel-cartoes { display:grid; grid-template-columns:2fr 1fr; gap:22px; margin-top:24px; }
+    .painel-card { padding:17px; border-top:1px solid #555; background:#111113; }
+    .painel-card h3 { margin-bottom:13px; font-size:14px; }
+    .painel-card p { color:#aaa; font-size:12px; line-height:1.6; }
+
+
+    /* Painel PM — interface demonstrativa */
+    .pm-topnav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid #343438; margin-bottom:18px; background:#151517; }
+    .pm-nav-item { min-height:64px; padding:8px 5px; border:0; border-right:1px solid #343438; background:transparent; color:#c7c7cb; font:12px "Roboto Condensed",Arial,sans-serif; cursor:pointer; }
+    .pm-nav-item small { display:block; margin-bottom:5px; color:#888; font-size:9px; letter-spacing:.8px; text-transform:uppercase; }
+    .pm-nav-item.ativo,.pm-nav-item:hover { background:var(--vermelho); color:#fff; }
+    .pm-nav-item.ativo small,.pm-nav-item:hover small { color:#f3dfe1; }
+    .pm-page-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; margin:12px 0 16px; }
+    .pm-page-heading h1 { margin:0; font-size:21px; }
+    .pm-muted { color:#999; font-size:11px; }
+    .pm-layout { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(210px,.8fr); gap:18px; }
+    .pm-section-title { margin:0 0 10px; padding-bottom:8px; border-bottom:1px solid #444; font-size:13px; }
+    .pm-empty { min-height:62px; padding:15px; border:1px dashed #4a4a4f; color:#aaa; font-size:12px; }
+    .pm-skeleton { height:8px; width:65%; margin:0 0 9px; background:#252529; }
+    .pm-skeleton:nth-child(2) { width:95%; }.pm-skeleton:nth-child(3) { width:72%; }
+    .pm-person { padding:9px 0; border-bottom:1px solid #333; font-size:11px; }
+    .pm-person strong { display:block; color:#eee; }.pm-person span { color:#999; }
+    .pm-stats { display:grid; grid-template-columns:repeat(4,1fr); margin-top:22px; border-top:1px solid #444; border-left:1px solid #333; }
+    .pm-stat { min-height:66px; padding:10px; border-right:1px solid #333; border-bottom:1px solid #333; }
+    .pm-stat small { display:block; color:#999; font-size:9px; letter-spacing:.7px; }.pm-stat strong { display:block; margin-top:6px; font-size:21px; }
+    .pm-table-wrap { overflow-x:auto; border:1px solid #38383d; }
+    .pm-table { width:100%; border-collapse:collapse; font-size:11px; }
+    .pm-table th { padding:10px 8px; background:#1c1c20; color:#999; text-align:left; font-size:9px; letter-spacing:.8px; }
+    .pm-table td { padding:11px 8px; border-top:1px solid #343438; color:#ccc; }
+    .pm-table tr[data-rso-id] { cursor:pointer; }.pm-table tr[data-rso-id]:hover { background:#1c1c20; }
+    .pm-table tr[data-rso-id].selecionado { background:#211719; box-shadow:inset 3px 0 0 var(--vermelho); }
+    .pm-detail-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .pm-detail-fechar { border:0; background:transparent; color:#aaa; font-size:19px; line-height:1; cursor:pointer; padding:0 2px; }
+    .pm-detail-fechar:hover { color:#fff; }
+    .pm-badge { display:inline-block; padding:4px 7px; background:#64252b; color:#ffdfe1; font-size:10px; font-weight:900; }
+    .pm-detail { padding:14px; border:1px solid #3b3b40; background:#151517; }
+    .pm-detail h2 { margin:4px 0 14px; font-size:17px; }
+    .pm-detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .pm-detail-grid small { display:block; color:#999; font-size:9px; letter-spacing:.7px; }.pm-detail-grid strong { display:block; margin-top:4px; color:#eee; font-size:11px; }
+    .pm-detail-wide { grid-column:1/-1; padding-top:10px; border-top:1px solid #333; }
+    .pm-form { max-width:900px; }
+    .pm-form-section { margin:18px 0 10px; padding-bottom:7px; border-bottom:1px solid #3b3b40; color:#999; font-size:9px; letter-spacing:1px; text-transform:uppercase; }
+    .pm-form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .pm-field { display:flex; flex-direction:column; gap:5px; color:#ddd; font-size:11px; }
+    .pm-field input,.pm-field select,.pm-field textarea { width:100%; min-width:0; padding:9px; border:1px solid #48484d; background:#151517; color:#fff; font:12px "Roboto Condensed",Arial,sans-serif; }
+    .pm-field textarea { min-height:64px; resize:vertical; }
+    .pm-field.full { grid-column:1/-1; }.pm-field.required label::after { content:" *"; color:#e36a72; }
+    .pm-form-actions { display:flex; gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid #333; }
+    .pm-crew { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .pm-notice { padding:10px; margin:12px 0; border-left:3px solid #bd1e2d; background:#1b1718; color:#c9bfc0; font-size:11px; }
+    @media(max-width:900px){.pm-topnav{grid-template-columns:repeat(4,minmax(0,1fr));}.pm-layout{grid-template-columns:1fr;}}
+    @media(max-width:600px){.pm-topnav{grid-template-columns:repeat(2,minmax(0,1fr));}.pm-stats{grid-template-columns:repeat(2,1fr);}.pm-form-grid,.pm-crew{grid-template-columns:1fr 1fr;}.pm-field.full{grid-column:1/-1;}}
+
+    /* Boletim interno — módulo demonstrativo */
+    .menu-link { display:block; width:100%; padding:9px 8px; border:0; border-bottom:1px solid #242427; background:transparent; color:#ccc; text-align:left; font:13px "Roboto Condensed",Arial,sans-serif; cursor:pointer; }
+    .menu-link:hover,.menu-link.ativo { background:#242427; color:#fff; border-left:3px solid var(--vermelho); }
+    .bi-cabecalho { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; padding-bottom:25px; border-bottom:1px solid #444; }
+    .bi-breadcrumb { color:#aaa; font-size:10px; letter-spacing:1px; text-transform:uppercase; margin-bottom:8px; }
+    .bi-titulo { margin:0; font-size:28px; font-weight:900; }
+    .bi-descricao { margin-top:8px; color:#aaa; font-size:13px; max-width:620px; line-height:1.5; }
+    .bi-contador { min-width:70px; padding-left:14px; border-left:1px solid #444; color:#aaa; font-size:10px; letter-spacing:1px; }
+    .bi-contador strong { display:block; margin-top:4px; color:#fff; font-size:25px; }
+    .bi-acoes { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:22px 0 14px; flex-wrap:wrap; }
+    .bi-busca { width:min(100%,390px); padding:11px 12px; border:1px solid #48484d; background:#151517; color:#fff; font:13px inherit; }
+    .bi-botao { border:0; padding:12px 17px; background:var(--vermelho); color:#fff; font:900 13px "Roboto Condensed",Arial,sans-serif; text-transform:uppercase; cursor:pointer; }
+    .bi-botao.secundario { background:#202024; border:1px solid #555; }
+    .bi-vazio { padding:22px 14px; border:1px dashed #555; color:#aaa; font-size:13px; line-height:1.7; }
+    .bi-item { margin-top:12px; padding:16px; border:1px solid #343438; background:#121214; }
+    .bi-item-topo { display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; }
+    .bi-numero { color:#fff; font-size:15px; font-weight:900; }
+    .bi-data { color:#aaa; font-size:12px; }
+    .bi-item p { margin-top:8px; color:#aaa; font-size:12px; }
+    .bi-item-acoes { display:flex; gap:8px; margin-top:13px; }
+    .bi-modal { position:fixed; inset:0; z-index:1300; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(0,0,0,.88); }
+    .bi-modal.aberto { display:flex; }
+    .bi-modal-caixa { width:min(100%,760px); max-height:92vh; overflow:auto; padding:24px; background:#101012; border:1px solid #3b3b40; border-top:3px solid var(--vermelho); box-shadow:0 20px 70px #000; }
+    .bi-modal-topo { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:18px; }
+    .bi-modal-topo h2 { margin:0; font-size:23px; }
+    .bi-fechar { border:0; background:transparent; color:#aaa; font-size:27px; cursor:pointer; }
+    .bi-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .bi-campo { display:block; color:#ccc; font-size:12px; font-weight:700; }
+    .bi-campo input,.bi-campo textarea { display:block; width:100%; margin-top:6px; padding:10px; border:1px solid #414146; background:#09090a; color:#fff; font:13px "Roboto Condensed",Arial,sans-serif; }
+    .bi-campo textarea { min-height:75px; resize:vertical; }
+    .bi-campo.full { grid-column:1/-1; }
+    .bi-preview { margin-top:17px; padding:16px; border:1px solid #45454a; background:#0b0b0d; }
+    .bi-preview small { display:block; margin-bottom:8px; color:#d9b4b4; font-size:10px; font-weight:900; letter-spacing:1px; }
+    .bi-preview h3 { margin:0 0 13px; text-align:center; font-size:14px; line-height:1.5; }
+    .bi-preview p { margin:10px 0; color:#ddd; font-size:12px; line-height:1.55; white-space:pre-wrap; }
+    .bi-preview .marca-demo { margin-top:14px; padding:7px; border:1px dashed #8e333b; color:#ffb4b9; text-align:center; font-size:10px; font-weight:900; letter-spacing:1px; }
+    .bi-modal-acoes { display:flex; justify-content:flex-end; gap:9px; margin-top:18px; flex-wrap:wrap; }
+    .bi-detalhe { white-space:pre-wrap; line-height:1.7; color:#ddd; font-size:13px; }
+    @media(max-width:700px) { .bi-form-grid { grid-template-columns:1fr; } .bi-campo.full { grid-column:auto; } .bi-cabecalho { flex-direction:column; } .bi-modal-caixa { padding:17px; } }
+
+    @media (max-width:700px) {
+      .painel-topo { padding:10px 13px; }
+      .painel-corpo { grid-template-columns:1fr; }
+      .painel-menu { display:grid; grid-template-columns:1fr 1fr; gap:2px; border-right:0; border-bottom:1px solid #333; }
+      .painel-menu strong { grid-column:1/-1; }
+      .painel-cartoes { grid-template-columns:1fr; }
+      .painel-conteudo { margin:20px auto; }
+    }
+
+    @media (max-width: 1100px) {
+      header { padding: 0 5%; }
+      nav { gap: 14px; }
+      nav > a:nth-child(3),
+      nav > a:nth-child(4) { display: none; }
+    }
+
+    @media (max-width: 700px) {
+      header { height: 64px; padding: 0 20px; }
+      .marca-texto span { font-size: 10px; }
+      nav { display: none; }
+      .portal-topo { font-size: 12px; padding: 0 10px; }
+      .hero {
+        min-height: calc(100vh - 64px);
+        background-position: 65% center;
+      }
+      .conteudo {
+        max-width: 88%;
+        padding-top: 30px;
+        padding-bottom: 100px;
+      }
+      h1 { font-size: clamp(62px, 18vw, 100px); letter-spacing: -2px; }
+      h2 { font-size: 28px; }
+      .descricao { font-size: 16px; }
+      .botoes { flex-direction: column; align-items: flex-start; }
+      .botao { width: 100%; max-width: 260px; }
+      .faixa { bottom: -25px; height: 58px; }
+    }
+  
+    /* Ajustes de legibilidade do Boletim Interno */
+    #paginaBoletins .bi-cabecalho { align-items:flex-start; gap:24px; padding:8px 0 28px; }
+    #paginaBoletins .bi-cabecalho > div:first-child { min-width:0; flex:1; }
+    #paginaBoletins .bi-titulo { display:block; max-width:none; margin:0; font-size:30px; line-height:1.2; letter-spacing:0; font-weight:900; white-space:normal; }
+    #paginaBoletins .bi-breadcrumb { margin-bottom:12px; line-height:1.4; }
+    #paginaBoletins .bi-descricao { max-width:760px; margin-top:12px; font-size:14px; line-height:1.65; }
+    #paginaBoletins .bi-acoes { gap:16px; margin:24px 0 18px; }
+    #paginaBoletins .bi-busca { min-height:44px; font-size:14px; }
+    #paginaBoletins .bi-item { margin-top:16px; padding:22px; line-height:1.55; }
+    #paginaBoletins .bi-numero { font-size:17px; line-height:1.4; letter-spacing:.1px; }
+    #paginaBoletins .bi-data { font-size:13px; line-height:1.5; }
+    #paginaBoletins .bi-item p { margin-top:11px; font-size:14px; line-height:1.6; }
+    #paginaBoletins .bi-item-acoes { gap:10px; margin-top:18px; }
+    #paginaBoletins .bi-item-acoes .bi-botao { min-height:42px; padding:11px 18px; }
+    @media(max-width:600px) {
+      #paginaBoletins .bi-cabecalho { gap:14px; }
+      #paginaBoletins .bi-titulo { font-size:25px; }
+      #paginaBoletins .bi-item { padding:16px; }
+      #paginaBoletins .bi-numero { font-size:15px; }
+    }
+
+
+    /* Relatório de Patrulha — módulo demonstrativo */
+    .rp-secao { margin-top:34px; padding-top:26px; border-top:2px solid #45454a; }
+    .rp-cabecalho { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; }
+    .rp-cabecalho h2 { margin:0; max-width:none; font-size:25px; }
+    .rp-cabecalho p { margin-top:8px; max-width:700px; color:#aaa; font-size:13px; line-height:1.6; }
+    .rp-modal { position:fixed; inset:0; z-index:1350; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(0,0,0,.9); }
+    .rp-modal.aberto { display:flex; }
+    .rp-modal-caixa { width:min(100%,820px); max-height:93vh; overflow:auto; padding:24px; background:#101012; border:1px solid #3b3b40; border-top:3px solid var(--vermelho); box-shadow:0 20px 70px #000; }
+    .rp-modal-topo { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:18px; }
+    .rp-modal-topo h2 { margin:0; max-width:none; font-size:23px; }
+    .rp-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .rp-campo { display:block; color:#ccc; font-size:12px; font-weight:700; }
+    .rp-campo input,.rp-campo textarea { display:block; width:100%; margin-top:6px; padding:10px; border:1px solid #414146; background:#09090a; color:#fff; font:13px "Roboto Condensed",Arial,sans-serif; }
+    .rp-campo textarea { min-height:145px; resize:vertical; line-height:1.5; }
+    .rp-campo.full { grid-column:1/-1; }
+    .rp-preview { margin-top:17px; padding:18px; border:1px solid #45454a; background:#0b0b0d; }
+    .rp-preview small { display:block; margin-bottom:10px; color:#d9b4b4; font-size:10px; font-weight:900; letter-spacing:1px; }
+    .rp-preview h3 { margin:0 0 14px; text-align:center; font-size:14px; line-height:1.5; }
+    .rp-preview p { margin:10px 0; color:#ddd; font-size:12px; line-height:1.65; white-space:pre-wrap; }
+    .rp-modal-acoes { display:flex; justify-content:flex-end; gap:9px; margin-top:18px; flex-wrap:wrap; }
+    .rp-detalhe { white-space:pre-wrap; line-height:1.7; color:#ddd; font-size:13px; }
+    @media(max-width:700px) { .rp-form-grid { grid-template-columns:1fr; } .rp-campo.full { grid-column:auto; } .rp-modal-caixa { padding:17px; } .rp-cabecalho { flex-direction:column; } }
+
+    /* Página pública — Galeria mosaico + Comunicados */
+    .secao-galeria {
+      background: #050505;
+      color: #fff;
+      padding: 60px 0 40px;
+    }
+    .secao-galeria .conteudo-secao {
+      width: 1270px;
+      max-width: 94%;
+      margin: 0 auto;
+    }
+    .secao-galeria h2 {
+      max-width: none;
+      margin: 0 0 8px;
+      font-size: clamp(28px, 3vw, 42px);
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #fff;
+      letter-spacing: -1px;
+    }
+    .secao-galeria .sub {
+      margin-bottom: 28px;
+      color: #999;
+      font-size: 15px;
+      font-weight: 400;
+    }
+    .galeria-mosaico {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 8px;
+      min-height: 420px;
+    }
+    .galeria-mosaico .galeria-item {
+      position: relative;
+      overflow: hidden;
+      background: #111;
+      cursor: pointer;
+      min-height: 180px;
+    }
+    .galeria-mosaico .galeria-item:first-child {
+      grid-row: 1 / 3;
+      min-height: 420px;
+    }
+    .galeria-mosaico .galeria-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(0.15) contrast(1.05);
+      transition: transform .4s ease, filter .3s ease;
+    }
+    .galeria-mosaico .galeria-item:hover img {
+      transform: scale(1.04);
+      filter: grayscale(0) contrast(1.08);
+    }
+    .galeria-mosaico .galeria-item .legenda {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 12px 14px;
+      background: linear-gradient(transparent, rgba(0,0,0,.8));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity .25s ease;
+    }
+    .galeria-mosaico .galeria-item:hover .legenda { opacity: 1; }
+    .galeria-vazia {
+      grid-column: 1 / -1;
+      padding: 60px 20px;
+      border: 1px dashed #444;
+      text-align: center;
+      color: #777;
+      font-size: 14px;
+      background: #0d0d0f;
+    }
+    @media (max-width: 900px) {
+      .galeria-mosaico {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto;
+      }
+      .galeria-mosaico .galeria-item:first-child {
+        grid-row: auto;
+        grid-column: 1 / -1;
+        min-height: 280px;
+      }
+    }
+    @media (max-width: 560px) {
+      .galeria-mosaico { grid-template-columns: 1fr; }
+      .galeria-mosaico .galeria-item:first-child { grid-column: auto; min-height: 220px; }
+    }
+
+    .secao-comunicados {
+      background: #0a0a0c;
+      color: #eee;
+      padding: 50px 0 70px;
+      border-top: 1px solid #222;
+    }
+    .secao-comunicados .conteudo-secao {
+      width: 1270px;
+      max-width: 94%;
+      margin: 0 auto;
+    }
+    .secao-comunicados h2 {
+      max-width: none;
+      margin: 0 0 8px;
+      font-size: clamp(26px, 3vw, 36px);
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .secao-comunicados .sub {
+      margin-bottom: 24px;
+      color: #999;
+      font-size: 14px;
+    }
+    .comunicados-lista { display: grid; gap: 12px; }
+    .comunicado-card {
+      padding: 18px 20px;
+      background: #151517;
+      border-left: 4px solid var(--vermelho);
+    }
+    .comunicado-card strong { display: block; margin-bottom: 6px; font-size: 16px; color: #fff; }
+    .comunicado-card p { margin: 0; color: #bbb; font-size: 14px; line-height: 1.5; }
+    .comunicado-card small { display: block; margin-top: 10px; color: #777; font-size: 11px; }
+    .comunicados-vazio {
+      padding: 28px;
+      border: 1px dashed #444;
+      text-align: center;
+      color: #777;
+      background: #111;
+    }
+
+    /* Resultado Operacional (página pública) */
+    .secao-resultado {
+      background: #050505;
+      color: #fff;
+      padding: 72px 0 80px;
+    }
+    .secao-resultado .conteudo-secao {
+      width: 1270px;
+      max-width: 90%;
+      margin: 0 auto;
+    }
+    .secao-resultado h2 {
+      max-width: none;
+      margin: 0 0 10px;
+      font-size: clamp(36px, 5vw, 64px);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -1.5px;
+      color: #fff;
+      line-height: 1;
+    }
+    .secao-resultado .sub {
+      margin-bottom: 48px;
+      color: #aaa;
+      font-size: 15px;
+      font-weight: 400;
+    }
+    .resultado-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-top: 1px solid #333;
+    }
+    .resultado-item {
+      padding: 28px 18px 32px;
+      border-bottom: 1px solid #333;
+      border-right: 1px solid #333;
+    }
+    .resultado-item:nth-child(3n) { border-right: 0; }
+    .resultado-item small {
+      display: block;
+      margin-bottom: 12px;
+      color: #999;
+      font-size: 13px;
+      font-weight: 400;
+    }
+    .resultado-item strong {
+      display: block;
+      font-size: clamp(36px, 4vw, 52px);
+      font-weight: 900;
+      line-height: 1;
+      color: #fff;
+    }
+    @media (max-width: 700px) {
+      .resultado-grid { grid-template-columns: 1fr 1fr; }
+      .resultado-item:nth-child(3n) { border-right: 1px solid #333; }
+      .resultado-item:nth-child(2n) { border-right: 0; }
+    }
+
+    /* Gestão de fotos — P5 */
+    .foto-upload-box {
+      margin: 18px 0 24px;
+      padding: 18px;
+      border: 1px dashed #555;
+      background: #151517;
+    }
+    .foto-upload-box label {
+      display: block;
+      margin-bottom: 10px;
+      color: #ccc;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .foto-upload-box input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #48484d;
+      background: #0d0d0f;
+      color: #eee;
+      font: 13px inherit;
+    }
+    .foto-upload-box input[type="text"] {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      border: 1px solid #48484d;
+      background: #0d0d0f;
+      color: #fff;
+      font: 13px inherit;
+    }
+    .foto-admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    .foto-admin-item {
+      position: relative;
+      border: 1px solid #3b3b40;
+      background: #121214;
+      overflow: hidden;
+    }
+    .foto-admin-item img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      display: block;
+    }
+    .foto-admin-item .foto-info {
+      padding: 10px;
+      font-size: 12px;
+      color: #ccc;
+    }
+    .foto-admin-item .foto-info strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+    .foto-admin-item .btn-remover {
+      margin-top: 8px;
+      width: 100%;
+      padding: 8px;
+      border: 0;
+      background: #5a1f24;
+      color: #ffdfe1;
+      font: 900 11px inherit;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .foto-admin-item .btn-remover:hover { background: var(--vermelho); }
+
+    /* Comunicados — P5 */
+    .com-form {
+      margin: 18px 0 22px;
+      padding: 16px;
+      border: 1px solid #3b3b40;
+      background: #151517;
+    }
+    .com-form label {
+      display: block;
+      margin-bottom: 10px;
+      color: #ccc;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .com-form input, .com-form textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px;
+      border: 1px solid #48484d;
+      background: #0d0d0f;
+      color: #fff;
+      font: 13px "Roboto Condensed", Arial, sans-serif;
+    }
+    .com-form textarea { min-height: 90px; resize: vertical; }
+    .com-lista-admin .bi-item { margin-top: 12px; }
+
+    /* Resultado operacional — edição no painel */
+    .ro-form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .ro-form-grid label {
+      display: block;
+      color: #ccc;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ro-form-grid input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px;
+      border: 1px solid #48484d;
+      background: #0d0d0f;
+      color: #fff;
+      font: 13px inherit;
+    }
+    @media (max-width: 700px) {
+      .ro-form-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <a href="#" class="marca">
+      <img src="logo.webp" alt="Emblema da ROTA">
+      <div class="marca-texto">
+        <strong>ROTA</strong>
+        <span>RONDAS OSTENSIVAS TOBIAS DE AGUIAR</span>
+      </div>
+    </a>
+
+    <nav aria-label="Menu principal">
+      <a href="#">Início</a>
+
+      <div class="menu-institucional" id="menuInstitucional">
+        <button
+          class="menu-institucional-botao"
+          type="button"
+          aria-expanded="false"
+          aria-controls="submenuInstitucional">
+          Institucional <span class="seta">⌄</span>
+        </button>
+
+        <div class="submenu-institucional" id="submenuInstitucional">
+          <a href="#">
+            <span class="submenu-icone">♧</span>
+            Sobre a ROTA
+          </a>
+          <a href="#">
+            <span class="submenu-icone">▤</span>
+            Regulamento interno
+          </a>
+        </div>
+      </div>
+
+      <a href="#">Notícias</a>
+      <a href="#">Diário Oficial</a>
+      <a href="#">Editais</a>
+      <a href="#">Serviços</a>
+    </nav>
+
+    <a href="#portal-pm" class="portal-topo abrir-login">Portal do PM ↗</a>
+  </header>
+
+  <main class="hero">
+    <section class="conteudo">
+      <h1>Polícia<br>Militar</h1>
+
+      <h2>Do Estado de São Paulo</h2>
+
+      <p class="descricao">
+        Governo do Estado de São Paulo. Coragem,<br>
+        disciplina e lealdade.
+      </p>
+
+      <div class="botoes">
+        <a href="#" class="botao botao-vermelho">Serviços ao cidadão</a>
+        <a href="#portal-pm" class="botao botao-branco abrir-login">Portal do PM&nbsp; ↗</a>
+      </div>
+    </section>
+
+    <div class="faixa"></div>
+  </main>
+
+  <!-- Resultado Operacional (página pública) -->
+  <section class="secao-resultado" id="secaoResultadoOperacional">
+    <div class="conteudo-secao">
+      <h2>Resultado Operacional</h2>
+      <p class="sub" id="roSubtitulo">Apreensões e produtividade consolidadas em dezembro de 2026.</p>
+      <div class="resultado-grid">
+        <div class="resultado-item">
+          <small>Drogas apreendidas</small>
+          <strong id="roDrogas">0</strong>
+        </div>
+        <div class="resultado-item">
+          <small>Armamento apreendido</small>
+          <strong id="roArmamento">0</strong>
+        </div>
+        <div class="resultado-item">
+          <small>Munição apreendida</small>
+          <strong id="roMunicao">0</strong>
+        </div>
+        <div class="resultado-item">
+          <small>Bombas apreendidas</small>
+          <strong id="roBombas">0</strong>
+        </div>
+        <div class="resultado-item">
+          <small>Outros ilícitos</small>
+          <strong id="roOutros">0</strong>
+        </div>
+        <div class="resultado-item">
+          <small>Dinheiro apreendido</small>
+          <strong id="roDinheiro">R$ 0</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Galeria mosaico (página pública) -->
+  <section class="secao-galeria" id="secaoGaleria">
+    <div class="conteudo-secao">
+      <h2>Galeria do Batalhão</h2>
+      <p class="sub">Imagens institucionais do 1º BPChq – ROTA</p>
+      <div class="galeria-mosaico" id="galeriaPublica">
+        <div class="galeria-vazia">Nenhuma foto cadastrada ainda.<br>As imagens adicionadas no Portal do PM (P5 · Fotos) aparecerão aqui.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comunicados (página pública) -->
+  <section class="secao-comunicados" id="secaoComunicados">
+    <div class="conteudo-secao">
+      <h2>Comunicados</h2>
+      <p class="sub">Avisos e comunicados oficiais da unidade</p>
+      <div class="comunicados-lista" id="comunicadosPublicos">
+        <div class="comunicados-vazio">Nenhum comunicado publicado no momento.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Acesso demonstrativo: os dados digitados não são enviados nem armazenados. -->
+  <section class="login-modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="tituloLogin">
+    <div class="login-caixa">
+      <button class="login-fechar" id="fecharLogin" type="button" aria-label="Fechar">×</button>
+      <img class="login-marca" src="logo.webp" alt="Emblema ROTA">
+      <h2 id="tituloLogin">ACESSO RESTRITO</h2>
+      <p class="login-subtitulo">Portal do PM · Ambiente demonstrativo<br>Utilize dados fictícios para visualizar o painel.</p>
+      <form id="formLogin" autocomplete="off">
+        <label class="login-campo">Matrícula de demonstração
+          <input id="matriculaDemo" type="text" placeholder="Ex.: 00000" required autocomplete="off">
+        </label>
+        <label class="login-campo">Senha de demonstração
+          <input id="senhaDemo" type="password" placeholder="Digite uma senha fictícia" required autocomplete="new-password">
+        </label>
+        <label class="login-campo">Nome para assinatura (fictício)
+          <input id="nomeDemo" type="text" placeholder="Ex.: Carlos Hank" required autocomplete="off">
+        </label>
+        <label class="login-campo">Posto / função (fictício)
+          <input id="postoDemo" type="text" placeholder="Ex.: Cmt do 1º BPChq - ROTA" required autocomplete="off">
+        </label>
+        <button class="login-enviar" type="submit">Entrar no painel demonstrativo</button>
+        <p class="login-erro" id="loginErro" aria-live="polite"></p>
+      </form>
+      <p class="login-aviso">Demonstração visual independente. Não é um serviço oficial da PMESP. Não informe sua senha real: os campos não são enviados a nenhum servidor.</p>
+    </div>
+  </section>
+
+  <section class="painel-demo" id="painelDemo" aria-label="Painel demonstrativo">
+    <header class="painel-topo">
+      <div class="painel-identidade"><img src="logo.webp" alt=""><div>PORTAL DO PM — DEMONSTRAÇÃO<small>PAINEL ILUSTRATIVO · DADOS FICTÍCIOS</small></div></div>
+      <button class="painel-sair" id="sairPainel" type="button">Sair</button>
+    </header>
+    <div class="painel-corpo">
+      <aside class="painel-menu">
+        <strong>MENU DO PERFIL</strong>
+        <button class="menu-link ativo" id="abrirInicio" type="button">▦ &nbsp; Painel PMESP</button>
+        <button class="menu-link" id="abrirPainelPM" type="button">▤ &nbsp; Painel PM</button>
+        <button class="menu-link" id="abrirBoletins" type="button">▤ &nbsp; Boletim Interno</button>
+        <button class="menu-link" id="abrirRelatorioPatrulha" type="button">▤ &nbsp; Relatório de Patrulha</button>
+
+        <div class="menu-grupo">
+          <button class="menu-grupo-titulo" type="button" aria-expanded="false">P1 · PESSOAL <span class="seta-menu">⌄</span></button>
+          <div class="menu-subitens">
+            <button class="menu-subitem" type="button" data-pagina="hierarquia">Hierarquia</button>
+            <button class="menu-subitem" type="button" data-pagina="transferencia">Transferência</button>
+            <button class="menu-subitem" type="button" data-pagina="ausencia">Ausência</button>
+          </div>
+        </div>
+
+        <div class="menu-grupo">
+          <button class="menu-grupo-titulo" type="button" aria-expanded="false">P3 · PLANEJAMENTO <span class="seta-menu">⌄</span></button>
+          <div class="menu-subitens">
+            <button class="menu-subitem" type="button" data-pagina="mapa-forca">Mapa Força</button>
+          </div>
+        </div>
+
+        <div class="menu-grupo">
+          <button class="menu-grupo-titulo" type="button" aria-expanded="false">P4 · LOGÍSTICA <span class="seta-menu">⌄</span></button>
+          <div class="menu-subitens">
+            <button class="menu-subitem" type="button" data-pagina="estatisticas">Estatísticas</button>
+            <button class="menu-subitem" type="button" data-pagina="apreensoes">Apreensões</button>
+          </div>
+        </div>
+
+        <div class="menu-grupo">
+          <button class="menu-grupo-titulo" type="button" aria-expanded="false">P5 · CCOMSOC <span class="seta-menu">⌄</span></button>
+          <div class="menu-subitens">
+            <button class="menu-subitem" type="button" data-pagina="fotos">Fotos</button>
+            <button class="menu-subitem" type="button" data-pagina="comunicados">Comunicados</button>
+          </div>
+        </div>
+
+      </aside>
+      <main class="painel-conteudo">
+        <section id="painelInicio" data-page-view>
+          <div class="painel-perfil"><div class="painel-selo">ROTA</div><div><p>PAINEL DEMONSTRATIVO › MINHA FICHA</p><h2 id="nomePerfil">USUÁRIO DEMONSTRATIVO</h2><p id="postoPerfil">Perfil fictício · Matrícula: 00000</p></div></div>
+          <div class="painel-aviso">✓ &nbsp; Nenhuma ação pendente neste ambiente de demonstração.</div>
+          <div class="painel-cartoes">
+            <section class="painel-card"><h3>MEUS PROCESSOS (0)</h3><p>Nenhum processo fictício vinculado a este perfil.</p></section>
+            <section class="painel-card"><h3>PUBLICAÇÕES</h3><p>Diário Oficial<br>Boletim Interno<br>Editais da Unidade</p></section>
+          </div>
+        </section>
+        <section id="paginaPainelPM" data-page-view hidden>
+          <nav class="pm-topnav" aria-label="Navegação do Painel PM">
+            <button class="pm-nav-item ativo" type="button" data-pm-tab="situacao"><small>Geral</small>▦<br>Situação</button>
+            <button class="pm-nav-item" type="button" data-pm-tab="rso"><small>Geral</small>▤<br>RSO</button>
+            <button class="pm-nav-item" type="button" data-pm-tab="p4"><small>Seções</small>◇<br>P4 Apreensões</button>
+            <button class="pm-nav-item" type="button" data-pm-tab="medalhas"><small>Seções</small>♜<br>Sugestões de medalha</button>
+          </nav>
+
+          <div id="pmViewSituacao" data-pm-view>
+            <div class="pm-layout">
+              <div>
+                <h3 class="pm-section-title">PENDÊNCIAS DA UNIDADE</h3>
+                <div class="pm-empty"><div class="pm-skeleton"></div><div class="pm-skeleton"></div><div class="pm-skeleton"></div></div>
+                <p class="pm-muted" style="margin-top:100px">Panorama demonstrativo da unidade: efetivo, RSO, apreensões e indicadores registrados neste navegador.</p>
+              </div>
+              <aside>
+                <h3 class="pm-section-title">EFETIVO <span class="pm-muted">(dados fictícios)</span></h3>
+                <div class="pm-person"><strong>Tenente-Coronel PM Carlos Hank</strong><span>Matrícula demonstrativa 14532</span></div>
+                <div class="pm-person"><strong>Major PM Batista Monteiro</strong><span>Matrícula demonstrativa 14664</span></div>
+                <div class="pm-person"><strong>Major PM Gustavo Muniz</strong><span>Matrícula demonstrativa 14828</span></div>
+                <div class="pm-person"><strong>Capitão PM Renan Soares</strong><span>Matrícula demonstrativa 2145</span></div>
+                <p class="pm-muted" style="margin-top:10px">Lista ilustrativa de efetivo.</p>
+              </aside>
+            </div>
+            <div class="pm-stats">
+              <div class="pm-stat"><small>APREENSÕES (P4)</small><strong id="pmStatApreensoes">0</strong></div>
+              <div class="pm-stat"><small>RSOs, 6 MESES</small><strong id="pmStatRsos">0</strong></div>
+              <div class="pm-stat"><small>MDIP, 6 MESES</small><strong>0</strong></div>
+              <div class="pm-stat"><small>TAXA DE MDIP</small><strong>0%</strong></div>
+              <div class="pm-stat"><small>ABORDADOS</small><strong id="pmStatAbordados">0</strong></div>
+              <div class="pm-stat"><small>OCORRÊNCIAS</small><strong id="pmStatOcorrencias">0</strong></div>
+            </div>
+          </div>
+
+          <div id="pmViewRSO" data-pm-view hidden>
+            <div id="pmRsoLista">
+              <div class="pm-page-heading"><div><div class="bi-breadcrumb">GERAL › RSO</div><h1>RSOs REGISTRADOS (<span id="pmTotalRsos">0</span>)</h1></div><button class="bi-botao" type="button" id="pmNovoRso">＋ REGISTRAR RSO</button></div>
+              <div class="pm-layout">
+                <div>
+                  <div class="pm-table-wrap">
+                    <table class="pm-table"><thead><tr><th>RSO</th><th>VIATURA</th><th>PRODUTIVIDADE</th><th>MDIP</th><th>REGISTRADO POR</th></tr></thead><tbody id="pmListaRsos"><tr><td colspan="5">Nenhum RSO registrado neste ambiente demonstrativo.</td></tr></tbody></table>
+                  </div>
+                </div>
+                <aside id="pmRsoDetalhe" class="pm-detail"><div class="pm-muted">Selecione um RSO na tabela para visualizar o relatório.</div></aside>
+              </div>
+            </div>
+
+            <div id="pmRsoFormView" hidden>
+              <div class="pm-page-heading"><div><div class="bi-breadcrumb">GERAL › RSO › NOVO</div><h1>NOVO RSO</h1></div><span class="pm-muted">FORMULÁRIO DEMONSTRATIVO</span></div>
+              <form id="pmFormRso" class="pm-form">
+                <div class="pm-form-section">Turno</div>
+                <div class="pm-form-grid">
+                  <label class="pm-field">Companhia<input name="companhia" placeholder="Ex.: 1ª Cia"></label>
+                  <label class="pm-field">Pelotão<input name="pelotao" placeholder="Ex.: 1º Pelotão"></label>
+                  <label class="pm-field required">Data<input name="data" id="pmRsoData" type="date" required></label>
+                  <label class="pm-field">Prefixo da viatura<input name="prefixo" placeholder="Ex.: M-15116"></label>
+                  <label class="pm-field required">Horário início<input name="inicio" type="time" value="18:00" required></label>
+                  <label class="pm-field">Horário fim<input name="fim" type="time" value="23:00"></label>
+                </div>
+
+                <div class="pm-form-section">Guarnição</div>
+                <div class="pm-crew">
+                  <label class="pm-field required">ENC<input name="enc" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite" required></label>
+                  <label class="pm-field">MOT<input name="mot" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite"></label>
+                  <label class="pm-field">1º AUX<input name="aux1" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite"></label>
+                  <label class="pm-field">2º AUX<input name="aux2" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite"></label>
+                </div>
+                <datalist id="pmEfetivoLista"><option value="Capitão PM Renan Soares"><option value="Subtenente PM Rafael Pinho"><option value="Cabo PM Enzo Tavares"><option value="Soldado PM Bordon Silva"></datalist>
+                <p class="pm-muted">A lista de efetivo é ilustrativa. Os nomes podem ser digitados livremente.</p>
+
+                <div class="pm-form-section">Produtividade</div>
+                <div class="pm-form-grid">
+                  <label class="pm-field">Abordados<input name="abordados" type="number" min="0" value="0"></label>
+                  <label class="pm-field">Presos<input name="presos" type="number" min="0" value="0"></label>
+                  <label class="pm-field">Ocorrências<input name="ocorrencias" type="number" min="0" value="0"></label>
+                  <label class="pm-field">MDIP<input name="mdip" type="number" min="0" value="0"><span class="pm-muted">Morte Decorrente de Intervenção Policial.</span></label>
+                </div>
+
+                <div class="pm-form-section">Registros</div>
+                <div class="pm-form-grid">
+                  <label class="pm-field full">Ilícitos / Apreensões<textarea name="apreensoes" placeholder="Descreva os registros demonstrativos"></textarea></label>
+                  <label class="pm-field full">Veículos Rec/Apr<textarea name="veiculos" placeholder="Informe os veículos recuperados/apreendidos, se houver"></textarea></label>
+                  <label class="pm-field full">BOPMs confeccionados<textarea name="bopms" placeholder="Informe os BOPMs confeccionados"></textarea></label>
+                </div>
+                <div class="pm-notice">Ambiente demonstrativo: utilize apenas informações fictícias. Não insira dados operacionais, pessoais ou sigilosos reais.</div>
+                <div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR RSO</button><button class="bi-botao secundario" id="pmCancelarRso" type="button">CANCELAR</button></div>
+              </form>
+            </div>
+          </div>
+
+          <div id="pmViewPlaceholder" data-pm-view hidden>
+            <div class="bi-breadcrumb" id="pmPlaceholderCrumb">SEÇÕES</div><h1 class="bi-titulo" id="pmPlaceholderTitle">MÓDULO</h1>
+            <p class="bi-descricao">Área demonstrativa do Painel PM.</p>
+            <div class="modulo-placeholder"><h3 id="pmPlaceholderHeading">Módulo em preparação</h3>Esta seção está reservada para desenvolvimento. Os recursos serão adicionados em etapas, utilizando somente dados fictícios neste protótipo.</div>
+          </div>
+        </section>
+        <section id="paginaBoletins" data-page-view hidden>
+          <div class="bi-cabecalho"><div><div class="bi-breadcrumb">PUBLICAÇÕES › BOLETIM INTERNO</div><h1 class="bi-titulo">BOLETIM INTERNO</h1><p class="bi-descricao">Portarias e comunicados internos deste ambiente demonstrativo, com a listagem dos boletins cadastrados localmente.</p></div><div class="bi-contador">PUBLICAÇÕES<strong id="totalBoletins">0</strong></div></div>
+          <div class="bi-acoes"><input class="bi-busca" id="buscaBoletim" type="search" placeholder="Buscar por número, responsável ou texto..."><button class="bi-botao" id="novoBoletim" type="button">＋ Novo boletim</button></div>
+          <div id="listaBoletins"><div class="bi-vazio">▤<br><strong>Nenhum boletim registrado</strong><br>Os boletins criados neste ambiente demonstrativo aparecerão aqui.</div></div>
+
+          <p class="painel-nota" style="margin-top:20px">Os registros ficam salvos somente neste navegador. Este módulo não publica documentos oficiais nem se conecta a sistemas da PMESP.</p>
+        </section>
+
+
+        <section id="paginaRelatorioPatrulha" data-page-view hidden>
+          <div class="bi-breadcrumb">PUBLICAÇÕES › RELATÓRIO DE PATRULHA</div>
+          <div class="rp-secao" style="margin-top:0;padding-top:0;border-top:0">
+          <section class="rp-secao" aria-labelledby="tituloRelatoriosPatrulha">
+            <div class="rp-cabecalho">
+              <div>
+                <div class="bi-breadcrumb">PUBLICAÇÕES › RELATÓRIOS OPERACIONAIS</div>
+                <h2 id="tituloRelatoriosPatrulha">RELATÓRIO DE PATRULHA</h2>
+                <p>Registro das atividades de patrulhamento, composição da equipe, viatura, horários, ocorrências e observações. Os relatórios cadastrados aparecerão nesta área.</p>
+              </div>
+              <button class="bi-botao" id="novoRelatorioPatrulha" type="button">＋ Novo relatório</button>
+            </div>
+            <div class="bi-acoes">
+              <input class="bi-busca" id="buscaRelatorioPatrulha" type="search" placeholder="Buscar por número, equipe, viatura ou ocorrência...">
+              <span class="bi-contador">RELATÓRIOS<strong id="totalRelatoriosPatrulha">0</strong></span>
+            </div>
+            <div id="listaRelatoriosPatrulha"><div class="bi-vazio">▤<br><strong>Nenhum relatório de patrulha registrado</strong><br>Os relatórios criados aparecerão aqui.</div></div>
+          </section>
+
+          </div>
+        </section>
+
+        <section id="paginaHierarquia" data-page-view hidden>
+          <div class="bi-breadcrumb">P1 · PESSOAL › HIERARQUIA</div><h1 class="bi-titulo">HIERARQUIA</h1>
+          <p class="bi-descricao">Área demonstrativa para consulta e organização hierárquica.</p>
+          <div class="modulo-placeholder"><h3>Hierarquia</h3>Este módulo está preparado para receber os níveis hierárquicos, postos, graduações e respectivas informações. Nenhum dado funcional real está cadastrado.</div>
+        </section>
+        <section id="paginaTransferencia" data-page-view hidden>
+          <div class="bi-breadcrumb">P1 · PESSOAL › TRANSFERÊNCIA</div><h1 class="bi-titulo">TRANSFERÊNCIA</h1>
+          <p class="bi-descricao">Área demonstrativa para solicitações e acompanhamento de transferências.</p>
+          <div class="modulo-placeholder"><h3>Transferência</h3>Espaço reservado para formulário de solicitação, origem, destino, justificativa e acompanhamento de status.</div>
+        </section>
+        <section id="paginaAusencia" data-page-view hidden>
+          <div class="bi-breadcrumb">P1 · PESSOAL › AUSÊNCIA</div><h1 class="bi-titulo">AUSÊNCIA</h1>
+          <p class="bi-descricao">Área demonstrativa para registro e consulta de ausências.</p>
+          <div class="modulo-placeholder"><h3>Ausência</h3>Espaço reservado para registrar períodos, motivos e situação de ausências no ambiente demonstrativo.</div>
+        </section>
+        <section id="paginaMapaForca" data-page-view hidden>
+          <div class="bi-breadcrumb">P3 · PLANEJAMENTO › MAPA FORÇA</div><h1 class="bi-titulo">MAPA FORÇA</h1>
+          <p class="bi-descricao">Área demonstrativa de planejamento e visualização do efetivo.</p>
+          <div class="modulo-placeholder"><h3>Mapa Força</h3>Espaço reservado para quadro de efetivo por unidade, equipe ou escala. Não contém dados operacionais reais.</div>
+        </section>
+        <section id="paginaEstatisticas" data-page-view hidden>
+          <div class="bi-breadcrumb">P4 · LOGÍSTICA › ESTATÍSTICAS</div><h1 class="bi-titulo">RESULTADO OPERACIONAL</h1>
+          <p class="bi-descricao">Atualize os números exibidos na seção “Resultado Operacional” da página principal.</p>
+          <div class="com-form">
+            <label>Subtítulo do período
+              <input type="text" id="roInputSubtitulo" placeholder="Ex.: Apreensões e produtividade consolidadas em dezembro de 2026.">
+            </label>
+            <div class="ro-form-grid">
+              <label>Drogas apreendidas
+                <input type="number" id="roInputDrogas" min="0" value="0">
+              </label>
+              <label>Armamento apreendido
+                <input type="number" id="roInputArmamento" min="0" value="0">
+              </label>
+              <label>Munição apreendida
+                <input type="number" id="roInputMunicao" min="0" value="0">
+              </label>
+              <label>Bombas apreendidas
+                <input type="number" id="roInputBombas" min="0" value="0">
+              </label>
+              <label>Outros ilícitos
+                <input type="number" id="roInputOutros" min="0" value="0">
+              </label>
+              <label>Dinheiro apreendido (R$)
+                <input type="number" id="roInputDinheiro" min="0" step="0.01" value="0">
+              </label>
+            </div>
+            <button class="bi-botao" type="button" id="btnSalvarResultado">Salvar resultado operacional</button>
+          </div>
+          <p class="painel-nota">Os valores ficam salvos neste navegador e aparecem imediatamente na página principal.</p>
+        </section>
+        <section id="paginaApreensoes" data-page-view hidden>
+          <div class="bi-breadcrumb">P4 · LOGÍSTICA › APREENSÕES</div><h1 class="bi-titulo">APREENSÕES</h1>
+          <p class="bi-descricao">Área demonstrativa para consulta de registros e relatórios de apreensões.</p>
+          <div class="modulo-placeholder"><h3>Apreensões</h3>Espaço reservado para registros administrativos e estatísticos, sem dados de ocorrências reais.</div>
+        </section>
+        <section id="paginaFotos" data-page-view hidden>
+          <div class="bi-breadcrumb">P5 · CCOMSOC › FOTOS</div><h1 class="bi-titulo">FOTOS DO BATALHÃO</h1>
+          <p class="bi-descricao">Cadastre imagens institucionais. Elas aparecem na Galeria da página principal e no fundo da seção pública.</p>
+          <div class="foto-upload-box">
+            <label>Adicionar foto (somente imagens · ficam salvas neste navegador)
+              <input type="file" id="inputFotoBatalhao" accept="image/*">
+            </label>
+            <label>Legenda / título (opcional)
+              <input type="text" id="legendaFotoBatalhao" placeholder="Ex.: Guarnição em treinamento — Base Aguiar">
+            </label>
+            <button class="bi-botao" type="button" id="btnSalvarFoto" style="margin-top:12px">＋ Adicionar à galeria</button>
+          </div>
+          <div class="bi-acoes" style="margin-top:0">
+            <span class="bi-contador">FOTOS<strong id="totalFotosBatalhao">0</strong></span>
+          </div>
+          <div class="foto-admin-grid" id="listaFotosAdmin">
+            <div class="galeria-vazia" style="grid-column:1/-1;background:#151517;color:#aaa;border-color:#555">Nenhuma foto cadastrada. Selecione uma imagem acima.</div>
+          </div>
+          <p class="painel-nota" style="margin-top:20px">As fotos ficam apenas neste navegador (localStorage). Não são enviadas a nenhum servidor. Use apenas imagens autorizadas e sem dados sensíveis.</p>
+        </section>
+        <section id="paginaComunicados" data-page-view hidden>
+          <div class="bi-breadcrumb">P5 · CCOMSOC › COMUNICADOS</div><h1 class="bi-titulo">COMUNICADOS</h1>
+          <p class="bi-descricao">Publique avisos que aparecerão na página principal, abaixo da Galeria do Batalhão.</p>
+          <div class="com-form">
+            <label>Título
+              <input type="text" id="comTitulo" placeholder="Ex.: Escala de serviço — semana 10">
+            </label>
+            <label>Texto do comunicado
+              <textarea id="comTexto" placeholder="Digite o conteúdo do aviso..."></textarea>
+            </label>
+            <button class="bi-botao" type="button" id="btnSalvarComunicado">Publicar comunicado</button>
+          </div>
+          <div class="bi-acoes" style="margin-top:0">
+            <span class="bi-contador">PUBLICADOS<strong id="totalComunicados">0</strong></span>
+          </div>
+          <div class="com-lista-admin" id="listaComunicadosAdmin">
+            <div class="bi-vazio">Nenhum comunicado publicado.</div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <section class="bi-modal" id="modalBoletim" role="dialog" aria-modal="true" aria-labelledby="tituloModalBoletim">
+    <div class="bi-modal-caixa">
+      <div class="bi-modal-topo"><h2 id="tituloModalBoletim">NOVO BOLETIM INTERNO</h2><button class="bi-fechar" id="fecharModalBoletim" type="button" aria-label="Fechar">×</button></div>
+      <form id="formBoletim">
+        <div class="bi-form-grid">
+          <label class="bi-campo full">Identificação do boletim<input id="biNumero" type="text" readonly></label>
+          <label class="bi-campo full">Cabeçalho institucional<textarea id="biCabecalho" readonly>Quartel do Comando Geral
+Comando de Policiamento de Choque
+1º Batalhão de Polícia de Choque - Rota</textarea></label>
+          <label class="bi-campo full">1ª Parte - Pessoal<textarea id="biParte1" placeholder="Digite o conteúdo desta parte..."></textarea></label>
+          <label class="bi-campo full">2ª Parte - Inteligência Rota<textarea id="biParte2" placeholder="Digite o conteúdo desta parte..."></textarea></label>
+          <label class="bi-campo full">3ª Parte - Operações<textarea id="biParte3" placeholder="Digite o conteúdo desta parte..."></textarea></label>
+          <label class="bi-campo full">4ª Parte - Logística<textarea id="biParte4" placeholder="Digite o conteúdo desta parte..."></textarea></label>
+          <label class="bi-campo full">5ª Parte - Comunicação - Ensino e Instrução<textarea id="biParte5" placeholder="Digite o conteúdo desta parte..."></textarea></label>
+        </div>
+        <div class="bi-preview" id="previewBoletim"><small>PRÉ-VISUALIZAÇÃO · MODELO DEMONSTRATIVO</small><h3 id="previewNumero"></h3><p id="previewTexto"></p><p id="previewData"></p><p id="previewAssinatura"></p><div class="marca-demo">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div></div>
+        <div class="bi-modal-acoes"><button class="bi-botao secundario" id="cancelarBoletim" type="button">Cancelar</button><button class="bi-botao" type="submit">Salvar boletim</button></div>
+      </form>
+    </div>
+  </section>
+
+
+  <section class="bi-modal" id="modalRelatorioPatrulha" role="dialog" aria-modal="true" aria-labelledby="tituloModalRelatorioPatrulha">
+    <div class="bi-modal-caixa">
+      <div class="bi-modal-topo"><h2 id="tituloModalRelatorioPatrulha">NOVO RELATÓRIO DE PATRULHA</h2><button class="bi-fechar" id="fecharModalRelatorioPatrulha" type="button" aria-label="Fechar">×</button></div>
+      <form id="formRelatorioPatrulha">
+        <div class="bi-form-grid">
+          <label class="bi-campo">Data<input id="rpData" type="date" required></label>
+          <label class="bi-campo">VTR<input id="rpVtr" type="text" placeholder="Ex.: 91113" required></label>
+          <label class="bi-campo full">Equipe<input id="rpEquipe" type="text" placeholder="Ex.: 1º Ten Sergio, Sd PM Bordon, Sgt PM Flores e Cb PM Tavares" required></label>
+          <label class="bi-campo">Hora de início<input id="rpInicio" type="time" required></label>
+          <label class="bi-campo">Término<input id="rpTermino" type="time" required></label>
+          <label class="bi-campo full">Ocorrências — histórico cronológico<textarea id="rpOcorrencias" placeholder="Ex.:\nÀs 19h47 - A equipe encontrava-se em organização pela Base Aguiar.\n\nÀs 19h50 - A equipe deslocou-se com destino à área de atuação..." required></textarea></label>
+          <label class="bi-campo full">Observação<textarea id="rpObservacao" placeholder="Ex.: A viatura do Comando 10 Lota encontrava-se em manutenção."></textarea></label>
+        </div>
+        <div class="bi-preview" id="previewRelatorioPatrulha"><small>PRÉ-VISUALIZAÇÃO · RELATÓRIO DE PATRULHA</small><h3 id="rpPreviewCabecalho"></h3><p id="rpPreviewTexto"></p><div class="marca-demo">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div></div>
+        <div class="bi-modal-acoes"><button class="bi-botao secundario" id="cancelarRelatorioPatrulha" type="button">Cancelar</button><button class="bi-botao" type="submit">Salvar relatório</button></div>
+      </form>
+    </div>
+  </section>
+
+  <script>
+    const loginModal = document.getElementById("loginModal");
+    const painelDemo = document.getElementById("painelDemo");
+    const formLogin = document.getElementById("formLogin");
+    const loginErro = document.getElementById("loginErro");
+
+    document.querySelectorAll(".abrir-login").forEach((link) => {
+      link.addEventListener("click", (evento) => {
+        evento.preventDefault();
+        loginModal.classList.add("aberto");
+        document.getElementById("matriculaDemo").focus();
+      });
+    });
+
+    function fecharLogin() {
+      loginModal.classList.remove("aberto");
+      formLogin.reset();
+      loginErro.textContent = "";
+    }
+    document.getElementById("fecharLogin").addEventListener("click", fecharLogin);
+    loginModal.addEventListener("click", (evento) => {
+      if (evento.target === loginModal) fecharLogin();
+    });
+
+    formLogin.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const matricula = document.getElementById("matriculaDemo").value.trim();
+      const senha = document.getElementById("senhaDemo").value;
+      const nome = document.getElementById("nomeDemo").value.trim();
+      const posto = document.getElementById("postoDemo").value.trim();
+      if (!matricula || !senha || !nome || !posto) {
+        loginErro.textContent = "Preencha os campos para abrir a demonstração.";
+        return;
+      }
+      // Dados fictícios permanecem apenas na memória desta sessão; nada é enviado a servidor.
+      usuarioDemo = { matricula, nome, posto };
+      document.getElementById("nomePerfil").textContent = nome.toLocaleUpperCase("pt-BR");
+      document.getElementById("postoPerfil").textContent = `${posto} · Matrícula demonstrativa: ${matricula}`;
+      fecharLogin();
+      painelDemo.classList.add("aberto");
+    });
+    document.getElementById("sairPainel").addEventListener("click", () => {
+      painelDemo.classList.remove("aberto");
+    });
+
+
+    // Identidade fictícia da sessão, utilizada apenas para preencher a assinatura demonstrativa.
+    let usuarioDemo = { nome: "", posto: "", matricula: "" };
+    const chaveBoletins = "rota_demo_boletins_v1";
+    const lerBoletins = () => { try { return JSON.parse(localStorage.getItem(chaveBoletins) || "[]"); } catch { return []; } };
+    const gravarBoletins = (itens) => localStorage.setItem(chaveBoletins, JSON.stringify(itens));
+    const dataAtual = () => new Date().toLocaleDateString("pt-BR", { day:"2-digit", month:"long", year:"numeric" });
+    const dataCompacta = () => { const d=new Date(); return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getFullYear()).slice(-2)}`; };
+    const numeroNovo = () => { const itens=lerBoletins(); const maior=itens.reduce((m,b)=>Math.max(m,Number(b.sequencia)||0),0); const n=maior+1; const d=new Date(); return { sequencia:n, numero:`1BPChq-${String(n).padStart(3,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getFullYear()).slice(-2)}` }; };
+    const modalBoletim=document.getElementById("modalBoletim");
+    const camposPartes=["biParte1","biParte2","biParte3","biParte4","biParte5"];
+    const rotulosPartes=["1ª Parte - Pessoal","2ª Parte - Inteligência Rota","3ª Parte - Operações","4ª Parte - Logística","5ª Parte - Comunicação - Ensino e Instrução"];
+    function textoBoletim(b) { return `Quartel do Comando Geral\nComando de Policiamento de Choque\n1º Batalhão de Polícia de Choque - Rota\n\n${rotulosPartes.map((r,i)=>r+"\n"+(b.partes[i]||"—")).join("\n\n")}`; }
+    function abrirModalBoletim() {
+      const novo=numeroNovo(); document.getElementById("biNumero").value=`Bol Int Nº ${novo.numero}`;
+      camposPartes.forEach(id=>document.getElementById(id).value="");
+      atualizarPreview(); modalBoletim.classList.add("aberto");
+    }
+    function atualizarPreview() {
+      const numero=document.getElementById("biNumero").value;
+      const partes=camposPartes.map(id=>document.getElementById(id).value.trim());
+      document.getElementById("previewNumero").textContent=numero+"\nQuartel do Comando Geral\nComando de Policiamento de Choque\n1º Batalhão de Polícia de Choque - Rota";
+      document.getElementById("previewTexto").textContent=rotulosPartes.map((r,i)=>r+"\n"+(partes[i]||"—")).join("\n\n");
+      document.getElementById("previewData").textContent=`Quartel em São Paulo, ${dataAtual()}`;
+      document.getElementById("previewAssinatura").textContent=`Assina: ${usuarioDemo.nome || "RESPONSÁVEL DEMONSTRATIVO"} | ${usuarioDemo.posto || "Função não informada"}`;
+    }
+    function renderBoletins(filtro="") {
+      const itens=lerBoletins().sort((a,b)=>b.sequencia-a.sequencia);
+      document.getElementById("totalBoletins").textContent=itens.length;
+      const filtrados=itens.filter(b=>(b.numero+" "+b.nome+" "+b.posto+" "+b.partes.join(" ")).toLowerCase().includes(filtro.toLowerCase()));
+      const lista=document.getElementById("listaBoletins");
+      if(!filtrados.length){ lista.innerHTML=`<div class="bi-vazio">▤<br><strong>${itens.length?"Nenhum resultado encontrado":"Nenhum boletim registrado"}</strong><br>${itens.length?"Tente outra busca.":"Os boletins criados neste ambiente demonstrativo aparecerão aqui."}</div>`; return; }
+      lista.innerHTML=filtrados.map(b=>`<article class="bi-item"><div class="bi-item-topo"><div class="bi-numero">Bol Int Nº ${b.numero}</div><div class="bi-data">${b.data}</div></div><p>Assina: ${escapeHTML(b.nome)} | ${escapeHTML(b.posto)}</p><div class="bi-item-acoes"><button class="bi-botao secundario" type="button" data-ver="${b.id}">Visualizar</button></div></article>`).join("");
+      lista.querySelectorAll("[data-ver]").forEach(btn=>btn.addEventListener("click",()=>mostrarDetalhe(btn.dataset.ver)));
+    }
+    function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+    function mostrarDetalhe(id){ const b=lerBoletins().find(x=>x.id===id); if(!b)return; const win=window.open("","_blank"); if(!win){alert("Permita a abertura de nova janela para visualizar o boletim.");return;} win.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Boletim demonstrativo</title><body style="font:16px Arial;max-width:800px;margin:40px auto;line-height:1.6;color:#111;padding:20px"><div style="border:2px dashed #a22;padding:8px;text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div><h3 style="text-align:center">${escapeHTML("Bol Int Nº "+b.numero)}<br>Quartel do Comando Geral<br>Comando de Policiamento de Choque<br>1º Batalhão de Polícia de Choque - Rota</h3><pre style="white-space:pre-wrap;font:15px Arial">${escapeHTML(textoBoletim(b))}</pre><p>Quartel em São Paulo, ${escapeHTML(b.data)}</p><p>Assina: ${escapeHTML(b.nome)} | ${escapeHTML(b.posto)}</p></body></html>`); win.document.close(); }
+
+    // Painel PM / RSO: armazenamento apenas local para prototipagem.
+    const pmRsoStorageKey = "rota_demo_rsos_v1";
+    const pmRsoForm = document.getElementById("pmFormRso");
+    function pmLerRsos() {
+      try { return JSON.parse(localStorage.getItem(pmRsoStorageKey) || "[]"); }
+      catch (_) { return []; }
+    }
+    function pmSalvarRsos(lista) {
+      try { localStorage.setItem(pmRsoStorageKey, JSON.stringify(lista)); }
+      catch (_) { alert("Não foi possível salvar neste navegador. Verifique as configurações de armazenamento."); }
+    }
+    function pmHojeISO() {
+      const agora = new Date();
+      const local = new Date(agora.getTime() - agora.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0,10);
+    }
+    function pmDataBR(iso) {
+      if (!iso) return "";
+      const [ano,mes,dia] = iso.split("-");
+      return `${dia}/${mes}/${ano}`;
+    }
+    function pmProximoNumero() {
+      const ano = new Date().getFullYear();
+      const maior = pmLerRsos().filter(r => r.ano === ano).reduce((n,r)=>Math.max(n,Number(r.sequencia)||0),0);
+      return { ano, sequencia: maior + 1, numero: `RSO-1BPCHQ-ROTA-${String(maior+1).padStart(3,"0")}/${ano}` };
+    }
+    function pmRenderRsos() {
+      const rsos = pmLerRsos().sort((a,b)=>b.sequencia-a.sequencia);
+      document.getElementById("pmTotalRsos").textContent = rsos.length;
+      document.getElementById("pmStatRsos").textContent = rsos.length;
+      document.getElementById("pmStatApreensoes").textContent = rsos.filter(r=>r.apreensoes).length;
+      document.getElementById("pmStatAbordados").textContent = rsos.reduce((n,r)=>n+(Number(r.abordados)||0),0);
+      document.getElementById("pmStatOcorrencias").textContent = rsos.reduce((n,r)=>n+(Number(r.ocorrencias)||0),0);
+      const tbody = document.getElementById("pmListaRsos");
+      if (!rsos.length) {
+        tbody.innerHTML = '<tr><td colspan="5">Nenhum RSO registrado neste ambiente demonstrativo.</td></tr>';
+        document.getElementById("pmRsoDetalhe").innerHTML = '<div class="pm-muted">Nenhum relatório registrado. Clique em “Registrar RSO” para criar o primeiro.</div>';
+        return;
+      }
+      tbody.innerHTML = rsos.map(r=>`<tr data-rso-id="${r.id}"><td><strong>${escapeHTML(r.numero)}</strong><br><span class="pm-muted">${escapeHTML(pmDataBR(r.data))}, ${escapeHTML(r.inicio)} às ${escapeHTML(r.fim || "--:--")}</span></td><td>${escapeHTML(r.prefixo || "—")}</td><td>${escapeHTML(r.abordados)} abordados, ${escapeHTML(r.presos)} presos, ${escapeHTML(r.ocorrencias)} ocorrências</td><td><span class="pm-badge">${escapeHTML(r.mdip)} MDIP</span></td><td>${escapeHTML(r.registradoPor)}</td></tr>`).join("");
+      tbody.querySelectorAll("[data-rso-id]").forEach(row=>row.addEventListener("click",()=>{
+        tbody.querySelectorAll("[data-rso-id]").forEach(item=>item.classList.toggle("selecionado",item===row));
+        pmMostrarDetalhe(row.dataset.rsoId);
+      }));
+      const ultimoSelecionado = tbody.querySelector(`[data-rso-id="${CSS.escape(pmRsoSelecionado || rsos[0].id)}"]`) || tbody.querySelector("[data-rso-id]");
+      if (ultimoSelecionado) {
+        tbody.querySelectorAll("[data-rso-id]").forEach(item=>item.classList.toggle("selecionado",item===ultimoSelecionado));
+        pmMostrarDetalhe(ultimoSelecionado.dataset.rsoId);
+      }
+    }
+    let pmRsoSelecionado = null;
+    function pmFecharDetalheRso() {
+      pmRsoSelecionado = null;
+      const painel = document.getElementById("pmRsoDetalhe");
+      painel.hidden = true;
+      document.querySelectorAll("#pmListaRsos [data-rso-id]").forEach(row=>row.classList.remove("selecionado"));
+    }
+    function pmMostrarDetalhe(id) {
+      const r = pmLerRsos().find(item=>item.id===id);
+      if (!r) return;
+      pmRsoSelecionado = id;
+      const painel = document.getElementById("pmRsoDetalhe");
+      painel.hidden = false;
+      const crew = [["ENC",r.enc],["MOT",r.mot],["1º AUX",r.aux1],["2º AUX",r.aux2]].filter(x=>x[1]);
+      document.getElementById("pmRsoDetalhe").innerHTML = `
+        <div class="pm-detail-head"><div><div class="bi-breadcrumb">RELATÓRIO DE SERVIÇO OPERACIONAL</div><h2>${escapeHTML(r.numero)}</h2></div><button class="pm-detail-fechar" type="button" aria-label="Fechar detalhes" title="Fechar">×</button></div>
+        <div class="pm-detail-grid">
+          <div><small>DATA</small><strong>${escapeHTML(pmDataBR(r.data))}</strong></div><div><small>TURNO</small><strong>${escapeHTML(r.inicio)} às ${escapeHTML(r.fim || "—")}</strong></div>
+          <div><small>COMPANHIA E PELOTÃO</small><strong>${escapeHTML([r.companhia,r.pelotao].filter(Boolean).join(" · ") || "—")}</strong></div><div><small>VIATURA</small><strong>${escapeHTML(r.prefixo || "—")}</strong></div>
+          <div class="pm-detail-wide"><small>GUARNIÇÃO</small>${crew.map(c=>`<div class="pm-person"><strong>${escapeHTML(c[0])}</strong><span>${escapeHTML(c[1])}</span></div>`).join("") || '<p class="pm-muted">Não informada</p>'}</div>
+          <div><small>ABORDADOS</small><strong>${escapeHTML(r.abordados)}</strong></div><div><small>PRESOS</small><strong>${escapeHTML(r.presos)}</strong></div>
+          <div><small>OCORRÊNCIAS</small><strong>${escapeHTML(r.ocorrencias)}</strong></div><div><small>MDIP</small><strong>${escapeHTML(r.mdip)}</strong></div>
+          <div class="pm-detail-wide"><small>ILÍCITOS / APREENSÕES</small><strong>${escapeHTML(r.apreensoes || "—")}</strong></div>
+          <div class="pm-detail-wide"><small>VEÍCULOS REC/APR</small><strong>${escapeHTML(r.veiculos || "—")}</strong></div>
+          <div class="pm-detail-wide"><small>BOPMs CONFECCIONADOS</small><strong>${escapeHTML(r.bopms || "—")}</strong></div>
+          <div class="pm-detail-wide"><small>REGISTRADO POR</small><strong>${escapeHTML(r.registradoPor)}</strong></div>
+        </div>`;
+      painel.querySelector(".pm-detail-fechar").addEventListener("click",pmFecharDetalheRso);
+    }
+    function pmAbrirNovoRso() {
+      pmRsoForm.reset();
+      document.getElementById("pmRsoData").value = pmHojeISO();
+      document.getElementById("pmRsoLista").hidden = true;
+      document.getElementById("pmRsoFormView").hidden = false;
+      document.getElementById("pmRsoFormView").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    function pmVoltarListaRso() {
+      document.getElementById("pmRsoFormView").hidden = true;
+      document.getElementById("pmRsoLista").hidden = false;
+      pmRenderRsos();
+    }
+    function pmSelecionarTab(tab) {
+      document.querySelectorAll("[data-pm-view]").forEach(v=>v.hidden=true);
+      document.querySelectorAll("[data-pm-tab]").forEach(b=>b.classList.toggle("ativo",b.dataset.pmTab===tab));
+      if (tab==="situacao") document.getElementById("pmViewSituacao").hidden=false;
+      else if (tab==="rso") { document.getElementById("pmViewRSO").hidden=false; document.getElementById("pmRsoFormView").hidden=true; document.getElementById("pmRsoLista").hidden=false; pmRenderRsos(); }
+      else {
+        const labels={p1:"P1 PESSOAL",p4:"P4 APREENSÕES",medalhas:"SUGESTÕES DE MEDALHA",boletim:"BOLETIM INTERNO",editais:"EDITAIS",transferencias:"TRANSFERÊNCIAS",os:"OS CONJUNTAS",apoio:"APOIO"};
+        document.getElementById("pmPlaceholderCrumb").textContent="PAINEL PM › "+labels[tab];
+        document.getElementById("pmPlaceholderTitle").textContent=labels[tab];
+        document.getElementById("pmPlaceholderHeading").textContent=labels[tab]+" · EM PREPARAÇÃO";
+        document.getElementById("pmViewPlaceholder").hidden=false;
+      }
+    }
+    document.querySelectorAll("[data-pm-tab]").forEach(btn=>btn.addEventListener("click",()=>pmSelecionarTab(btn.dataset.pmTab)));
+    document.getElementById("pmNovoRso").addEventListener("click",pmAbrirNovoRso);
+    document.getElementById("pmCancelarRso").addEventListener("click",pmVoltarListaRso);
+    pmRsoForm.addEventListener("submit",event=>{
+      event.preventDefault();
+      const dados=Object.fromEntries(new FormData(pmRsoForm).entries());
+      const num=pmProximoNumero();
+      const usuario=usuarioDemo || {nome:"Usuário demonstrativo"};
+      const rso={...dados,id:`rso-${Date.now()}`,ano:num.ano,sequencia:num.sequencia,numero:num.numero,registradoPor:usuario.nome || "Usuário demonstrativo",criadoEm:new Date().toISOString()};
+      const lista=pmLerRsos(); lista.push(rso); pmSalvarRsos(lista);
+      pmVoltarListaRso();
+      alert(`RSO ${num.numero} salvo neste navegador.`);
+    });
+
+    function mostrarPagina(id, botaoAtivo=null) {
+      document.querySelectorAll("[data-page-view]").forEach(secao => secao.hidden = secao.id !== id);
+      document.querySelectorAll(".menu-link,.menu-subitem").forEach(botao => botao.classList.remove("ativo"));
+      if (botaoAtivo) botaoAtivo.classList.add("ativo");
+      if (id === "paginaBoletins") renderBoletins();
+      if (id === "paginaRelatorioPatrulha") rpRender();
+      if (id === "paginaPainelPM") pmSelecionarTab("situacao");
+      if (id === "paginaFotos") renderFotosAdmin();
+      if (id === "paginaComunicados") renderComunicadosAdmin();
+      if (id === "paginaEstatisticas") carregarFormResultado();
+    }
+
+    document.querySelectorAll(".menu-grupo-titulo").forEach(botao => {
+      botao.addEventListener("click", () => {
+        const grupo = botao.closest(".menu-grupo");
+        const aberto = grupo.classList.toggle("aberto");
+        botao.setAttribute("aria-expanded", String(aberto));
+      });
+    });
+
+    const paginasMenu = {
+      "hierarquia":"paginaHierarquia",
+      "transferencia":"paginaTransferencia",
+      "ausencia":"paginaAusencia",
+      "mapa-forca":"paginaMapaForca",
+      "estatisticas":"paginaEstatisticas",
+      "apreensoes":"paginaApreensoes",
+      "fotos":"paginaFotos",
+      "comunicados":"paginaComunicados",
+      "relatorio-patrulha":"paginaRelatorioPatrulha"
+    };
+    document.querySelectorAll(".menu-subitem").forEach(botao => {
+      botao.addEventListener("click", () => mostrarPagina(paginasMenu[botao.dataset.pagina], botao));
+    });
+    document.getElementById("abrirInicio").addEventListener("click", e => mostrarPagina("painelInicio", e.currentTarget));
+    document.getElementById("abrirPainelPM").addEventListener("click", e => mostrarPagina("paginaPainelPM", e.currentTarget));
+    document.getElementById("abrirBoletins").addEventListener("click", e => mostrarPagina("paginaBoletins", e.currentTarget));
+    document.getElementById("abrirRelatorioPatrulha").addEventListener("click", e => mostrarPagina("paginaRelatorioPatrulha", e.currentTarget));
+    document.getElementById("novoBoletim").addEventListener("click",abrirModalBoletim);
+    document.getElementById("fecharModalBoletim").addEventListener("click",()=>modalBoletim.classList.remove("aberto"));
+    document.getElementById("cancelarBoletim").addEventListener("click",()=>modalBoletim.classList.remove("aberto"));
+    modalBoletim.addEventListener("click",e=>{if(e.target===modalBoletim)modalBoletim.classList.remove("aberto");});
+    camposPartes.forEach(id=>document.getElementById(id).addEventListener("input",atualizarPreview));
+    document.getElementById("buscaBoletim").addEventListener("input",e=>renderBoletins(e.target.value));
+    document.getElementById("formBoletim").addEventListener("submit",e=>{
+      e.preventDefault(); const numero=numeroNovo(); const partes=camposPartes.map(id=>document.getElementById(id).value.trim());
+      const boletim={id:`bi-${Date.now()}-${numero.sequencia}`,sequencia:numero.sequencia,numero:numero.numero,partes,nome:usuarioDemo.nome,posto:usuarioDemo.posto,data:dataAtual(),dataISO:new Date().toISOString()};
+      const itens=lerBoletins(); itens.push(boletim); gravarBoletins(itens); modalBoletim.classList.remove("aberto"); renderBoletins(document.getElementById("buscaBoletim").value);
+    });
+
+
+    // Relatório de Patrulha — armazenamento local demonstrativo.
+    const rpStorageKey = "rota_demo_relatorios_patrulha_v1";
+    const rpLer = () => { try { return JSON.parse(localStorage.getItem(rpStorageKey) || "[]"); } catch (_) { return []; } };
+    const rpGravar = itens => localStorage.setItem(rpStorageKey, JSON.stringify(itens));
+    const rpHojeISO = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+    const rpDataBR = iso => { if(!iso)return "—"; const [a,m,d]=iso.split("-"); return `${d}/${m}/${a}`; };
+    const rpProximoNumero = () => { const itens=rpLer(); const n=itens.reduce((m,r)=>Math.max(m,Number(r.sequencia)||0),0)+1; const ano=new Date().getFullYear(); return {sequencia:n,numero:`RP-1BPCHQ-ROTA-${String(n).padStart(3,"0")}/${ano}`}; };
+    const rpModal=document.getElementById("modalRelatorioPatrulha");
+    const rpCampos=["rpData","rpEquipe","rpVtr","rpInicio","rpTermino","rpOcorrencias","rpObservacao"];
+    const rpMeses=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+    function rpDataExtenso(iso) { if(!iso)return ""; const [a,m,d]=iso.split("-"); return `${d}${rpMeses[Number(m)-1]}${a.slice(-2)}`; }
+    function rpHora(hora) { return hora ? hora.replace(":", "h") : ""; }
+    function rpTexto(r) {
+      const cabecalho = `#          SECRETARIA DE SEGURANÇA PÚBLICA
+#                            POLÍCIA MILITAR
+#             Comando de Policiamento de Choque
+#                             1º BPChq - ROTA`;
+      const dados = `#Data: ${rpDataExtenso(r.data)}
+#Equipe: ${r.equipe}
+#VTR: ${r.vtr}
+#Hora de Início: ${rpHora(r.inicio)}
+#Término: ${rpHora(r.termino)}`;
+      return `${cabecalho}
+
+${dados}
+------------------------------------------------------------------------------------------------
+#Ocorrências: Nesta data atuamos no policiamento de ROTA, cumprindo ordem de serviço, com as seguintes novidades:
+
+${r.ocorrencias || "Sem alterações registradas."}
+------------------------------------------------------------------------------------------------
+#Observação: ${r.observacao || "Nada a observar."}`;
+    }
+    function rpAtualizarPreview() {
+      const r={data:document.getElementById("rpData").value,equipe:document.getElementById("rpEquipe").value,vtr:document.getElementById("rpVtr").value,inicio:document.getElementById("rpInicio").value,termino:document.getElementById("rpTermino").value,ocorrencias:document.getElementById("rpOcorrencias").value,observacao:document.getElementById("rpObservacao").value};
+      document.getElementById("rpPreviewCabecalho").textContent="RELATÓRIO DE PATRULHA — 1º BPChq - ROTA";
+      document.getElementById("rpPreviewTexto").textContent=rpTexto(r);
+    }
+    function rpAbrirModal() {
+      document.getElementById("formRelatorioPatrulha").reset();
+      document.getElementById("rpData").value=rpHojeISO();
+      rpAtualizarPreview();
+      rpModal.classList.add("aberto");
+    }
+    function rpRender(filtro="") {
+      const itens=rpLer().sort((a,b)=>b.sequencia-a.sequencia);
+      document.getElementById("totalRelatoriosPatrulha").textContent=itens.length;
+      const filtrados=itens.filter(r=>(r.numero+" "+r.equipe+" "+r.vtr+" "+r.ocorrencias+" "+r.observacao).toLowerCase().includes(filtro.toLowerCase()));
+      const lista=document.getElementById("listaRelatoriosPatrulha");
+      if(!filtrados.length){lista.innerHTML=`<div class="bi-vazio">▤<br><strong>${itens.length?"Nenhum resultado encontrado":"Nenhum relatório de patrulha registrado"}</strong><br>${itens.length?"Tente outra busca.":"Clique em “Novo relatório” para cadastrar."}</div>`;return;}
+      lista.innerHTML=filtrados.map(r=>`<article class="bi-item"><div class="bi-item-topo"><div class="bi-numero">${escapeHTML(r.numero)}</div><div class="bi-data">${escapeHTML(rpDataBR(r.data))} · ${escapeHTML(r.inicio)} às ${escapeHTML(r.termino)}</div></div><p><strong>Equipe:</strong> ${escapeHTML(r.equipe)}<br><strong>VTR:</strong> ${escapeHTML(r.vtr)}</p><div class="bi-item-acoes"><button class="bi-botao secundario" type="button" data-rp-ver="${escapeHTML(r.id)}">Visualizar</button></div></article>`).join("");
+      lista.querySelectorAll("[data-rp-ver]").forEach(btn=>btn.addEventListener("click",()=>rpVisualizar(btn.dataset.rpVer)));
+    }
+    function rpVisualizar(id) {
+      const r=rpLer().find(x=>x.id===id); if(!r)return;
+      const win=window.open("","_blank"); if(!win){alert("Permita a abertura de nova janela para visualizar o relatório.");return;}
+      win.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório de Patrulha</title><body style="font:15px Arial;max-width:850px;margin:35px auto;line-height:1.65;color:#111;padding:20px"><div style="border:2px dashed #a22;padding:8px;text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div><pre style="white-space:pre-wrap;font:15px Arial">${escapeHTML(rpTexto(r))}</pre><p style="text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</p><button onclick="window.print()">Imprimir / Salvar em PDF</button></body></html>`);
+      win.document.close();
+    }
+    document.getElementById("novoRelatorioPatrulha").addEventListener("click",rpAbrirModal);
+    document.getElementById("fecharModalRelatorioPatrulha").addEventListener("click",()=>rpModal.classList.remove("aberto"));
+    document.getElementById("cancelarRelatorioPatrulha").addEventListener("click",()=>rpModal.classList.remove("aberto"));
+    rpModal.addEventListener("click",e=>{if(e.target===rpModal)rpModal.classList.remove("aberto");});
+    rpCampos.forEach(id=>document.getElementById(id).addEventListener("input",rpAtualizarPreview));
+    document.getElementById("buscaRelatorioPatrulha").addEventListener("input",e=>rpRender(e.target.value));
+    document.getElementById("formRelatorioPatrulha").addEventListener("submit",e=>{
+      e.preventDefault();
+      const r={id:`rp-${Date.now()}`,...Object.fromEntries(rpCampos.map(id=>[({rpData:"data",rpEquipe:"equipe",rpVtr:"vtr",rpInicio:"inicio",rpTermino:"termino",rpOcorrencias:"ocorrencias",rpObservacao:"observacao"})[id],document.getElementById(id).value.trim()]))};
+      const n=rpProximoNumero(); r.numero=n.numero; r.sequencia=n.sequencia; r.registradoPor=usuarioDemo.nome||"Usuário demonstrativo";
+      const itens=rpLer(); itens.push(r); rpGravar(itens); rpModal.classList.remove("aberto"); rpRender(document.getElementById("buscaRelatorioPatrulha").value);
+    });
+
+    // ——— Resultado Operacional ———
+    const roStorageKey = "rota_demo_resultado_operacional_v1";
+    const roPadrao = {
+      subtitulo: "Apreensões e produtividade consolidadas em dezembro de 2026.",
+      drogas: 0, armamento: 0, municao: 0, bombas: 0, outros: 0, dinheiro: 0
+    };
+    const roLer = () => {
+      try { return { ...roPadrao, ...JSON.parse(localStorage.getItem(roStorageKey) || "{}") }; }
+      catch (_) { return { ...roPadrao }; }
+    };
+    const roGravar = dados => localStorage.setItem(roStorageKey, JSON.stringify(dados));
+    function formatarDinheiro(v) {
+      const n = Number(v) || 0;
+      return "R$ " + n.toLocaleString("pt-BR", { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+    }
+    function renderResultadoPublico() {
+      const d = roLer();
+      document.getElementById("roSubtitulo").textContent = d.subtitulo || roPadrao.subtitulo;
+      document.getElementById("roDrogas").textContent = String(d.drogas ?? 0);
+      document.getElementById("roArmamento").textContent = String(d.armamento ?? 0);
+      document.getElementById("roMunicao").textContent = String(d.municao ?? 0);
+      document.getElementById("roBombas").textContent = String(d.bombas ?? 0);
+      document.getElementById("roOutros").textContent = String(d.outros ?? 0);
+      document.getElementById("roDinheiro").textContent = formatarDinheiro(d.dinheiro);
+    }
+    function carregarFormResultado() {
+      const d = roLer();
+      document.getElementById("roInputSubtitulo").value = d.subtitulo || "";
+      document.getElementById("roInputDrogas").value = d.drogas ?? 0;
+      document.getElementById("roInputArmamento").value = d.armamento ?? 0;
+      document.getElementById("roInputMunicao").value = d.municao ?? 0;
+      document.getElementById("roInputBombas").value = d.bombas ?? 0;
+      document.getElementById("roInputOutros").value = d.outros ?? 0;
+      document.getElementById("roInputDinheiro").value = d.dinheiro ?? 0;
+    }
+    document.getElementById("btnSalvarResultado").addEventListener("click", () => {
+      const dados = {
+        subtitulo: document.getElementById("roInputSubtitulo").value.trim() || roPadrao.subtitulo,
+        drogas: Number(document.getElementById("roInputDrogas").value) || 0,
+        armamento: Number(document.getElementById("roInputArmamento").value) || 0,
+        municao: Number(document.getElementById("roInputMunicao").value) || 0,
+        bombas: Number(document.getElementById("roInputBombas").value) || 0,
+        outros: Number(document.getElementById("roInputOutros").value) || 0,
+        dinheiro: Number(document.getElementById("roInputDinheiro").value) || 0
+      };
+      roGravar(dados);
+      renderResultadoPublico();
+      alert("Resultado operacional atualizado na página principal.");
+    });
+
+    // ——— Fotos do Batalhão (P5) ———
+    const fotoStorageKey = "rota_demo_fotos_batalhao_v1";
+    const fotoLer = () => { try { return JSON.parse(localStorage.getItem(fotoStorageKey) || "[]"); } catch (_) { return []; } };
+    const fotoGravar = itens => localStorage.setItem(fotoStorageKey, JSON.stringify(itens));
+    let fotoFundoIdx = 0;
+    let fotoFundoTimer = null;
+
+    function renderGaleriaPublica() {
+      const fotos = fotoLer();
+      const grid = document.getElementById("galeriaPublica");
+      if (!fotos.length) {
+        grid.innerHTML = `<div class="galeria-vazia">Nenhuma foto cadastrada ainda.<br>As imagens adicionadas no Portal do PM (P5 · Fotos) aparecerão aqui.</div>`;
+        return;
+      }
+      // Mosaico: primeira foto em destaque (coluna esquerda), demais na grade
+      grid.innerHTML = fotos.map(f => `
+        <article class="galeria-item">
+          <img src="${f.dataUrl}" alt="${escapeHTML(f.legenda || "Foto do batalhão")}" loading="lazy">
+          ${f.legenda ? `<div class="legenda">${escapeHTML(f.legenda)}</div>` : ""}
+        </article>`).join("");
+    }
+
+    function renderFotosAdmin() {
+      const fotos = fotoLer();
+      document.getElementById("totalFotosBatalhao").textContent = fotos.length;
+      const lista = document.getElementById("listaFotosAdmin");
+      if (!fotos.length) {
+        lista.innerHTML = `<div class="galeria-vazia" style="grid-column:1/-1;background:#151517;color:#aaa;border-color:#555">Nenhuma foto cadastrada. Selecione uma imagem acima.</div>`;
+        return;
+      }
+      lista.innerHTML = fotos.map(f => `
+        <article class="foto-admin-item">
+          <img src="${f.dataUrl}" alt="">
+          <div class="foto-info">
+            <strong>${escapeHTML(f.legenda || "Sem legenda")}</strong>
+            <span>${new Date(f.criadoEm).toLocaleDateString("pt-BR")}</span>
+            <button class="btn-remover" type="button" data-foto-id="${f.id}">Remover</button>
+          </div>
+        </article>`).join("");
+      lista.querySelectorAll("[data-foto-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!confirm("Remover esta foto da galeria?")) return;
+          const itens = fotoLer().filter(x => x.id !== btn.dataset.fotoId);
+          fotoGravar(itens);
+          renderFotosAdmin();
+          renderGaleriaPublica();
+        });
+      });
+    }
+
+    document.getElementById("btnSalvarFoto").addEventListener("click", () => {
+      const input = document.getElementById("inputFotoBatalhao");
+      const legenda = document.getElementById("legendaFotoBatalhao").value.trim();
+      const arquivo = input.files && input.files[0];
+      if (!arquivo) { alert("Selecione uma imagem primeiro."); return; }
+      if (!arquivo.type.startsWith("image/")) { alert("O arquivo precisa ser uma imagem."); return; }
+      if (arquivo.size > 4 * 1024 * 1024) { alert("Imagem muito grande. Use arquivos de até 4 MB."); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const fotos = fotoLer();
+        fotos.push({ id: `foto-${Date.now()}`, dataUrl: reader.result, legenda, criadoEm: new Date().toISOString() });
+        try { fotoGravar(fotos); }
+        catch (err) { alert("Não foi possível salvar (espaço do navegador esgotado). Remova fotos antigas ou use imagens menores."); return; }
+        input.value = "";
+        document.getElementById("legendaFotoBatalhao").value = "";
+        renderFotosAdmin();
+        renderGaleriaPublica();
+        alert("Foto adicionada à galeria.");
+      };
+      reader.readAsDataURL(arquivo);
+    });
+
+    // ——— Comunicados (P5) ———
+    const comStorageKey = "rota_demo_comunicados_v1";
+    const comLer = () => { try { return JSON.parse(localStorage.getItem(comStorageKey) || "[]"); } catch (_) { return []; } };
+    const comGravar = itens => localStorage.setItem(comStorageKey, JSON.stringify(itens));
+
+    function renderComunicadosPublicos() {
+      const itens = comLer().sort((a, b) => new Date(b.criadoEm) - new Date(a.criadoEm));
+      const box = document.getElementById("comunicadosPublicos");
+      if (!itens.length) {
+        box.innerHTML = `<div class="comunicados-vazio">Nenhum comunicado publicado no momento.</div>`;
+        return;
+      }
+      box.innerHTML = itens.map(c => `
+        <article class="comunicado-card">
+          <strong>${escapeHTML(c.titulo)}</strong>
+          <p>${escapeHTML(c.texto)}</p>
+          <small>${new Date(c.criadoEm).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}</small>
+        </article>`).join("");
+    }
+
+    function renderComunicadosAdmin() {
+      const itens = comLer().sort((a, b) => new Date(b.criadoEm) - new Date(a.criadoEm));
+      document.getElementById("totalComunicados").textContent = itens.length;
+      const lista = document.getElementById("listaComunicadosAdmin");
+      if (!itens.length) {
+        lista.innerHTML = `<div class="bi-vazio">Nenhum comunicado publicado.</div>`;
+        return;
+      }
+      lista.innerHTML = itens.map(c => `
+        <article class="bi-item">
+          <div class="bi-item-topo">
+            <div class="bi-numero">${escapeHTML(c.titulo)}</div>
+            <div class="bi-data">${new Date(c.criadoEm).toLocaleDateString("pt-BR")}</div>
+          </div>
+          <p>${escapeHTML(c.texto)}</p>
+          <div class="bi-item-acoes">
+            <button class="bi-botao secundario" type="button" data-com-id="${c.id}">Remover</button>
+          </div>
+        </article>`).join("");
+      lista.querySelectorAll("[data-com-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!confirm("Remover este comunicado?")) return;
+          const restantes = comLer().filter(x => x.id !== btn.dataset.comId);
+          comGravar(restantes);
+          renderComunicadosAdmin();
+          renderComunicadosPublicos();
+        });
+      });
+    }
+
+    document.getElementById("btnSalvarComunicado").addEventListener("click", () => {
+      const titulo = document.getElementById("comTitulo").value.trim();
+      const texto = document.getElementById("comTexto").value.trim();
+      if (!titulo || !texto) { alert("Preencha título e texto."); return; }
+      const itens = comLer();
+      itens.push({ id: `com-${Date.now()}`, titulo, texto, criadoEm: new Date().toISOString() });
+      comGravar(itens);
+      document.getElementById("comTitulo").value = "";
+      document.getElementById("comTexto").value = "";
+      renderComunicadosAdmin();
+      renderComunicadosPublicos();
+      alert("Comunicado publicado na página principal.");
+    });
+
+    // Inicializa seções públicas
+    renderResultadoPublico();
+    renderGaleriaPublica();
+    renderComunicadosPublicos();
+
+    const menuInstitucional = document.getElementById("menuInstitucional");
+    const botaoInstitucional = menuInstitucional.querySelector("button");
+
+    botaoInstitucional.addEventListener("click", () => {
+      const aberto = menuInstitucional.classList.toggle("aberto");
+      botaoInstitucional.setAttribute("aria-expanded", String(aberto));
+    });
+
+    document.addEventListener("click", (evento) => {
+      if (!menuInstitucional.contains(evento.target)) {
+        menuInstitucional.classList.remove("aberto");
+        botaoInstitucional.setAttribute("aria-expanded", "false");
+      }
+    });
+  </script>
+</body>
+</html>
