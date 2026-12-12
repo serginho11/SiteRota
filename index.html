@@ -909,6 +909,9 @@
   </header>
 
   <main class="hero">
+    <!-- Camadas do slideshow: ficam atrás do conteúdo e recebem as fotos da Galeria -->
+    <div class="hero-fundo ativo" id="heroFundoA" aria-hidden="true"></div>
+    <div class="hero-fundo" id="heroFundoB" aria-hidden="true"></div>
     <section class="conteudo">
       <h1>1º BPChq </h1>
 
@@ -1913,8 +1916,8 @@ ${r.ocorrencias || "Sem alterações registradas."}
     function renderGaleriaPublica() {
       const fotos = fotoLer();
       const grid = document.getElementById("galeriaPublica");
-      atualizarFundoGaleria();
       if (!fotos.length) {
+        atualizarFundoGaleria();
         grid.innerHTML = `<div class="galeria-vazia">Nenhuma foto cadastrada ainda.<br>As imagens adicionadas no Portal do PM (P5 · Fotos) aparecerão aqui.</div>`;
         return;
       }
