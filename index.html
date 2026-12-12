@@ -1021,8 +1021,8 @@
       <h2 id="tituloLogin">ACESSO RESTRITO</h2>
       <p class="login-subtitulo">Portal do PM · Acesso restrito<br>Entre com sua matrícula e senha cadastradas.</p>
       <form id="formLogin" autocomplete="off">
-        <label class="login-campo">Usuário
-          <input id="matriculaDemo" type="text" placeholder="Digite seu usuário de acesso" required autocomplete="username">
+        <label class="login-campo">Matrícula
+          <input id="matriculaDemo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Ex.: 012345" required autocomplete="username">
         </label>
         <label class="login-campo">Senha
           <input id="senhaDemo" type="password" placeholder="Digite sua senha" required autocomplete="current-password">
@@ -1403,8 +1403,8 @@ Comando de Policiamento de Choque
   <script>
     // Configuração pública do Supabase. A chave publishable pode ficar no navegador;
     // NUNCA coloque a service_role aqui.
-    const SUPABASE_URL = "https://yytkfrxkbbjujknnzhbl.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LphnYaTIsuOz0xkKafP0OA_jy92ohwQ";
+    const SUPABASE_URL = "https://gdxpfkyrqnbwfmswjnfr.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HHqUBnQpOX-mkEUHHmuGXw_9SCyG0fl";
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     // Ativação segura do primeiro administrador: o código é validado no servidor.
@@ -1490,8 +1490,8 @@ Comando de Policiamento de Choque
       const senha = document.getElementById("senhaDemo").value;
       const botaoEntrar = document.getElementById("btnEntrar");
 
-      if (!matricula) {
-        loginErro.textContent = "Digite seu usuário de acesso.";
+      if (!/^[0-9]{6}$/.test(matricula)) {
+        loginErro.textContent = "A matrícula deve conter exatamente 6 números.";
         return;
       }
       if (!senha) {
@@ -1499,9 +1499,9 @@ Comando de Policiamento de Choque
         return;
       }
 
-      // Compatibilidade com o sistema de autenticação original do ROTA:
-      // usuários existentes entram com seu login + @rota.local (ou e-mail completo).
-      const emailInterno = matricula.includes("@") ? matricula : `${matricula.toLowerCase()}@rota.local`;
+      // A conta Auth é criada pelo administrador/back-end com este e-mail interno.
+      // O policial continua entrando somente com matrícula e senha.
+      const emailInterno = `${matricula}@login.rota.local`;
       botaoEntrar.disabled = true;
       botaoEntrar.textContent = "Verificando acesso...";
 
@@ -1514,28 +1514,28 @@ Comando de Policiamento de Choque
 
         const { data: perfil, error: perfilError } = await supabaseClient
           .from("profiles")
-          .select("id, display_name, role, active")
+          .select("id, matricula, nome_completo, funcao, ativo, is_admin, patentes(nome)")
           .eq("id", authData.user.id)
           .single();
 
         if (perfilError) throw perfilError;
-        if (!perfil || !perfil.active) {
+        if (!perfil || !perfil.ativo) {
           await supabaseClient.auth.signOut();
-          throw new Error("Usuário sem perfil ativo no painel. Peça ao administrador para liberar o acesso.");
+          throw new Error("Acesso desativado. Procure um administrador.");
         }
 
-        const nomePerfil = perfil.display_name || matricula;
-        const posto = perfil.role || "Staff";
+        const patente = perfil.patentes?.nome || "Patente não definida";
+        const posto = [patente, perfil.funcao].filter(Boolean).join(" · ");
         usuarioDemo = {
           id: perfil.id,
-          matricula,
-          nome: nomePerfil,
+          matricula: perfil.matricula,
+          nome: perfil.nome_completo,
           posto,
-          isAdmin: /admin|super|comando/i.test(posto)
+          isAdmin: perfil.is_admin
         };
 
-        document.getElementById("nomePerfil").textContent = nomePerfil.toLocaleUpperCase("pt-BR");
-        document.getElementById("postoPerfil").textContent = `${posto} · Usuário: ${matricula}`;
+        document.getElementById("nomePerfil").textContent = perfil.nome_completo.toLocaleUpperCase("pt-BR");
+        document.getElementById("postoPerfil").textContent = `${posto} · Matrícula: ${perfil.matricula}`;
         fecharLogin();
         painelDemo.classList.add("aberto");
       } catch (erro) {
