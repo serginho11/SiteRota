@@ -958,30 +958,24 @@
       <button class="login-fechar" id="fecharLogin" type="button" aria-label="Fechar">×</button>
       <img class="login-marca" src="logo.webp" alt="Emblema ROTA">
       <h2 id="tituloLogin">ACESSO RESTRITO</h2>
-      <p class="login-subtitulo">Portal do PM · Ambiente demonstrativo<br>Utilize dados fictícios para visualizar o painel.</p>
+      <p class="login-subtitulo">Portal do PM · Acesso restrito<br>Entre com sua matrícula e senha cadastradas.</p>
       <form id="formLogin" autocomplete="off">
-        <label class="login-campo">Matrícula de demonstração
-          <input id="matriculaDemo" type="text" placeholder="Ex.: 00000" required autocomplete="off">
+        <label class="login-campo">Matrícula
+          <input id="matriculaDemo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Ex.: 012345" required autocomplete="username">
         </label>
-        <label class="login-campo">Senha de demonstração
-          <input id="senhaDemo" type="password" placeholder="Digite uma senha fictícia" required autocomplete="new-password">
+        <label class="login-campo">Senha
+          <input id="senhaDemo" type="password" placeholder="Digite sua senha" required autocomplete="current-password">
         </label>
-        <label class="login-campo">Nome para assinatura (fictício)
-          <input id="nomeDemo" type="text" placeholder="Ex.: Carlos Hank" required autocomplete="off">
-        </label>
-        <label class="login-campo">Posto / função (fictício)
-          <input id="postoDemo" type="text" placeholder="Ex.: Cmt do 1º BPChq - ROTA" required autocomplete="off">
-        </label>
-        <button class="login-enviar" type="submit">Entrar no painel demonstrativo</button>
+        <button class="login-enviar" id="btnEntrar" type="submit">Entrar no Portal do PM</button>
         <p class="login-erro" id="loginErro" aria-live="polite"></p>
       </form>
-      <p class="login-aviso">Demonstração visual independente. Não é um serviço oficial da PMESP. Não informe sua senha real: os campos não são enviados a nenhum servidor.</p>
+      <p class="login-aviso">Acesso destinado aos membros cadastrados no ambiente de simulação ROTA.</p>
     </div>
   </section>
 
   <section class="painel-demo" id="painelDemo" aria-label="Painel demonstrativo">
     <header class="painel-topo">
-      <div class="painel-identidade"><img src="logo.webp" alt=""><div>PORTAL DO PM — DEMONSTRAÇÃO<small>PAINEL ILUSTRATIVO · DADOS FICTÍCIOS</small></div></div>
+      <div class="painel-identidade"><img src="logo.webp" alt=""><div>PORTAL DO PM<small>ÁREA RESTRITA · ROTA</small></div></div>
       <button class="painel-sair" id="sairPainel" type="button">Sair</button>
     </header>
     <div class="painel-corpo">
@@ -1027,7 +1021,7 @@
       </aside>
       <main class="painel-conteudo">
         <section id="painelInicio" data-page-view>
-          <div class="painel-perfil"><div class="painel-selo">ROTA</div><div><p>PAINEL DEMONSTRATIVO › MINHA FICHA</p><h2 id="nomePerfil">USUÁRIO DEMONSTRATIVO</h2><p id="postoPerfil">Perfil fictício · Matrícula: 00000</p></div></div>
+          <div class="painel-perfil"><div class="painel-selo">ROTA</div><div><p>PORTAL DO PM › MINHA FICHA</p><h2 id="nomePerfil">USUÁRIO DEMONSTRATIVO</h2><p id="postoPerfil">Matrícula: 000000</p></div></div>
           <div class="painel-aviso">✓ &nbsp; Nenhuma ação pendente neste ambiente de demonstração.</div>
           <div class="painel-cartoes">
             <section class="painel-card"><h3>MEUS PROCESSOS (0)</h3><p>Nenhum processo fictício vinculado a este perfil.</p></section>
@@ -1301,7 +1295,14 @@ Comando de Policiamento de Choque
     </div>
   </section>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    // Configuração pública do Supabase. A chave publishable pode ficar no navegador;
+    // NUNCA coloque a service_role aqui.
+    const SUPABASE_URL = "https://gdxpfkyrqnbwfmswjnfr.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HHqUBnQpOX-mkEUHHmuGXw_9SCyG0fl";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
     const loginModal = document.getElementById("loginModal");
     const painelDemo = document.getElementById("painelDemo");
     const formLogin = document.getElementById("formLogin");
@@ -1325,25 +1326,75 @@ Comando de Policiamento de Choque
       if (evento.target === loginModal) fecharLogin();
     });
 
-    formLogin.addEventListener("submit", (evento) => {
+    formLogin.addEventListener("submit", async (evento) => {
       evento.preventDefault();
+      loginErro.textContent = "";
       const matricula = document.getElementById("matriculaDemo").value.trim();
       const senha = document.getElementById("senhaDemo").value;
-      const nome = document.getElementById("nomeDemo").value.trim();
-      const posto = document.getElementById("postoDemo").value.trim();
-      if (!matricula || !senha || !nome || !posto) {
-        loginErro.textContent = "Preencha os campos para abrir a demonstração.";
+      const botaoEntrar = document.getElementById("btnEntrar");
+
+      if (!/^[0-9]{6}$/.test(matricula)) {
+        loginErro.textContent = "A matrícula deve conter exatamente 6 números.";
         return;
       }
-      // Dados fictícios permanecem apenas na memória desta sessão; nada é enviado a servidor.
-      usuarioDemo = { matricula, nome, posto };
-      document.getElementById("nomePerfil").textContent = nome.toLocaleUpperCase("pt-BR");
-      document.getElementById("postoPerfil").textContent = `${posto} · Matrícula demonstrativa: ${matricula}`;
-      fecharLogin();
-      painelDemo.classList.add("aberto");
+      if (!senha) {
+        loginErro.textContent = "Digite sua senha.";
+        return;
+      }
+
+      // A conta Auth é criada pelo administrador/back-end com este e-mail interno.
+      // O policial continua entrando somente com matrícula e senha.
+      const emailInterno = `${matricula}@login.rota.local`;
+      botaoEntrar.disabled = true;
+      botaoEntrar.textContent = "Verificando acesso...";
+
+      try {
+        const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
+          email: emailInterno,
+          password: senha
+        });
+        if (authError) throw authError;
+
+        const { data: perfil, error: perfilError } = await supabaseClient
+          .from("profiles")
+          .select("id, matricula, nome_completo, funcao, ativo, is_admin, patentes(nome)")
+          .eq("id", authData.user.id)
+          .single();
+
+        if (perfilError) throw perfilError;
+        if (!perfil || !perfil.ativo) {
+          await supabaseClient.auth.signOut();
+          throw new Error("Acesso desativado. Procure um administrador.");
+        }
+
+        const patente = perfil.patentes?.nome || "Patente não definida";
+        const posto = [patente, perfil.funcao].filter(Boolean).join(" · ");
+        usuarioDemo = {
+          id: perfil.id,
+          matricula: perfil.matricula,
+          nome: perfil.nome_completo,
+          posto,
+          isAdmin: perfil.is_admin
+        };
+
+        document.getElementById("nomePerfil").textContent = perfil.nome_completo.toLocaleUpperCase("pt-BR");
+        document.getElementById("postoPerfil").textContent = `${posto} · Matrícula: ${perfil.matricula}`;
+        fecharLogin();
+        painelDemo.classList.add("aberto");
+      } catch (erro) {
+        console.error("Falha no login:", erro);
+        loginErro.textContent = erro.message === "Invalid login credentials"
+          ? "Matrícula ou senha incorreta."
+          : (erro.message || "Não foi possível entrar. Tente novamente.");
+      } finally {
+        botaoEntrar.disabled = false;
+        botaoEntrar.textContent = "Entrar no Portal do PM";
+      }
     });
-    document.getElementById("sairPainel").addEventListener("click", () => {
+    document.getElementById("sairPainel").addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
       painelDemo.classList.remove("aberto");
+      usuarioDemo = { id: null, nome: "", posto: "", matricula: "", isAdmin: false };
     });
 
 
