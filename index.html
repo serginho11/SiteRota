@@ -194,6 +194,7 @@
       background-position: center;
       background-size: cover;
       background-repeat: no-repeat;
+      background-color: #333;
       opacity: 0;
       transition: opacity 1.2s ease-in-out;
       will-change: opacity;
@@ -908,13 +909,16 @@
   </header>
 
   <main class="hero">
+    <div class="hero-fundo ativo" id="heroFundoA" aria-hidden="true"></div>
+    <div class="hero-fundo" id="heroFundoB" aria-hidden="true"></div>
     <section class="conteudo">
-      <h1>1º BPChq </h1>
+      <h1>Polícia<br>Militar</h1>
 
-      <h2>Rondas Ostensivas Tobias de Aguiar</h2>
+      <h2>Do Estado de São Paulo</h2>
 
       <p class="descricao">
-        Dignidade Acima de Tudo.
+        Governo do Estado de São Paulo. Coragem,<br>
+        disciplina e lealdade.
       </p>
 
       <div class="botoes">
@@ -1840,48 +1844,72 @@ ${r.ocorrencias || "Sem alterações registradas."}
     let fotoFundoIdx = 0;
     let fotoFundoTimer = null;
     let fotoFundoCamadaAtiva = "A";
+    let fotoFundoUrls = [];
+
+    function obterImagensGaleriaParaFundo() {
+      const urlsSalvas = fotoLer()
+        .map(f => f && (f.dataUrl || f.url || f.src))
+        .filter(url => typeof url === "string" && url.trim());
+
+      const urlsRenderizadas = Array.from(
+        document.querySelectorAll("#galeriaPublica img")
+      ).map(img => img.currentSrc || img.src).filter(Boolean);
+
+      // Mantém a ordem da galeria e elimina duplicatas.
+      return [...new Set([...urlsSalvas, ...urlsRenderizadas])];
+    }
 
     function atualizarFundoGaleria() {
-      const fotos = fotoLer().filter(f => f && typeof f.dataUrl === "string" && f.dataUrl.startsWith("data:image/"));
       const camadaA = document.getElementById("heroFundoA");
       const camadaB = document.getElementById("heroFundoB");
       if (!camadaA || !camadaB) return;
+
+      fotoFundoUrls = obterImagensGaleriaParaFundo();
 
       if (fotoFundoTimer) {
         clearInterval(fotoFundoTimer);
         fotoFundoTimer = null;
       }
 
-      if (!fotos.length) {
+      if (!fotoFundoUrls.length) {
         camadaA.style.backgroundImage = 'url("hero.jpg")';
         camadaA.classList.add("ativo");
         camadaB.classList.remove("ativo");
-        fotoFundoIdx = 0;
         return;
       }
 
-      fotoFundoIdx = fotoFundoIdx % fotos.length;
-      camadaA.style.backgroundImage = `url("${fotos[fotoFundoIdx].dataUrl}")`;
+      fotoFundoIdx = 0;
+      fotoFundoCamadaAtiva = "A";
+      camadaA.style.backgroundImage = `url("${fotoFundoUrls[0]}")`;
       camadaA.classList.add("ativo");
       camadaB.classList.remove("ativo");
-      fotoFundoCamadaAtiva = "A";
 
-      if (fotos.length < 2) return;
+      if (fotoFundoUrls.length < 2) return;
 
       fotoFundoTimer = setInterval(() => {
-        const atuais = fotoLer().filter(f => f && typeof f.dataUrl === "string" && f.dataUrl.startsWith("data:image/"));
-        if (!atuais.length) {
-          atualizarFundoGaleria();
-          return;
-        }
-        fotoFundoIdx = (fotoFundoIdx + 1) % atuais.length;
+        // Atualiza a lista para incluir fotos adicionadas/removidas sem recarregar.
+        const urlsAtuais = obterImagensGaleriaParaFundo();
+        if (!urlsAtuais.length) return;
+        fotoFundoUrls = urlsAtuais;
+        fotoFundoIdx = (fotoFundoIdx + 1) % fotoFundoUrls.length;
+
         const proximaCamada = fotoFundoCamadaAtiva === "A" ? camadaB : camadaA;
         const camadaAnterior = fotoFundoCamadaAtiva === "A" ? camadaA : camadaB;
-        proximaCamada.style.backgroundImage = `url("${atuais[fotoFundoIdx].dataUrl}")`;
-        proximaCamada.classList.add("ativo");
-        camadaAnterior.classList.remove("ativo");
-        fotoFundoCamadaAtiva = fotoFundoCamadaAtiva === "A" ? "B" : "A";
-      }, 6000);
+        const imagemTeste = new Image();
+
+        imagemTeste.onload = () => {
+          proximaCamada.style.backgroundImage = `url("${fotoFundoUrls[fotoFundoIdx]}")`;
+          proximaCamada.classList.add("ativo");
+          camadaAnterior.classList.remove("ativo");
+          fotoFundoCamadaAtiva = fotoFundoCamadaAtiva === "A" ? "B" : "A";
+        };
+
+        imagemTeste.onerror = () => {
+          fotoFundoIdx = (fotoFundoIdx + 1) % fotoFundoUrls.length;
+        };
+
+        imagemTeste.src = fotoFundoUrls[fotoFundoIdx];
+      }, 5000);
     }
 
     function renderGaleriaPublica() {
@@ -1898,6 +1926,7 @@ ${r.ocorrencias || "Sem alterações registradas."}
           <img src="${f.dataUrl}" alt="${escapeHTML(f.legenda || "Foto do batalhão")}" loading="lazy">
           ${f.legenda ? `<div class="legenda">${escapeHTML(f.legenda)}</div>` : ""}
         </article>`).join("");
+      atualizarFundoGaleria();
     }
 
     function renderFotosAdmin() {
