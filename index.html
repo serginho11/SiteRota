@@ -969,7 +969,32 @@
         <button class="login-enviar" id="btnEntrar" type="submit">Entrar no Portal do PM</button>
         <p class="login-erro" id="loginErro" aria-live="polite"></p>
       </form>
+      <button type="button" id="abrirAtivacaoAdmin" style="width:100%;margin-top:14px;padding:10px;border:1px solid #555;background:transparent;color:#ddd;cursor:pointer;font:700 12px inherit;">Primeiro acesso · Ativar administrador</button>
       <p class="login-aviso">Acesso destinado aos membros cadastrados no ambiente de simulação ROTA.</p>
+    </div>
+  </section>
+
+
+  <section class="login-modal" id="ativacaoAdminModal" role="dialog" aria-modal="true" aria-labelledby="tituloAtivacaoAdmin">
+    <div class="login-caixa">
+      <button class="login-fechar" id="fecharAtivacaoAdmin" type="button" aria-label="Fechar">×</button>
+      <img class="login-marca" src="logo.webp" alt="Emblema ROTA">
+      <h2 id="tituloAtivacaoAdmin">ATIVAR ADMINISTRADOR</h2>
+      <p class="login-subtitulo">Primeiro acesso do sistema. Informe o código de ativação e crie sua senha pessoal.</p>
+      <form id="formAtivacaoAdmin" autocomplete="off">
+        <label class="login-campo">Código de ativação
+          <input id="codigoAtivacaoAdmin" type="password" required autocomplete="off" placeholder="Código fornecido na configuração">
+        </label>
+        <label class="login-campo">Crie sua senha
+          <input id="novaSenhaAdmin" type="password" minlength="10" required autocomplete="new-password" placeholder="Mínimo de 10 caracteres">
+        </label>
+        <label class="login-campo">Confirme sua senha
+          <input id="confirmaSenhaAdmin" type="password" minlength="10" required autocomplete="new-password" placeholder="Digite novamente">
+        </label>
+        <button class="login-enviar" id="btnAtivarAdmin" type="submit">Criar meu acesso de administrador</button>
+        <p class="login-erro" id="ativacaoAdminErro" aria-live="polite"></p>
+        <p class="login-aviso">A matrícula será gerada automaticamente. Guarde-a para entrar no portal.</p>
+      </form>
     </div>
   </section>
 
@@ -1302,6 +1327,59 @@ Comando de Policiamento de Choque
     const SUPABASE_URL = "https://gdxpfkyrqnbwfmswjnfr.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HHqUBnQpOX-mkEUHHmuGXw_9SCyG0fl";
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    // Ativação segura do primeiro administrador: o código é validado no servidor.
+    const ativacaoAdminModal = document.getElementById("ativacaoAdminModal");
+    document.getElementById("abrirAtivacaoAdmin").addEventListener("click", () => {
+      loginModal.classList.remove("aberto");
+      ativacaoAdminModal.classList.add("aberto");
+    });
+    document.getElementById("fecharAtivacaoAdmin").addEventListener("click", () => {
+      ativacaoAdminModal.classList.remove("aberto");
+    });
+    document.getElementById("formAtivacaoAdmin").addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const erro = document.getElementById("ativacaoAdminErro");
+      const botao = document.getElementById("btnAtivarAdmin");
+      const codigo = document.getElementById("codigoAtivacaoAdmin").value.trim();
+      const senha = document.getElementById("novaSenhaAdmin").value;
+      const confirmacao = document.getElementById("confirmaSenhaAdmin").value;
+      erro.textContent = "";
+      if (senha.length < 10) { erro.textContent = "A senha precisa ter pelo menos 10 caracteres."; return; }
+      if (senha !== confirmacao) { erro.textContent = "As senhas não conferem."; return; }
+      botao.disabled = true;
+      botao.textContent = "Criando acesso...";
+      try {
+        const { data, error } = await supabaseClient.functions.invoke("bootstrap-admin", {
+          body: { setup_token: codigo, password: senha }
+        });
+        if (error) throw error;
+        if (!data?.success || !data?.matricula) throw new Error(data?.error || "Não foi possível ativar o administrador.");
+        erro.style.color = "#9be7a5";
+        erro.textContent = `Administrador criado! Sua matrícula é ${data.matricula}. Anote esse número.`;
+        document.getElementById("matriculaDemo").value = data.matricula;
+        document.getElementById("senhaDemo").value = senha;
+        document.getElementById("codigoAtivacaoAdmin").value = "";
+        document.getElementById("novaSenhaAdmin").value = "";
+        document.getElementById("confirmaSenhaAdmin").value = "";
+        botao.textContent = "Acesso criado";
+        setTimeout(async () => {
+          ativacaoAdminModal.classList.remove("aberto");
+          loginModal.classList.add("aberto");
+          erro.textContent = "";
+          erro.style.color = "";
+          botao.disabled = false;
+          botao.textContent = "Criar meu acesso de administrador";
+          document.getElementById("senhaDemo").focus();
+        }, 2200);
+      } catch (e) {
+        console.error("Falha na ativação do administrador:", e);
+        erro.style.color = "";
+        erro.textContent = e.message || "Falha ao ativar. Confira o código e tente novamente.";
+        botao.disabled = false;
+        botao.textContent = "Criar meu acesso de administrador";
+      }
+    });
 
     const loginModal = document.getElementById("loginModal");
     const painelDemo = document.getElementById("painelDemo");
