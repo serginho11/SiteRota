@@ -1499,39 +1499,63 @@ Comando de Policiamento de Choque
         return;
       }
 
-      // Compatibilidade com o sistema de autenticação original do ROTA:
-      // usuários existentes entram com seu login + @rota.local (ou e-mail completo).
-      const emailInterno = matricula.includes("@") ? matricula : `${matricula.toLowerCase()}@rota.local`;
+      // Aceita o domínio atual (@login.rota.local) e o legado (@rota.local).
+      // Se o usuário informar o e-mail completo, utiliza exatamente o endereço digitado.
+      const identificador = matricula.trim();
+      const emailsTentativa = identificador.includes("@")
+        ? [identificador]
+        : [`${identificador.toLowerCase()}@login.rota.local`, `${identificador.toLowerCase()}@rota.local`];
       botaoEntrar.disabled = true;
       botaoEntrar.textContent = "Verificando acesso...";
 
       try {
-        const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
-          email: emailInterno,
-          password: senha
-        });
-        if (authError) throw authError;
+        let authData = null;
+        let ultimoErroAuth = null;
 
+        for (const email of emailsTentativa) {
+          const tentativa = await supabaseClient.auth.signInWithPassword({
+            email,
+            password: senha
+          });
+          if (!tentativa.error) {
+            authData = tentativa.data;
+            break;
+          }
+          ultimoErroAuth = tentativa.error;
+        }
+
+        if (!authData) throw ultimoErroAuth || new Error("Não foi possível autenticar.");
+
+        // Busca o perfil sem presumir nomes de colunas que não existem no banco.
         const { data: perfil, error: perfilError } = await supabaseClient
           .from("profiles")
-          .select("id, display_name, role, active")
+          .select("*")
           .eq("id", authData.user.id)
           .single();
 
         if (perfilError) throw perfilError;
-        if (!perfil || !perfil.active) {
+        if (!perfil) {
           await supabaseClient.auth.signOut();
-          throw new Error("Usuário sem perfil ativo no painel. Peça ao administrador para liberar o acesso.");
+          throw new Error("Perfil não encontrado. Peça ao administrador para verificar seu cadastro.");
         }
 
-        const nomePerfil = perfil.display_name || matricula;
-        const posto = perfil.role || "Staff";
+        const ativo = perfil.ativo ?? perfil.active;
+        if (ativo === false || ativo === 0 || ativo === "false") {
+          await supabaseClient.auth.signOut();
+          throw new Error("Usuário inativo no painel. Peça ao administrador para liberar o acesso.");
+        }
+
+        const nomePerfil = perfil.nome || perfil.display_name || identificador;
+        const posto = perfil.patente || perfil.funcao || perfil.role || "Staff";
+        const adminValor = perfil.is_admin ?? perfil.is_adm ?? perfil.isAdmin ?? perfil["is ADM"];
+        const isAdmin = adminValor === true || adminValor === 1 || adminValor === "true";
+
         usuarioDemo = {
           id: perfil.id,
-          matricula,
+          matricula: perfil.matricula || identificador,
           nome: nomePerfil,
           posto,
-          isAdmin: /admin|super|comando/i.test(posto)
+          isAdmin
         };
 
         document.getElementById("nomePerfil").textContent = nomePerfil.toLocaleUpperCase("pt-BR");
