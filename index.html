@@ -72,6 +72,7 @@
       align-items: center;
       gap: 27px;
       height: 100%;
+      margin-right: 18px;
     }
 
     nav a,
@@ -166,7 +167,8 @@
       font-weight: 700;
       font-size: 14px;
       text-decoration: none;
-      margin-left: 0;
+      margin-left: 18px;
+      flex-shrink: 0;
     }
 
     .hero {
@@ -182,8 +184,37 @@
           rgba(0,0,0,.7) 43%,
           rgba(0,0,0,.35) 65%,
           rgba(0,0,0,.42) 100%),
-        linear-gradient(rgba(0,0,0,.38), rgba(0,0,0,.38)),
-        url("hero.jpg") center center / cover no-repeat;
+        linear-gradient(rgba(0,0,0,.38), rgba(0,0,0,.38));
+    }
+
+    .hero-fundo {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 1.2s ease-in-out;
+      will-change: opacity;
+    }
+
+    .hero-fundo.ativo {
+      opacity: 1;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(90deg,
+        rgba(0,0,0,1) 0%,
+        rgba(0,0,0,.98) 29%,
+        rgba(0,0,0,.7) 43%,
+        rgba(0,0,0,.35) 65%,
+        rgba(0,0,0,.42) 100%);
     }
 
     .conteudo {
@@ -1808,10 +1839,55 @@ ${r.ocorrencias || "Sem alterações registradas."}
     const fotoGravar = itens => localStorage.setItem(fotoStorageKey, JSON.stringify(itens));
     let fotoFundoIdx = 0;
     let fotoFundoTimer = null;
+    let fotoFundoCamadaAtiva = "A";
+
+    function atualizarFundoGaleria() {
+      const fotos = fotoLer().filter(f => f && typeof f.dataUrl === "string" && f.dataUrl.startsWith("data:image/"));
+      const camadaA = document.getElementById("heroFundoA");
+      const camadaB = document.getElementById("heroFundoB");
+      if (!camadaA || !camadaB) return;
+
+      if (fotoFundoTimer) {
+        clearInterval(fotoFundoTimer);
+        fotoFundoTimer = null;
+      }
+
+      if (!fotos.length) {
+        camadaA.style.backgroundImage = 'url("hero.jpg")';
+        camadaA.classList.add("ativo");
+        camadaB.classList.remove("ativo");
+        fotoFundoIdx = 0;
+        return;
+      }
+
+      fotoFundoIdx = fotoFundoIdx % fotos.length;
+      camadaA.style.backgroundImage = `url("${fotos[fotoFundoIdx].dataUrl}")`;
+      camadaA.classList.add("ativo");
+      camadaB.classList.remove("ativo");
+      fotoFundoCamadaAtiva = "A";
+
+      if (fotos.length < 2) return;
+
+      fotoFundoTimer = setInterval(() => {
+        const atuais = fotoLer().filter(f => f && typeof f.dataUrl === "string" && f.dataUrl.startsWith("data:image/"));
+        if (!atuais.length) {
+          atualizarFundoGaleria();
+          return;
+        }
+        fotoFundoIdx = (fotoFundoIdx + 1) % atuais.length;
+        const proximaCamada = fotoFundoCamadaAtiva === "A" ? camadaB : camadaA;
+        const camadaAnterior = fotoFundoCamadaAtiva === "A" ? camadaA : camadaB;
+        proximaCamada.style.backgroundImage = `url("${atuais[fotoFundoIdx].dataUrl}")`;
+        proximaCamada.classList.add("ativo");
+        camadaAnterior.classList.remove("ativo");
+        fotoFundoCamadaAtiva = fotoFundoCamadaAtiva === "A" ? "B" : "A";
+      }, 6000);
+    }
 
     function renderGaleriaPublica() {
       const fotos = fotoLer();
       const grid = document.getElementById("galeriaPublica");
+      atualizarFundoGaleria();
       if (!fotos.length) {
         grid.innerHTML = `<div class="galeria-vazia">Nenhuma foto cadastrada ainda.<br>As imagens adicionadas no Portal do PM (P5 · Fotos) aparecerão aqui.</div>`;
         return;
