@@ -1550,8 +1550,8 @@ Comando de Policiamento de Choque
       const itens = apIdentificarItens(row.apreensoes_texto || "");
       return {
         id: row.id, numero: row.numero || "RSO sem número",
-        ano: Number(String(row.numero || "").match(/(20\\d{2})$/)?.[1]) || new Date(row.data_operacao).getFullYear(),
-        sequencia: Number(String(row.numero || "").match(/-(\\d+)\\//)?.[1]) || 0,
+        ano: Number(String(row.numero || "").match(/(20\d{2})$/)?.[1]) || new Date(row.data_operacao).getFullYear(),
+        sequencia: Number(String(row.numero || "").match(/-(\d+)\\//)?.[1]) || 0,
         companhia: row.companhia || "", pelotao: row.pelotao || "",
         data: row.data_operacao, prefixo: row.prefixo || "",
         inicio: row.horario_inicio || "", fim: row.horario_fim || "",
