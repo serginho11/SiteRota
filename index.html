@@ -1013,25 +1013,16 @@
     </div>
   </section>
 
-  <!-- Acesso demonstrativo: os dados digitados não são enviados nem armazenados. -->
+  <!-- Acesso exclusivo pelo Discord. O perfil é provisionado no servidor após validar a guild. -->
   <section class="login-modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="tituloLogin">
     <div class="login-caixa">
       <button class="login-fechar" id="fecharLogin" type="button" aria-label="Fechar">×</button>
       <img class="login-marca" src="logo.webp" alt="Emblema ROTA">
       <h2 id="tituloLogin">ACESSO RESTRITO</h2>
-      <p class="login-subtitulo">Portal do PM · Acesso restrito<br>Entre com sua matrícula e senha cadastradas.</p>
-      <form id="formLogin" autocomplete="off">
-        <label class="login-campo">Matrícula
-          <input id="matriculaDemo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Ex.: 012345" required autocomplete="username">
-        </label>
-        <label class="login-campo">Senha
-          <input id="senhaDemo" type="password" placeholder="Digite sua senha" required autocomplete="current-password">
-        </label>
-        <button class="login-enviar" id="btnEntrar" type="submit">Entrar no Portal do PM</button>
-        <p class="login-erro" id="loginErro" aria-live="polite"></p>
-      </form>
-      <button type="button" id="abrirAtivacaoAdmin" style="width:100%;margin-top:14px;padding:10px;border:1px solid #555;background:transparent;color:#ddd;cursor:pointer;font:700 12px inherit;">Primeiro acesso · Ativar administrador</button>
-      <p class="login-aviso">Acesso destinado aos membros cadastrados no ambiente de simulação ROTA.</p>
+      <p class="login-subtitulo">Portal do PM · Acesso exclusivo aos integrantes do servidor ROTA.</p>
+      <button class="login-enviar" id="btnEntrarDiscord" type="button">ENTRAR COM DISCORD</button>
+      <p class="login-erro" id="loginErro" aria-live="polite"></p>
+      <p class="login-aviso">Seu cadastro e sua matrícula serão criados automaticamente no primeiro acesso.</p>
     </div>
   </section>
 
@@ -1407,75 +1398,20 @@ Comando de Policiamento de Choque
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_NdsXuiJGF4l8gaROcFBr9A_FprFKeZC";
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-    // Ativação segura do primeiro administrador: o código é validado no servidor.
-    const ativacaoAdminModal = document.getElementById("ativacaoAdminModal");
-    document.getElementById("abrirAtivacaoAdmin").addEventListener("click", () => {
-      loginModal.classList.remove("aberto");
-      ativacaoAdminModal.classList.add("aberto");
-    });
-    document.getElementById("fecharAtivacaoAdmin").addEventListener("click", () => {
-      ativacaoAdminModal.classList.remove("aberto");
-    });
-    document.getElementById("formAtivacaoAdmin").addEventListener("submit", async (evento) => {
-      evento.preventDefault();
-      const erro = document.getElementById("ativacaoAdminErro");
-      const botao = document.getElementById("btnAtivarAdmin");
-      const codigo = document.getElementById("codigoAtivacaoAdmin").value.trim();
-      const senha = document.getElementById("novaSenhaAdmin").value;
-      const confirmacao = document.getElementById("confirmaSenhaAdmin").value;
-      erro.textContent = "";
-      if (senha.length < 10) { erro.textContent = "A senha precisa ter pelo menos 10 caracteres."; return; }
-      if (senha !== confirmacao) { erro.textContent = "As senhas não conferem."; return; }
-      botao.disabled = true;
-      botao.textContent = "Criando acesso...";
-      try {
-        const { data, error } = await supabaseClient.functions.invoke("bootstrap-admin", {
-          body: { setup_token: codigo, password: senha }
-        });
-        if (error) throw error;
-        if (!data?.success || !data?.matricula) throw new Error(data?.error || "Não foi possível ativar o administrador.");
-        erro.style.color = "#9be7a5";
-        erro.textContent = `Administrador criado! Sua matrícula é ${data.matricula}. Anote esse número.`;
-        document.getElementById("matriculaDemo").value = data.matricula;
-        document.getElementById("senhaDemo").value = senha;
-        document.getElementById("codigoAtivacaoAdmin").value = "";
-        document.getElementById("novaSenhaAdmin").value = "";
-        document.getElementById("confirmaSenhaAdmin").value = "";
-        botao.textContent = "Acesso criado";
-        setTimeout(async () => {
-          ativacaoAdminModal.classList.remove("aberto");
-          loginModal.classList.add("aberto");
-          erro.textContent = "";
-          erro.style.color = "";
-          botao.disabled = false;
-          botao.textContent = "Criar meu acesso de administrador";
-          document.getElementById("senhaDemo").focus();
-        }, 2200);
-      } catch (e) {
-        console.error("Falha na ativação do administrador:", e);
-        erro.style.color = "";
-        erro.textContent = e.message || "Falha ao ativar. Confira o código e tente novamente.";
-        botao.disabled = false;
-        botao.textContent = "Criar meu acesso de administrador";
-      }
-    });
-
     const loginModal = document.getElementById("loginModal");
     const painelDemo = document.getElementById("painelDemo");
-    const formLogin = document.getElementById("formLogin");
     const loginErro = document.getElementById("loginErro");
+    const btnEntrarDiscord = document.getElementById("btnEntrarDiscord");
 
     document.querySelectorAll(".abrir-login").forEach((link) => {
       link.addEventListener("click", (evento) => {
         evento.preventDefault();
         loginModal.classList.add("aberto");
-        document.getElementById("matriculaDemo").focus();
       });
     });
 
     function fecharLogin() {
       loginModal.classList.remove("aberto");
-      formLogin.reset();
       loginErro.textContent = "";
     }
     document.getElementById("fecharLogin").addEventListener("click", fecharLogin);
@@ -1483,71 +1419,70 @@ Comando de Policiamento de Choque
       if (evento.target === loginModal) fecharLogin();
     });
 
-    formLogin.addEventListener("submit", async (evento) => {
-      evento.preventDefault();
+    async function carregarPerfilDiscord(session) {
+      loginErro.textContent = "Validando sua participação no servidor ROTA...";
+      const { data, error } = await supabaseClient.functions.invoke("discord-provision", {
+        body: {},
+        headers: { Authorization: `Bearer ${session.access_token}` }
+      });
+      if (error) throw error;
+      if (!data?.success || !data?.profile) {
+        throw new Error(data?.error || "Não foi possível preparar seu cadastro.");
+      }
+      const perfil = data.profile;
+      const patente = perfil.patente || "Patente não definida";
+      const posto = [patente, perfil.funcao].filter(Boolean).join(" · ");
+      usuarioDemo = {
+        id: perfil.id,
+        matricula: perfil.matricula,
+        nome: perfil.nome_completo,
+        posto,
+        isAdmin: perfil.is_admin === true
+      };
+      document.getElementById("nomePerfil").textContent = (perfil.nome_completo || "POLICIAL").toLocaleUpperCase("pt-BR");
+      document.getElementById("postoPerfil").textContent = `${posto} · Matrícula: ${perfil.matricula}`;
+      fecharLogin();
+      painelDemo.classList.add("aberto");
+    }
+
+    btnEntrarDiscord.addEventListener("click", async () => {
       loginErro.textContent = "";
-      const matricula = document.getElementById("matriculaDemo").value.trim();
-      const senha = document.getElementById("senhaDemo").value;
-      const botaoEntrar = document.getElementById("btnEntrar");
-
-      if (!/^[0-9]{6}$/.test(matricula)) {
-        loginErro.textContent = "A matrícula deve conter exatamente 6 números.";
-        return;
-      }
-      if (!senha) {
-        loginErro.textContent = "Digite sua senha.";
-        return;
-      }
-
-      // A conta Auth é criada pelo administrador/back-end com este e-mail interno.
-      // O policial continua entrando somente com matrícula e senha.
-      const emailInterno = `${matricula}@login.rota.local`;
-      botaoEntrar.disabled = true;
-      botaoEntrar.textContent = "Verificando acesso...";
-
+      btnEntrarDiscord.disabled = true;
+      btnEntrarDiscord.textContent = "REDIRECIONANDO PARA O DISCORD...";
       try {
-        const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
-          email: emailInterno,
-          password: senha
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: "discord",
+          options: {
+            scopes: "identify",
+            redirectTo: window.location.origin + window.location.pathname
+          }
         });
-        if (authError) throw authError;
-
-        const { data: perfil, error: perfilError } = await supabaseClient
-          .from("profiles")
-          .select("id, matricula, nome_completo, funcao, ativo, is_admin, patentes(nome)")
-          .eq("id", authData.user.id)
-          .single();
-
-        if (perfilError) throw perfilError;
-        if (!perfil || !perfil.ativo) {
-          await supabaseClient.auth.signOut();
-          throw new Error("Acesso desativado. Procure um administrador.");
-        }
-
-        const patente = perfil.patentes?.nome || "Patente não definida";
-        const posto = [patente, perfil.funcao].filter(Boolean).join(" · ");
-        usuarioDemo = {
-          id: perfil.id,
-          matricula: perfil.matricula,
-          nome: perfil.nome_completo,
-          posto,
-          isAdmin: perfil.is_admin
-        };
-
-        document.getElementById("nomePerfil").textContent = perfil.nome_completo.toLocaleUpperCase("pt-BR");
-        document.getElementById("postoPerfil").textContent = `${posto} · Matrícula: ${perfil.matricula}`;
-        fecharLogin();
-        painelDemo.classList.add("aberto");
-      } catch (erro) {
-        console.error("Falha no login:", erro);
-        loginErro.textContent = erro.message === "Invalid login credentials"
-          ? "Matrícula ou senha incorreta."
-          : (erro.message || "Não foi possível entrar. Tente novamente.");
-      } finally {
-        botaoEntrar.disabled = false;
-        botaoEntrar.textContent = "Entrar no Portal do PM";
+        if (error) throw error;
+      } catch (error) {
+        console.error("Falha ao iniciar login Discord:", error);
+        loginErro.textContent = error.message || "Não foi possível iniciar o login pelo Discord.";
+        btnEntrarDiscord.disabled = false;
+        btnEntrarDiscord.textContent = "ENTRAR COM DISCORD";
       }
     });
+
+    // Após o retorno OAuth, a sessão é validada e o perfil é criado/atualizado no backend.
+    (async () => {
+      const { data: { session }, error } = await supabaseClient.auth.getSession();
+      if (error) {
+        console.error("Falha ao recuperar sessão:", error);
+        return;
+      }
+      if (!session) return;
+      try {
+        await carregarPerfilDiscord(session);
+      } catch (e) {
+        console.error("Falha ao provisionar perfil Discord:", e);
+        loginModal.classList.add("aberto");
+        loginErro.textContent = e.message || "Acesso não autorizado. Verifique se você pertence ao servidor ROTA.";
+      }
+    })();
+
     document.getElementById("sairPainel").addEventListener("click", async () => {
       await supabaseClient.auth.signOut();
       painelDemo.classList.remove("aberto");
