@@ -1,0 +1,6 @@
+project_id = "vyngwssfxywzazfnadip"
+
+[functions.discord-sync]
+# A autenticação é feita pelo segredo exclusivo x-rota-bot-secret.
+# O segredo nunca deve ser colocado no navegador ou no repositório.
+verify_jwt = false
