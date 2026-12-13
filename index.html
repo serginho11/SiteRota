@@ -1443,6 +1443,13 @@ Comando de Policiamento de Choque
       document.getElementById("postoPerfil").textContent = `${posto} · Matrícula: ${perfil.matricula}`;
       fecharLogin();
       painelDemo.classList.add("aberto");
+      try {
+        await pmMigrarRsosLocais();
+        await pmCarregarRsos();
+      } catch(error) {
+        console.error("Falha ao carregar histórico de RSO:",error);
+        alert("O login foi realizado, mas não foi possível carregar o histórico de RSO. Atualize a página ou tente novamente.");
+      }
     }
 
     btnEntrarDiscord.addEventListener("click", async () => {
@@ -1527,16 +1534,75 @@ Comando de Policiamento de Choque
     function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
     function mostrarDetalhe(id){ const b=lerBoletins().find(x=>x.id===id); if(!b)return; const win=window.open("","_blank"); if(!win){alert("Permita a abertura de nova janela para visualizar o boletim.");return;} win.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Boletim demonstrativo</title><body style="font:16px Arial;max-width:800px;margin:40px auto;line-height:1.6;color:#111;padding:20px"><div style="border:2px dashed #a22;padding:8px;text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div><h3 style="text-align:center">${escapeHTML("Bol Int Nº "+b.numero)}<br>Quartel do Comando Geral<br>Comando de Policiamento de Choque<br>1º Batalhão de Polícia de Choque - Rota</h3><pre style="white-space:pre-wrap;font:15px Arial">${escapeHTML(textoBoletim(b))}</pre><p>Quartel em São Paulo, ${escapeHTML(b.data)}</p><p>Assina: ${escapeHTML(b.nome)} | ${escapeHTML(b.posto)}</p></body></html>`); win.document.close(); }
 
-    // Painel PM / RSO: armazenamento apenas local para prototipagem.
+    // Painel PM / RSO: Supabase como fonte principal; cache local apenas para compatibilidade.
     const pmRsoStorageKey = "rota_demo_rsos_v1";
     const pmRsoForm = document.getElementById("pmFormRso");
+    let pmRsosCarregados = false;
     function pmLerRsos() {
       try { return JSON.parse(localStorage.getItem(pmRsoStorageKey) || "[]").map(r=>({...r,apreensoesDetalhadas:Array.isArray(r.apreensoesDetalhadas)?r.apreensoesDetalhadas:apIdentificarItens(r.apreensoes||"")})); }
       catch (_) { return []; }
     }
     function pmSalvarRsos(lista) {
       try { localStorage.setItem(pmRsoStorageKey, JSON.stringify(lista)); }
-      catch (_) { alert("Não foi possível salvar neste navegador. Verifique as configurações de armazenamento."); }
+      catch (_) { console.warn("Não foi possível atualizar o cache local dos RSOs."); }
+    }
+    function pmRsoDoBanco(row) {
+      const itens = apIdentificarItens(row.apreensoes_texto || "");
+      return {
+        id: row.id, numero: row.numero || "RSO sem número",
+        ano: Number(String(row.numero || "").match(/(20\\d{2})$/)?.[1]) || new Date(row.data_operacao).getFullYear(),
+        sequencia: Number(String(row.numero || "").match(/-(\\d+)\\//)?.[1]) || 0,
+        companhia: row.companhia || "", pelotao: row.pelotao || "",
+        data: row.data_operacao, prefixo: row.prefixo || "",
+        inicio: row.horario_inicio || "", fim: row.horario_fim || "",
+        enc: row.enc_nome || "", mot: row.mot_nome || "",
+        aux1: row.primeiro_aux_nome || "", aux2: row.segundo_aux_nome || "",
+        abordados: row.abordados || 0, presos: row.presos || 0,
+        ocorrencias: row.ocorrencias || 0, mdip: row.mdip || 0,
+        apreensoes: row.apreensoes_texto || "", apreensoesDetalhadas: itens,
+        veiculos: row.veiculos_texto || "", bopms: row.bopms_texto || "",
+        registradoPor: row.registrado_por_nome || "—", criadoEm: row.created_at
+      };
+    }
+    async function pmCarregarRsos() {
+      const { data, error } = await supabaseClient.from("rsos").select("*").order("data_operacao", {ascending:false}).order("created_at", {ascending:false});
+      if (error) throw error;
+      const lista = (data || []).map(pmRsoDoBanco);
+      pmSalvarRsos(lista);
+      pmRsosCarregados = true;
+      pmRenderRsos();
+      return lista;
+    }
+    async function pmSalvarRsoBanco(rso) {
+      const row = {
+        numero:rso.numero, companhia:rso.companhia || null, pelotao:rso.pelotao || null,
+        data_operacao:rso.data, prefixo:rso.prefixo || null,
+        horario_inicio:rso.inicio || null, horario_fim:rso.fim || null,
+        abordados:Number(rso.abordados)||0, presos:Number(rso.presos)||0,
+        ocorrencias:Number(rso.ocorrencias)||0, mdip:Number(rso.mdip)||0,
+        apreensoes_texto:rso.apreensoes || null, veiculos_texto:rso.veiculos || null,
+        bopms_texto:rso.bopms || null, enc_nome:rso.enc || null, mot_nome:rso.mot || null,
+        primeiro_aux_nome:rso.aux1 || null, segundo_aux_nome:rso.aux2 || null,
+        registrado_por:usuarioDemo.id || null, registrado_por_nome:usuarioDemo.nome || null
+      };
+      const { data, error } = await supabaseClient.from("rsos").insert(row).select("*").single();
+      if (error) throw error;
+      return pmRsoDoBanco(data);
+    }
+    async function pmMigrarRsosLocais() {
+      const locais = pmLerRsos();
+      if (!locais.length) return;
+      const { data: remotos, error } = await supabaseClient.from("rsos").select("numero");
+      if (error) throw error;
+      const existentes = new Set((remotos || []).map(r=>r.numero));
+      let migrados = 0;
+      for (const antigo of locais) {
+        if (!antigo.numero || existentes.has(antigo.numero)) continue;
+        await pmSalvarRsoBanco(antigo);
+        existentes.add(antigo.numero);
+        migrados++;
+      }
+      if (migrados) console.info(migrados + " RSO(s) local(is) migrado(s) para o Supabase.");
     }
     function pmHojeISO() {
       const agora = new Date();
@@ -1686,15 +1752,24 @@ Comando de Policiamento de Choque
     document.getElementById("pmNovoRso").addEventListener("click",pmAbrirNovoRso);
     pmRsoForm.querySelector('[name="apreensoes"]').addEventListener("input",e=>apRenderPreview(e.target.value));
     document.getElementById("pmCancelarRso").addEventListener("click",pmVoltarListaRso);
-    pmRsoForm.addEventListener("submit",event=>{
+    pmRsoForm.addEventListener("submit",async event=>{
       event.preventDefault();
-      const dados=Object.fromEntries(new FormData(pmRsoForm).entries());
-      const num=pmProximoNumero();
-      const usuario=usuarioDemo || {nome:"Usuário demonstrativo"};
-      const rso={...dados,apreensoesDetalhadas:apIdentificarItens(dados.apreensoes),id:`rso-${Date.now()}`,ano:num.ano,sequencia:num.sequencia,numero:num.numero,registradoPor:usuario.nome || "Usuário demonstrativo",criadoEm:new Date().toISOString()};
-      const lista=pmLerRsos(); lista.push(rso); pmSalvarRsos(lista);
-      pmVoltarListaRso();
-      alert(`RSO ${num.numero} salvo neste navegador.`);
+      const submit=pmRsoForm.querySelector('button[type="submit"]');
+      if(submit){submit.disabled=true;submit.textContent="SALVANDO...";}
+      try {
+        const dados=Object.fromEntries(new FormData(pmRsoForm).entries());
+        const num=pmProximoNumero();
+        const rso={...dados,apreensoesDetalhadas:apIdentificarItens(dados.apreensoes),ano:num.ano,sequencia:num.sequencia,numero:num.numero,registradoPor:usuarioDemo.nome || "Policial",criadoEm:new Date().toISOString()};
+        const salvo=await pmSalvarRsoBanco(rso);
+        const lista=pmLerRsos().filter(r=>r.numero!==salvo.numero); lista.unshift(salvo); pmSalvarRsos(lista);
+        pmVoltarListaRso();
+        alert(`RSO ${num.numero} salvo no sistema e disponível para o P4.`);
+      } catch(error) {
+        console.error("Erro ao salvar RSO no Supabase:",error);
+        alert("Não foi possível salvar o RSO no banco de dados. Verifique sua conexão e tente novamente.\n\n"+(error.message||"Erro desconhecido"));
+      } finally {
+        if(submit){submit.disabled=false;submit.textContent="SALVAR RSO";}
+      }
     });
 
     function mostrarPagina(id, botaoAtivo=null) {
