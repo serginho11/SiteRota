@@ -1575,7 +1575,7 @@ Comando de Policiamento de Choque
     }
     async function pmSalvarRsoBanco(rso) {
       const row = {
-        numero:rso.numero, companhia:rso.companhia || null, pelotao:rso.pelotao || null,
+        companhia:rso.companhia || null, pelotao:rso.pelotao || null,
         data_operacao:rso.data, prefixo:rso.prefixo || null,
         horario_inicio:rso.inicio || null, horario_fim:rso.fim || null,
         abordados:Number(rso.abordados)||0, presos:Number(rso.presos)||0,
@@ -1758,12 +1758,11 @@ Comando de Policiamento de Choque
       if(submit){submit.disabled=true;submit.textContent="SALVANDO...";}
       try {
         const dados=Object.fromEntries(new FormData(pmRsoForm).entries());
-        const num=pmProximoNumero();
-        const rso={...dados,apreensoesDetalhadas:apIdentificarItens(dados.apreensoes),ano:num.ano,sequencia:num.sequencia,numero:num.numero,registradoPor:usuarioDemo.nome || "Policial",criadoEm:new Date().toISOString()};
+        const rso={...dados,apreensoesDetalhadas:apIdentificarItens(dados.apreensoes),registradoPor:usuarioDemo.nome || "Policial",criadoEm:new Date().toISOString()};
         const salvo=await pmSalvarRsoBanco(rso);
         const lista=pmLerRsos().filter(r=>r.numero!==salvo.numero); lista.unshift(salvo); pmSalvarRsos(lista);
         pmVoltarListaRso();
-        alert(`RSO ${num.numero} salvo no sistema e disponível para o P4.`);
+        alert(`RSO ${salvo.numero} salvo no sistema e disponível para o P4.`);
       } catch(error) {
         console.error("Erro ao salvar RSO no Supabase:",error);
         alert("Não foi possível salvar o RSO no banco de dados. Verifique sua conexão e tente novamente.\n\n"+(error.message||"Erro desconhecido"));
