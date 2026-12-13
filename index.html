@@ -1251,8 +1251,12 @@
 
         <section id="paginaHierarquia" data-page-view hidden>
           <div class="bi-breadcrumb">P1 · PESSOAL › HIERARQUIA</div><h1 class="bi-titulo">HIERARQUIA</h1>
-          <p class="bi-descricao">Área demonstrativa para consulta e organização hierárquica.</p>
-          <div class="modulo-placeholder"><h3>Hierarquia</h3>Este módulo está preparado para receber os níveis hierárquicos, postos, graduações e respectivas informações. Nenhum dado funcional real está cadastrado.</div>
+          <p class="bi-descricao">Efetivo do servidor Discord organizado pelas patentes configuradas.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0">
+            <div id="hierarquiaResumo" style="color:#aaa;font-size:13px">Carregando efetivo do Discord...</div>
+            <button class="btn-secundario" id="atualizarHierarquia" type="button">ATUALIZAR EFETIVO</button>
+          </div>
+          <div id="hierarquiaLista"><div class="modulo-placeholder">Consultando membros e cargos do Discord...</div></div>
         </section>
         <section id="paginaTransferencia" data-page-view hidden>
           <div class="bi-breadcrumb">P1 · PESSOAL › TRANSFERÊNCIA</div><h1 class="bi-titulo">TRANSFERÊNCIA</h1>
@@ -1771,6 +1775,53 @@ Comando de Policiamento de Choque
       }
     });
 
+    const hierarquiaOrdem = {
+      coronel:16, tenente_coronel:15, major:14, capitao:13,
+      "1_tenente":12, "2_tenente":11, aspirante:10,
+      subtenente:8, "1_sargento":7, "2_sargento":6,
+      "3_sargento":5, cabo:3, soldado:2
+    };
+    function hierarquiaEscapar(valor) {
+      return String(valor ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+    async function carregarHierarquia() {
+      const listaEl = document.getElementById("hierarquiaLista");
+      const resumoEl = document.getElementById("hierarquiaResumo");
+      if (!listaEl || !resumoEl) return;
+      listaEl.innerHTML = '<div class="modulo-placeholder">Carregando membros do Discord...</div>';
+      try {
+        const [membrosResp, cargosResp] = await Promise.all([
+          supabaseClient.from("discord_members").select("discord_user_id,username,global_name,nickname,role_ids").eq("is_in_guild", true),
+          supabaseClient.from("discord_role_mappings").select("role_id,role_name,mapped_value").eq("enabled", true).eq("role_kind", "patente")
+        ]);
+        if (membrosResp.error) throw membrosResp.error;
+        if (cargosResp.error) throw cargosResp.error;
+        const membros = membrosResp.data || [];
+        const cargos = (cargosResp.data || []).sort((a,b)=>(hierarquiaOrdem[b.mapped_value]||0)-(hierarquiaOrdem[a.mapped_value]||0));
+        const comPatente = membros.filter(m=>cargos.some(c=>(m.role_ids||[]).includes(c.role_id)));
+        resumoEl.textContent = comPatente.length + " policial(is) com patente configurada · " + membros.length + " membro(s) no servidor";
+        if (!comPatente.length) {
+          listaEl.innerHTML = '<div class="modulo-placeholder">Nenhum membro com patente configurada foi encontrado. Confira os cargos vinculados no painel de integração Discord.</div>';
+          return;
+        }
+        listaEl.innerHTML = cargos.map(cargo => {
+          const grupo = membros.filter(m=>(m.role_ids||[]).includes(cargo.role_id));
+          if (!grupo.length) return "";
+          grupo.sort((a,b)=>(a.nickname||a.global_name||a.username||"").localeCompare(b.nickname||b.global_name||b.username||"", "pt-BR"));
+          return '<section style="margin:0 0 18px;border:1px solid #343434;background:#111;border-radius:8px;overflow:hidden">' +
+            '<header style="padding:13px 16px;background:#1a1a1a;border-bottom:1px solid #343434;display:flex;justify-content:space-between;align-items:center"><strong>'+hierarquiaEscapar(cargo.role_name)+'</strong><span style="color:#aaa;font-size:12px">'+grupo.length+' policial(is)</span></header>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;padding:12px">' +
+            grupo.map(m=>'<div style="padding:11px 12px;border:1px solid #2c2c2c;border-radius:6px;background:#0c0c0c"><div style="font-weight:700">'+hierarquiaEscapar(m.nickname||m.global_name||m.username||"Usuário Discord")+'</div><div style="font-size:11px;color:#888;margin-top:4px">@'+hierarquiaEscapar(m.username||"discord")+'</div></div>').join("") +
+            '</div></section>';
+        }).join("");
+      } catch (error) {
+        console.error("Erro ao carregar hierarquia Discord:", error);
+        resumoEl.textContent = "Não foi possível consultar o efetivo.";
+        listaEl.innerHTML = '<div class="modulo-placeholder">Falha ao carregar os membros. Verifique sua conexão e as permissões de leitura do Discord no Supabase.</div>';
+      }
+    }
+    document.getElementById("atualizarHierarquia")?.addEventListener("click", carregarHierarquia);
+
     function mostrarPagina(id, botaoAtivo=null) {
       document.querySelectorAll("[data-page-view]").forEach(secao => secao.hidden = secao.id !== id);
       document.querySelectorAll(".menu-link,.menu-subitem").forEach(botao => botao.classList.remove("ativo"));
@@ -1782,6 +1833,7 @@ Comando de Policiamento de Choque
       if (id === "paginaFotos") renderFotosAdmin();
       if (id === "paginaComunicados") renderComunicadosAdmin();
       if (id === "paginaEstatisticas") carregarFormResultado();
+      if (id === "paginaHierarquia") carregarHierarquia();
     }
 
     document.querySelectorAll(".menu-grupo-titulo").forEach(botao => {
