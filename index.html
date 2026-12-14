@@ -1635,11 +1635,15 @@ Comando de Policiamento de Choque
     async function carregarAusencias() {
       const tbody=document.getElementById("listaAusencias"); if(!tbody)return;
       tbody.innerHTML='<tr><td colspan="4">Carregando...</td></tr>';
-      const {data,error}=await supabaseClient.from("ausencias").select("id,profile_id,data_inicio,data_fim,motivo,status,created_at,profiles(nome_completo,matricula)").order("data_inicio",{ascending:false});
-      if(error){console.error(error);tbody.innerHTML='<tr><td colspan="4">Falha ao consultar. Verifique a política de leitura de profiles.</td></tr>';return;}
+      const {data,error}=await supabaseClient.from("ausencias").select("id,profile_id,data_inicio,data_fim,motivo,status,created_at").order("data_inicio",{ascending:false});
+      if(error){console.error(error);tbody.innerHTML='<tr><td colspan="4">Falha ao consultar ausências. Verifique as permissões da tabela.</td></tr>';return;}
       if(!data||!data.length){tbody.innerHTML='<tr><td colspan="4">Nenhuma ausência registrada.</td></tr>';return;}
+      const ids=[...new Set(data.map(a=>a.profile_id).filter(Boolean))];
+      const {data:perfis,error:erroPerfis}=ids.length?await supabaseClient.from("perfis_consulta_ativos").select("id,nome_completo,matricula").in("id",ids):{data:[],error:null};
+      if(erroPerfis){console.error(erroPerfis);tbody.innerHTML='<tr><td colspan="4">Não foi possível consultar os nomes do efetivo. Verifique a view de consulta.</td></tr>';return;}
+      const porId=new Map((perfis||[]).map(p=>[p.id,p]));
       tbody.innerHTML=data.map(a=>{
-        const p=Array.isArray(a.profiles)?a.profiles[0]:a.profiles;
+        const p=porId.get(a.profile_id);
         return '<tr><td><strong>'+escapeHTML(p&&p.nome_completo||"Policial")+'</strong><br><small>'+escapeHTML(p&&p.matricula||"")+'</small></td><td>'+escapeHTML(pmDataBR(a.data_inicio))+' a '+escapeHTML(pmDataBR(a.data_fim))+'</td><td>'+escapeHTML(a.motivo||"Não informado")+'</td><td>'+escapeHTML(a.status||"Registrada")+'<br><small>'+escapeHTML(a.created_at?new Date(a.created_at).toLocaleDateString("pt-BR"):"")+'</small></td></tr>';
       }).join("");
     }
