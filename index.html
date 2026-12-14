@@ -1522,11 +1522,24 @@ Comando de Policiamento de Choque
     });
 
 
-    // Identidade fictícia da sessão, utilizada apenas para preencher a assinatura demonstrativa.
-    let usuarioDemo = { nome: "", posto: "", matricula: "" };
-    const chaveBoletins = "rota_demo_boletins_v1";
-    const lerBoletins = () => { try { return JSON.parse(localStorage.getItem(chaveBoletins) || "[]"); } catch { return []; } };
-    const gravarBoletins = (itens) => localStorage.setItem(chaveBoletins, JSON.stringify(itens));
+    // Perfil autenticado e dados compartilhados pelo Supabase.
+    let usuarioDemo = { id:null, nome:"", posto:"", matricula:"", isAdmin:false };
+    let boletinsMemoria=[];
+    const lerBoletins=()=>boletinsMemoria;
+    async function carregarBoletins(){
+      const {data,error}=await supabaseClient.from("boletins_internos").select("*").order("data_boletim",{ascending:false});
+      if(error)throw error;
+      boletinsMemoria=(data||[]).map(b=>({id:b.id,numero:b.numero,sequencia:Number(String(b.numero||"").match(/-(\d+)\//)?.[1])||0,
+        partes:[b.parte_1,b.parte_2,b.parte_3,b.parte_4,b.parte_5],nome:usuarioDemo.nome||"Policial",
+        posto:b.assinatura||usuarioDemo.posto||"",data:b.data_boletim?new Date(b.data_boletim+"T12:00:00").toLocaleDateString("pt-BR"):"—",dataISO:b.data_boletim}));
+      renderBoletins(document.getElementById("buscaBoletim")?.value||"");return boletinsMemoria;
+    }
+    async function salvarBoletimBanco(b){
+      const row={numero:b.numero,data_boletim:new Date().toISOString().slice(0,10),parte_1:b.partes[0]||"",parte_2:b.partes[1]||"",
+        parte_3:b.partes[2]||"",parte_4:b.partes[3]||"",parte_5:b.partes[4]||"",
+        assinatura:[usuarioDemo.nome,usuarioDemo.posto].filter(Boolean).join(" | "),registrado_por:usuarioDemo.id};
+      const {error}=await supabaseClient.from("boletins_internos").insert(row);if(error)throw error;
+    }
     const dataAtual = () => new Date().toLocaleDateString("pt-BR", { day:"2-digit", month:"long", year:"numeric" });
     const dataCompacta = () => { const d=new Date(); return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getFullYear()).slice(-2)}`; };
     const numeroNovo = () => { const itens=lerBoletins(); const maior=itens.reduce((m,b)=>Math.max(m,Number(b.sequencia)||0),0); const n=maior+1; const d=new Date(); return { sequencia:n, numero:`1BPChq-${String(n).padStart(3,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getFullYear()).slice(-2)}` }; };
@@ -1991,63 +2004,52 @@ Comando de Policiamento de Choque
     });
 
 
-    // Relatório de Patrulha — armazenamento local demonstrativo.
-    const rpStorageKey = "rota_demo_relatorios_patrulha_v1";
-    const rpLer = () => { try { return JSON.parse(localStorage.getItem(rpStorageKey) || "[]"); } catch (_) { return []; } };
-    const rpGravar = itens => localStorage.setItem(rpStorageKey, JSON.stringify(itens));
-    const rpHojeISO = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
-    const rpDataBR = iso => { if(!iso)return "—"; const [a,m,d]=iso.split("-"); return `${d}/${m}/${a}`; };
-    const rpProximoNumero = () => { const itens=rpLer(); const n=itens.reduce((m,r)=>Math.max(m,Number(r.sequencia)||0),0)+1; const ano=new Date().getFullYear(); return {sequencia:n,numero:`RP-1BPCHQ-ROTA-${String(n).padStart(3,"0")}/${ano}`}; };
+    // Relatório de Patrulha — persistência compartilhada no Supabase.
+    let rpMemoria=[];
+    const rpLer=()=>rpMemoria;
+    const rpHojeISO=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+    const rpDataBR=iso=>{if(!iso)return "—";const [a,m,d]=iso.split("-");return `${d}/${m}/${a}`;};
+    const rpProximoNumero=()=>{const n=rpMemoria.reduce((m,r)=>Math.max(m,Number(r.sequencia)||0),0)+1;const ano=new Date().getFullYear();return {sequencia:n,numero:`RP-1BPCHQ-ROTA-${String(n).padStart(3,"0")}/${ano}`};};
     const rpModal=document.getElementById("modalRelatorioPatrulha");
     const rpCampos=["rpData","rpEquipe","rpVtr","rpInicio","rpTermino","rpOcorrencias","rpObservacao"];
     const rpMeses=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
-    function rpDataExtenso(iso) { if(!iso)return ""; const [a,m,d]=iso.split("-"); return `${d}${rpMeses[Number(m)-1]}${a.slice(-2)}`; }
-    function rpHora(hora) { return hora ? hora.replace(":", "h") : ""; }
-    function rpTexto(r) {
-      const cabecalho = `#          SECRETARIA DE SEGURANÇA PÚBLICA
+    function rpDataExtenso(iso){if(!iso)return "";const [a,m,d]=iso.split("-");return `${d}${rpMeses[Number(m)-1]}${a.slice(-2)}`;}
+    function rpHora(hora){return hora?hora.replace(":","h"):"";}
+    function rpTexto(r){
+      const cabecalho=`#          SECRETARIA DE SEGURANÇA PÚBLICA
 #                            POLÍCIA MILITAR
 #             Comando de Policiamento de Choque
 #                             1º BPChq - ROTA`;
-      const dados = `#Data: ${rpDataExtenso(r.data)}
+      const dados=`#Data: ${rpDataExtenso(r.data)}
 #Equipe: ${r.equipe}
 #VTR: ${r.vtr}
 #Hora de Início: ${rpHora(r.inicio)}
 #Término: ${rpHora(r.termino)}`;
-      return `${cabecalho}
-
-${dados}
-------------------------------------------------------------------------------------------------
-#Ocorrências: Nesta data atuamos no policiamento de ROTA, cumprindo ordem de serviço, com as seguintes novidades:
-
-${r.ocorrencias || "Sem alterações registradas."}
-------------------------------------------------------------------------------------------------
-#Observação: ${r.observacao || "Nada a observar."}`;
+      return `${cabecalho}\n\n${dados}\n------------------------------------------------------------------------------------------------\n#Ocorrências: Nesta data atuamos no policiamento de ROTA, cumprindo ordem de serviço, com as seguintes novidades:\n\n${r.ocorrencias||"Sem alterações registradas."}\n------------------------------------------------------------------------------------------------\n#Observação: ${r.observacao||"Nada a observar."}`;
     }
-    function rpAtualizarPreview() {
+    async function rpCarregar(){
+      const {data,error}=await supabaseClient.from("relatorios_patrulha").select("*").order("data_relatorio",{ascending:false});
+      if(error)throw error;
+      rpMemoria=(data||[]).map(x=>({id:x.id,numero:x.numero,data:x.data_relatorio,equipe:x.equipe||"",vtr:x.viatura||"",inicio:x.horario_inicio||"",termino:x.horario_termino||"",
+        ocorrencias:x.ocorrencias||"",observacao:x.observacao||"",registradoPor:usuarioDemo.nome||"Policial",sequencia:Number(String(x.numero||"").match(/-(\d+)\//)?.[1])||0}));
+      rpRender(document.getElementById("buscaRelatorioPatrulha")?.value||"");return rpMemoria;
+    }
+    function rpAtualizarPreview(){
       const r={data:document.getElementById("rpData").value,equipe:document.getElementById("rpEquipe").value,vtr:document.getElementById("rpVtr").value,inicio:document.getElementById("rpInicio").value,termino:document.getElementById("rpTermino").value,ocorrencias:document.getElementById("rpOcorrencias").value,observacao:document.getElementById("rpObservacao").value};
-      document.getElementById("rpPreviewCabecalho").textContent="RELATÓRIO DE PATRULHA — 1º BPChq - ROTA";
-      document.getElementById("rpPreviewTexto").textContent=rpTexto(r);
+      document.getElementById("rpPreviewCabecalho").textContent="RELATÓRIO DE PATRULHA — 1º BPChq - ROTA";document.getElementById("rpPreviewTexto").textContent=rpTexto(r);
     }
-    function rpAbrirModal() {
-      document.getElementById("formRelatorioPatrulha").reset();
-      document.getElementById("rpData").value=rpHojeISO();
-      rpAtualizarPreview();
-      rpModal.classList.add("aberto");
-    }
-    function rpRender(filtro="") {
-      const itens=rpLer().sort((a,b)=>b.sequencia-a.sequencia);
-      document.getElementById("totalRelatoriosPatrulha").textContent=itens.length;
+    function rpAbrirModal(){document.getElementById("formRelatorioPatrulha").reset();document.getElementById("rpData").value=rpHojeISO();rpAtualizarPreview();rpModal.classList.add("aberto");}
+    function rpRender(filtro=""){
+      const itens=[...rpLer()].sort((a,b)=>b.sequencia-a.sequencia);document.getElementById("totalRelatoriosPatrulha").textContent=itens.length;
       const filtrados=itens.filter(r=>(r.numero+" "+r.equipe+" "+r.vtr+" "+r.ocorrencias+" "+r.observacao).toLowerCase().includes(filtro.toLowerCase()));
       const lista=document.getElementById("listaRelatoriosPatrulha");
       if(!filtrados.length){lista.innerHTML=`<div class="bi-vazio">▤<br><strong>${itens.length?"Nenhum resultado encontrado":"Nenhum relatório de patrulha registrado"}</strong><br>${itens.length?"Tente outra busca.":"Clique em “Novo relatório” para cadastrar."}</div>`;return;}
       lista.innerHTML=filtrados.map(r=>`<article class="bi-item"><div class="bi-item-topo"><div class="bi-numero">${escapeHTML(r.numero)}</div><div class="bi-data">${escapeHTML(rpDataBR(r.data))} · ${escapeHTML(r.inicio)} às ${escapeHTML(r.termino)}</div></div><p><strong>Equipe:</strong> ${escapeHTML(r.equipe)}<br><strong>VTR:</strong> ${escapeHTML(r.vtr)}</p><div class="bi-item-acoes"><button class="bi-botao secundario" type="button" data-rp-ver="${escapeHTML(r.id)}">Visualizar</button></div></article>`).join("");
       lista.querySelectorAll("[data-rp-ver]").forEach(btn=>btn.addEventListener("click",()=>rpVisualizar(btn.dataset.rpVer)));
     }
-    function rpVisualizar(id) {
-      const r=rpLer().find(x=>x.id===id); if(!r)return;
-      const win=window.open("","_blank"); if(!win){alert("Permita a abertura de nova janela para visualizar o relatório.");return;}
-      win.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório de Patrulha</title><body style="font:15px Arial;max-width:850px;margin:35px auto;line-height:1.65;color:#111;padding:20px"><div style="border:2px dashed #a22;padding:8px;text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div><pre style="white-space:pre-wrap;font:15px Arial">${escapeHTML(rpTexto(r))}</pre><p style="text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</p><button onclick="window.print()">Imprimir / Salvar em PDF</button></body></html>`);
-      win.document.close();
+    function rpVisualizar(id){
+      const r=rpLer().find(x=>x.id===id);if(!r)return;const win=window.open("","_blank");if(!win){alert("Permita a abertura de nova janela para visualizar o relatório.");return;}
+      win.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório de Patrulha</title><body style="font:15px Arial;max-width:850px;margin:35px auto;line-height:1.65;color:#111;padding:20px"><div style="border:2px dashed #a22;padding:8px;text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div><pre style="white-space:pre-wrap;font:15px Arial">${escapeHTML(rpTexto(r))}</pre><p style="text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</p><button onclick="window.print()">Imprimir / Salvar em PDF</button></body></html>`);win.document.close();
     }
     document.getElementById("novoRelatorioPatrulha").addEventListener("click",rpAbrirModal);
     document.getElementById("fecharModalRelatorioPatrulha").addEventListener("click",()=>rpModal.classList.remove("aberto"));
@@ -2055,11 +2057,14 @@ ${r.ocorrencias || "Sem alterações registradas."}
     rpModal.addEventListener("click",e=>{if(e.target===rpModal)rpModal.classList.remove("aberto");});
     rpCampos.forEach(id=>document.getElementById(id).addEventListener("input",rpAtualizarPreview));
     document.getElementById("buscaRelatorioPatrulha").addEventListener("input",e=>rpRender(e.target.value));
-    document.getElementById("formRelatorioPatrulha").addEventListener("submit",e=>{
-      e.preventDefault();
-      const r={id:`rp-${Date.now()}`,...Object.fromEntries(rpCampos.map(id=>[({rpData:"data",rpEquipe:"equipe",rpVtr:"vtr",rpInicio:"inicio",rpTermino:"termino",rpOcorrencias:"ocorrencias",rpObservacao:"observacao"})[id],document.getElementById(id).value.trim()]))};
-      const n=rpProximoNumero(); r.numero=n.numero; r.sequencia=n.sequencia; r.registradoPor=usuarioDemo.nome||"Usuário demonstrativo";
-      const itens=rpLer(); itens.push(r); rpGravar(itens); rpModal.classList.remove("aberto"); rpRender(document.getElementById("buscaRelatorioPatrulha").value);
+    document.getElementById("formRelatorioPatrulha").addEventListener("submit",async e=>{
+      e.preventDefault();const submit=e.currentTarget.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent="SALVANDO...";}
+      try{
+        const v=Object.fromEntries(rpCampos.map(id=>[({rpData:"data",rpEquipe:"equipe",rpVtr:"vtr",rpInicio:"inicio",rpTermino:"termino",rpOcorrencias:"ocorrencias",rpObservacao:"observacao"})[id],document.getElementById(id).value.trim()]));
+        const n=rpProximoNumero();const row={numero:n.numero,data_relatorio:v.data,equipe:v.equipe,viatura:v.vtr,horario_inicio:v.inicio||null,horario_termino:v.termino||null,ocorrencias:v.ocorrencias,observacao:v.observacao,registrado_por:usuarioDemo.id};
+        const {error}=await supabaseClient.from("relatorios_patrulha").insert(row);if(error)throw error;await rpCarregar();rpModal.classList.remove("aberto");
+      }catch(error){console.error("Erro ao salvar relatório de patrulha:",error);alert("Não foi possível salvar o relatório no banco. "+(error.message||""));}
+      finally{if(submit){submit.disabled=false;submit.textContent="SALVAR RELATÓRIO";}}
     });
 
     // ——— Resultado Operacional ———
