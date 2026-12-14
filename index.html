@@ -1193,6 +1193,16 @@
                             <label class="pm-field">MDIP<input name="mdip" type="number" min="0" value="0"><span class="pm-muted">Morte Decorrente de Intervenção Policial.</span></label>
                           </div>
           
+                          <div class="pm-form-section">Consolidação para estatísticas públicas</div>
+                          <div class="pm-form-grid">
+                            <label class="pm-field">Drogas (kg)<input name="drogas_qtd" type="number" min="0" step="0.001" value="0"></label>
+                            <label class="pm-field">Armamentos (un.)<input name="armamento_qtd" type="number" min="0" value="0"></label>
+                            <label class="pm-field">Munições (un.)<input name="municao_qtd" type="number" min="0" value="0"></label>
+                            <label class="pm-field">Explosivos (kg)<input name="explosivos_qtd" type="number" min="0" step="0.001" value="0"></label>
+                            <label class="pm-field">Outros ilícitos (un.)<input name="outros_qtd" type="number" min="0" value="0"></label>
+                            <label class="pm-field">Dinheiro (R$)<input name="dinheiro_qtd" type="number" min="0" step="0.01" value="0"></label>
+                          </div>
+                          <p class="pm-muted">Informe os totais consolidados deste RSO. Esses campos alimentam o painel estatístico público.</p>
                           <div class="pm-form-section">Registros</div>
                           <div class="pm-form-grid">
                             <label class="pm-field full">Ilícitos / Apreensões<textarea name="apreensoes" placeholder="Ex.: 10 pinos de cocaína; 2 tijolos de maconha; 1 pistola; 15 munições; R$ 500,00. Separe cada item por linha, vírgula ou ponto e vírgula."></textarea><span class="pm-muted">O sistema identifica automaticamente categorias e quantidades. Confira a classificação no resumo antes de salvar.</span></label>
@@ -1660,7 +1670,7 @@ Comando de Policiamento de Choque
         abordados: row.abordados || 0, presos: row.presos || 0,
         ocorrencias: row.ocorrencias || 0, mdip: row.mdip || 0,
         apreensoes: row.apreensoes_texto || "", apreensoesDetalhadas: itens,
-        veiculos: row.veiculos_texto || "", veiculosRecuperados:Number(row.veiculos_recuperados)||0, veiculosApreendidos:Number(row.veiculos_apreendidos)||0, bopms: row.bopms_texto || "",
+        veiculos: row.veiculos_texto || "", veiculosRecuperados:Number(row.veiculos_recuperados)||0, veiculosApreendidos:Number(row.veiculos_apreendidos)||0, drogasQtd:Number(row.drogas_qtd)||0, armamentoQtd:Number(row.armamento_qtd)||0, municaoQtd:Number(row.municao_qtd)||0, explosivosQtd:Number(row.explosivos_qtd)||0, outrosQtd:Number(row.outros_qtd)||0, dinheiroQtd:Number(row.dinheiro_qtd)||0, bopms: row.bopms_texto || "",
         registradoPor: row.registrado_por_nome || "—", registradoPorId: row.registrado_por || null, criadoEm: row.created_at
       };
     }
@@ -1681,7 +1691,7 @@ Comando de Policiamento de Choque
         horario_inicio:rso.inicio || null, horario_fim:rso.fim || null,
         abordados:Number(rso.abordados)||0, presos:Number(rso.presos)||0,
         ocorrencias:Number(rso.ocorrencias)||0, mdip:Number(rso.mdip)||0,
-        apreensoes_texto:rso.apreensoes || null, veiculos_texto:rso.veiculos || null, veiculos_recuperados:Number(rso.veiculos_recuperados)||0, veiculos_apreendidos:Number(rso.veiculos_apreendidos)||0,
+        apreensoes_texto:rso.apreensoes || null, veiculos_texto:rso.veiculos || null, veiculos_recuperados:Number(rso.veiculos_recuperados)||0, veiculos_apreendidos:Number(rso.veiculos_apreendidos)||0, drogas_qtd:Number(rso.drogas_qtd)||0, armamento_qtd:Number(rso.armamento_qtd)||0, municao_qtd:Number(rso.municao_qtd)||0, explosivos_qtd:Number(rso.explosivos_qtd)||0, outros_qtd:Number(rso.outros_qtd)||0, dinheiro_qtd:Number(rso.dinheiro_qtd)||0,
         bopms_texto:rso.bopms || null, enc_nome:rso.enc || null, mot_nome:rso.mot || null,
         primeiro_aux_nome:rso.aux1 || null, segundo_aux_nome:rso.aux2 || null,
         registrado_por:usuarioDemo.id || null, registrado_por_nome:usuarioDemo.nome || null
@@ -2180,7 +2190,7 @@ Comando de Policiamento de Choque
     });
 
     // ——— Resultado Operacional ———
-    const roPadrao={subtitulo:"Apreensões e produtividade consolidadas.",drogas:0,armamento:0,municao:0,bombas:0,outros:0,dinheiro:0};
+    const roPadrao={subtitulo:"Apreensões e produtividade consolidadas.",drogas:0,armamento:0,municao:0,bombas:0,outros:0,dinheiro:0,veiculos_recuperados:0,veiculos_apreendidos:0};
     let roAtual={...roPadrao};
     function formatarDinheiro(v){const n=Number(v)||0;return "R$ "+n.toLocaleString("pt-BR",{minimumFractionDigits:n%1===0?0:2,maximumFractionDigits:2});}
     function roAplicarNaTela(d){
@@ -2192,9 +2202,11 @@ Comando de Policiamento de Choque
       document.getElementById("roBombas").textContent=String(roAtual.bombas??0);
       document.getElementById("roOutros").textContent=String(roAtual.outros??0);
       document.getElementById("roDinheiro").textContent=formatarDinheiro(roAtual.dinheiro);
+      document.getElementById("roVeiculosRecuperados").textContent=String(roAtual.veiculos_recuperados??0);
+      document.getElementById("roVeiculosApreendidos").textContent=String(roAtual.veiculos_apreendidos??0);
     }
     async function carregarResultadoBanco(){
-      const {data,error}=await supabaseClient.from("resultado_operacional").select("subtitulo,drogas,armamento,municao,bombas,outros,dinheiro,periodo_inicio,periodo_fim,publicado").eq("publicado",true).order("periodo_inicio",{ascending:false}).limit(1);
+      const {data,error}=await supabaseClient.from("resultado_operacional_publico").select("*").limit(1);
       if(error)throw error;
       const row=(data||[])[0];
       if(row)roAplicarNaTela(row);else roAplicarNaTela(roPadrao);
