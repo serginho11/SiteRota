@@ -2118,7 +2118,26 @@ Comando de Policiamento de Choque
     const fotoBucket="fotos-batalhao";
     let fotosMemoria=[];
     const fotoLer=()=>fotosMemoria;
+    async function fotoMigrarLegadas(){
+      const chave="rota_demo_fotos_batalhao_v1";if(!usuarioDemo.id)return;
+      let antigas=[];try{antigas=JSON.parse(localStorage.getItem(chave)||"[]");}catch(_){antigas=[];}
+      if(!Array.isArray(antigas)||!antigas.length)return;
+      const {data:existentes,error}=await supabaseClient.from("fotos_batalhao").select("storage_path");if(error)throw error;
+      const caminhos=new Set((existentes||[]).map(x=>x.storage_path));
+      for(let i=0;i<antigas.length;i++){
+        const foto=antigas[i];if(!foto?.dataUrl)continue;
+        const resposta=await fetch(foto.dataUrl);const blob=await resposta.blob();
+        const ext=(blob.type.split("/")[1]||"jpg").replace("jpeg","jpg");
+        const caminho=`legado/${usuarioDemo.id}/${String(foto.id||i).replace(/[^a-zA-Z0-9_-]/g,"_")}.${ext}`;
+        if(caminhos.has(caminho))continue;
+        const {error:erroUpload}=await supabaseClient.storage.from(fotoBucket).upload(caminho,blob,{contentType:blob.type||"image/jpeg",upsert:true});if(erroUpload)throw erroUpload;
+        const {error:erroInsert}=await supabaseClient.from("fotos_batalhao").insert({legenda:foto.legenda||"",storage_path:caminho,publicado:true,enviado_por:usuarioDemo.id});if(erroInsert)throw erroInsert;
+        caminhos.add(caminho);
+      }
+      localStorage.removeItem(chave);
+    }
     async function fotoCarregar(){
+      await fotoMigrarLegadas();
       const {data,error}=await supabaseClient.from("fotos_batalhao").select("id,legenda,storage_path,publicado,enviado_por,created_at").eq("publicado",true).order("created_at",{ascending:false});
       if(error)throw error;
       fotosMemoria=(data||[]).map(f=>({id:f.id,legenda:f.legenda||"",storage_path:f.storage_path,url:supabaseClient.storage.from(fotoBucket).getPublicUrl(f.storage_path).data.publicUrl,criadoEm:f.created_at}));
