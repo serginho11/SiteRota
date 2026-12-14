@@ -409,6 +409,22 @@
     .pm-stats { display:grid; grid-template-columns:repeat(4,1fr); margin-top:22px; border-top:1px solid #444; border-left:1px solid #333; }
     .pm-stat { min-height:66px; padding:10px; border-right:1px solid #333; border-bottom:1px solid #333; }
     .pm-stat small { display:block; color:#999; font-size:9px; letter-spacing:.7px; }.pm-stat strong { display:block; margin-top:6px; font-size:21px; }
+    .rso-page-heading { align-items:flex-end; flex-wrap:wrap; }
+    .rso-acoes-topo { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+    .rso-busca { display:flex; gap:7px; align-items:center; }
+    .rso-busca input { min-width:190px; padding:10px 12px; border:1px solid #48484d; border-radius:4px; background:#151517; color:#fff; font:13px "Roboto Condensed",Arial,sans-serif; }
+    .rso-busca input:focus { outline:2px solid #a52b35; outline-offset:1px; }
+    .rso-tabela-wrap { margin-top:12px; }
+    .rso-tabela th,.rso-tabela td { vertical-align:middle; }
+    .rso-tabela tr[data-rso-id] { transition:background .15s ease; }
+    .rso-tabela tr[data-rso-id]:hover { background:#25191b; }
+    .rso-numero { color:#fff; font-size:13px; font-weight:900; white-space:nowrap; }
+    .rso-modal { position:fixed; inset:0; z-index:10050; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(0,0,0,.78); backdrop-filter:blur(5px); }
+    .rso-modal[hidden] { display:none !important; }
+    .rso-modal-card { width:min(760px,100%); max-height:min(88vh,900px); overflow:auto; padding:22px; border:1px solid #555; border-top:3px solid var(--vermelho); border-radius:10px; background:#111113; box-shadow:0 22px 70px rgba(0,0,0,.65); }
+    .rso-modal-card .pm-detail-head { position:sticky; top:-22px; z-index:1; padding:8px 0 14px; background:#111113; border-bottom:1px solid #333; }
+    .rso-modal-card .pm-detail-grid { padding-top:16px; }
+    @media(max-width:700px){.rso-acoes-topo,.rso-busca{width:100%;}.rso-busca input{flex:1;min-width:0}.rso-page-heading{align-items:stretch}.rso-modal{padding:10px}.rso-modal-card{padding:15px}}
     .pm-table-wrap { overflow-x:auto; border:1px solid #38383d; }
     .pm-table { width:100%; border-collapse:collapse; font-size:11px; }
     .pm-table th { padding:10px 8px; background:#1c1c20; color:#999; text-align:left; font-size:9px; letter-spacing:.8px; }
@@ -1040,6 +1056,10 @@
   </section>
 
 
+  <div class="rso-modal" id="pmRsoDetalheModal" hidden role="dialog" aria-modal="true" aria-label="Detalhes do RSO">
+    <div class="rso-modal-card"><div id="pmRsoDetalheConteudo"></div></div>
+  </div>
+
   <section class="login-modal" id="ativacaoAdminModal" role="dialog" aria-modal="true" aria-labelledby="tituloAtivacaoAdmin">
     <div class="login-caixa">
       <button class="login-fechar" id="fecharAtivacaoAdmin" type="button" aria-label="Fechar">×</button>
@@ -1123,18 +1143,70 @@
             <div id="apGraficoGeral" class="ap-chart-bars" aria-label="Gráfico geral de apreensões"></div>
             <div id="apTotaisGerais" class="ap-total-strip"></div>
           </section>
-          <section class="ap-chart-card" style="margin-top:18px">
-            <div class="pm-page-heading"><div><div class="bi-breadcrumb">PAINEL PMESP › RELATÓRIOS</div><h1>RSOS REGISTRADOS (<span id="pmEspTotalRsos">0</span>)</h1></div></div>
-            <div class="pm-layout">
-              <div class="pm-table-wrap"><table class="pm-table"><thead><tr><th>RSO</th><th>VIATURA</th><th>PRODUTIVIDADE</th><th>MDIP</th><th>REGISTRADO POR</th></tr></thead><tbody id="pmEspListaRsos"><tr><td colspan="5">Nenhum RSO registrado.</td></tr></tbody></table></div>
-              <aside id="pmEspRsoDetalhe" class="pm-detail"><div class="pm-muted">Selecione um RSO na tabela para visualizar o relatório.</div></aside>
-            </div>
-          </section>
+        </section>
+        <section id="paginaRSO" data-page-view hidden>
+          <div id="paginaRSOConteudo">
+                      <div id="pmRsoLista">
+                        <div class="pm-page-heading rso-page-heading">
+                          <div><div class="bi-breadcrumb">P3 · PLANEJAMENTO › RSO</div><h1>RELATÓRIOS DE SERVIÇO OPERACIONAL</h1><p class="pm-muted"><span id="pmTotalRsos">0</span> registro(s) no sistema</p></div>
+                          <div class="rso-acoes-topo">
+                            <form id="pmBuscaRsoForm" class="rso-busca"><input id="pmBuscaRso" type="search" inputmode="search" placeholder="Pesquisar número do RSO (ex.: 1)" aria-label="Número do RSO"><button class="bi-botao secundario" type="submit">PESQUISAR</button></form>
+                            <button class="bi-botao" type="button" id="pmNovoRso">＋ REGISTRAR RSO</button>
+                          </div>
+                        </div>
+                        <p id="pmBuscaRsoResultado" class="pm-muted" aria-live="polite"></p>
+                        <div class="pm-table-wrap rso-tabela-wrap">
+                          <table class="pm-table rso-tabela"><thead><tr><th>Nº DO RSO</th><th>DATA / HORÁRIO</th><th>VIATURA</th><th>PRODUTIVIDADE</th><th>MDIP</th><th>REGISTRADO POR</th></tr></thead><tbody id="pmListaRsos"><tr><td colspan="6">Nenhum RSO registrado.</td></tr></tbody></table>
+                        </div>
+                      </div>
+          
+                      <div id="pmRsoFormView" hidden>
+                        <div class="pm-page-heading"><div><div class="bi-breadcrumb">P3 · PLANEJAMENTO › RSO › NOVO</div><h1>NOVO RSO</h1></div><span class="pm-muted">FORMULÁRIO DEMONSTRATIVO</span></div>
+                        <form id="pmFormRso" class="pm-form">
+                          <div class="pm-form-section">Turno</div>
+                          <div class="pm-form-grid">
+                            <label class="pm-field">Companhia<input name="companhia" placeholder="Ex.: 1ª Cia"></label>
+                            <label class="pm-field">Pelotão<input name="pelotao" placeholder="Ex.: 1º Pelotão"></label>
+                            <label class="pm-field required">Data<input name="data" id="pmRsoData" type="date" required></label>
+                            <label class="pm-field">Prefixo da viatura<input name="prefixo" placeholder="Ex.: M-15116"></label>
+                            <label class="pm-field required">Horário início<input name="inicio" type="time" value="18:00" required></label>
+                            <label class="pm-field">Horário fim<input name="fim" type="time" value="23:00"></label>
+                          </div>
+          
+                          <div class="pm-form-section">Guarnição</div>
+                          <div class="pm-crew">
+                            <label class="pm-field required">ENC<input name="enc" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite" required></label>
+                            <label class="pm-field">MOT<input name="mot" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite"></label>
+                            <label class="pm-field">1º AUX<input name="aux1" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite"></label>
+                            <label class="pm-field">2º AUX<input name="aux2" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite"></label>
+                          </div>
+                          <datalist id="pmEfetivoLista"><option value="Capitão PM Renan Soares"><option value="Subtenente PM Rafael Pinho"><option value="Cabo PM Enzo Tavares"><option value="Soldado PM Bordon Silva"></datalist>
+                          <p class="pm-muted">A lista de efetivo é ilustrativa. Os nomes podem ser digitados livremente.</p>
+          
+                          <div class="pm-form-section">Produtividade</div>
+                          <div class="pm-form-grid">
+                            <label class="pm-field">Abordados<input name="abordados" type="number" min="0" value="0"></label>
+                            <label class="pm-field">Presos<input name="presos" type="number" min="0" value="0"></label>
+                            <label class="pm-field">Ocorrências<input name="ocorrencias" type="number" min="0" value="0"></label>
+                            <label class="pm-field">MDIP<input name="mdip" type="number" min="0" value="0"><span class="pm-muted">Morte Decorrente de Intervenção Policial.</span></label>
+                          </div>
+          
+                          <div class="pm-form-section">Registros</div>
+                          <div class="pm-form-grid">
+                            <label class="pm-field full">Ilícitos / Apreensões<textarea name="apreensoes" placeholder="Ex.: 10 pinos de cocaína; 2 tijolos de maconha; 1 pistola; 15 munições; R$ 500,00. Separe cada item por linha, vírgula ou ponto e vírgula."></textarea><span class="pm-muted">O sistema identifica automaticamente categorias e quantidades. Confira a classificação no resumo antes de salvar.</span></label>
+                            <div class="pm-field full" id="apPreviewItens"><span class="pm-muted">O resumo automático dos itens aparecerá aqui enquanto você preenche.</span></div>
+                            <label class="pm-field full">Veículos Rec/Apr<textarea name="veiculos" placeholder="Informe os veículos recuperados/apreendidos, se houver"></textarea></label>
+                            <label class="pm-field full">BOPMs confeccionados<textarea name="bopms" placeholder="Informe os BOPMs confeccionados"></textarea></label>
+                          </div>
+                          <div class="pm-notice">Preencha os dados do serviço operacional com atenção antes de salvar o relatório.</div>
+                          <div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR RSO</button><button class="bi-botao secundario" id="pmCancelarRso" type="button">CANCELAR</button></div>
+                        </form>
+                      </div>
+                    </div>
         </section>
         <section id="paginaPainelPM" data-page-view hidden>
           <nav class="pm-topnav" aria-label="Navegação do Painel PM">
             <button class="pm-nav-item ativo" type="button" data-pm-tab="situacao"><small>Geral</small>▦<br>Situação</button>
-            <button class="pm-nav-item" type="button" data-pm-tab="rso"><small>Geral</small>▤<br>RSO</button>
             <button class="pm-nav-item" type="button" data-pm-tab="p4"><small>Seções</small>◇<br>P4 Apreensões</button>
             <button class="pm-nav-item" type="button" data-pm-tab="medalhas"><small>Seções</small>♜<br>Sugestões de medalha</button>
           </nav>
@@ -1169,62 +1241,6 @@
             </section>
           </div>
 
-          <div id="pmViewRSO" data-pm-view hidden>
-            <div id="pmRsoLista">
-              <div class="pm-page-heading"><div><div class="bi-breadcrumb">GERAL › RSO</div><h1>RSOs REGISTRADOS (<span id="pmTotalRsos">0</span>)</h1></div><button class="bi-botao" type="button" id="pmNovoRso">＋ REGISTRAR RSO</button></div>
-              <div class="pm-layout">
-                <div>
-                  <div class="pm-table-wrap">
-                    <table class="pm-table"><thead><tr><th>RSO</th><th>VIATURA</th><th>PRODUTIVIDADE</th><th>MDIP</th><th>REGISTRADO POR</th></tr></thead><tbody id="pmListaRsos"><tr><td colspan="5">Nenhum RSO registrado neste ambiente demonstrativo.</td></tr></tbody></table>
-                  </div>
-                </div>
-                <aside id="pmRsoDetalhe" class="pm-detail"><div class="pm-muted">Selecione um RSO na tabela para visualizar o relatório.</div></aside>
-              </div>
-            </div>
-
-            <div id="pmRsoFormView" hidden>
-              <div class="pm-page-heading"><div><div class="bi-breadcrumb">GERAL › RSO › NOVO</div><h1>NOVO RSO</h1></div><span class="pm-muted">FORMULÁRIO DEMONSTRATIVO</span></div>
-              <form id="pmFormRso" class="pm-form">
-                <div class="pm-form-section">Turno</div>
-                <div class="pm-form-grid">
-                  <label class="pm-field">Companhia<input name="companhia" placeholder="Ex.: 1ª Cia"></label>
-                  <label class="pm-field">Pelotão<input name="pelotao" placeholder="Ex.: 1º Pelotão"></label>
-                  <label class="pm-field required">Data<input name="data" id="pmRsoData" type="date" required></label>
-                  <label class="pm-field">Prefixo da viatura<input name="prefixo" placeholder="Ex.: M-15116"></label>
-                  <label class="pm-field required">Horário início<input name="inicio" type="time" value="18:00" required></label>
-                  <label class="pm-field">Horário fim<input name="fim" type="time" value="23:00"></label>
-                </div>
-
-                <div class="pm-form-section">Guarnição</div>
-                <div class="pm-crew">
-                  <label class="pm-field required">ENC<input name="enc" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite" required></label>
-                  <label class="pm-field">MOT<input name="mot" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite"></label>
-                  <label class="pm-field">1º AUX<input name="aux1" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite"></label>
-                  <label class="pm-field">2º AUX<input name="aux2" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite"></label>
-                </div>
-                <datalist id="pmEfetivoLista"><option value="Capitão PM Renan Soares"><option value="Subtenente PM Rafael Pinho"><option value="Cabo PM Enzo Tavares"><option value="Soldado PM Bordon Silva"></datalist>
-                <p class="pm-muted">A lista de efetivo é ilustrativa. Os nomes podem ser digitados livremente.</p>
-
-                <div class="pm-form-section">Produtividade</div>
-                <div class="pm-form-grid">
-                  <label class="pm-field">Abordados<input name="abordados" type="number" min="0" value="0"></label>
-                  <label class="pm-field">Presos<input name="presos" type="number" min="0" value="0"></label>
-                  <label class="pm-field">Ocorrências<input name="ocorrencias" type="number" min="0" value="0"></label>
-                  <label class="pm-field">MDIP<input name="mdip" type="number" min="0" value="0"><span class="pm-muted">Morte Decorrente de Intervenção Policial.</span></label>
-                </div>
-
-                <div class="pm-form-section">Registros</div>
-                <div class="pm-form-grid">
-                  <label class="pm-field full">Ilícitos / Apreensões<textarea name="apreensoes" placeholder="Ex.: 10 pinos de cocaína; 2 tijolos de maconha; 1 pistola; 15 munições; R$ 500,00. Separe cada item por linha, vírgula ou ponto e vírgula."></textarea><span class="pm-muted">O sistema identifica automaticamente categorias e quantidades. Confira a classificação no resumo antes de salvar.</span></label>
-                  <div class="pm-field full" id="apPreviewItens"><span class="pm-muted">O resumo automático dos itens aparecerá aqui enquanto você preenche.</span></div>
-                  <label class="pm-field full">Veículos Rec/Apr<textarea name="veiculos" placeholder="Informe os veículos recuperados/apreendidos, se houver"></textarea></label>
-                  <label class="pm-field full">BOPMs confeccionados<textarea name="bopms" placeholder="Informe os BOPMs confeccionados"></textarea></label>
-                </div>
-                <div class="pm-notice">Ambiente demonstrativo: utilize apenas informações fictícias. Não insira dados operacionais, pessoais ou sigilosos reais.</div>
-                <div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR RSO</button><button class="bi-botao secundario" id="pmCancelarRso" type="button">CANCELAR</button></div>
-              </form>
-            </div>
-          </div>
 
           <div id="pmViewPlaceholder" data-pm-view hidden>
             <div class="bi-breadcrumb" id="pmPlaceholderCrumb">SEÇÕES</div><h1 class="bi-titulo" id="pmPlaceholderTitle">MÓDULO</h1>
@@ -1960,10 +1976,11 @@ Comando de Policiamento de Choque
       if (id === "paginaBoletins") carregarBoletins().catch(error=>{console.error("Erro ao carregar boletins:",error);document.getElementById("listaBoletins").innerHTML='<div class="bi-vazio">Não foi possível consultar os boletins no banco de dados.</div>';});
       if (id === "paginaRelatorioPatrulha") rpCarregar().catch(error=>{console.error("Erro ao carregar relatórios de patrulha:",error);document.getElementById("listaRelatoriosPatrulha").innerHTML='<div class="bi-vazio">Não foi possível consultar os relatórios no banco de dados.</div>';});
       if (id === "paginaPainelPM") pmSelecionarTab("situacao");
+      if (id === "paginaRSO") pmCarregarRsos().catch(error=>{console.error("Falha ao carregar RSOs:",error);const alvo=document.getElementById("pmListaRsos");if(alvo)alvo.innerHTML='<tr><td colspan="6">Falha ao carregar os RSOs: '+escapeHTML(error?.message||"erro desconhecido")+'</td></tr>';});
       if (id === "painelInicio" || id === "paginaApreensoes" || id === "paginaPainelPM") {
         pmCarregarRsos().catch(error=>{
           console.error("Falha ao atualizar RSOs da tela:",error);
-          const alvos=["pmListaRsos","pmEspListaRsos"];
+          const alvos=[];
           alvos.forEach(idAlvo=>{const el=document.getElementById(idAlvo);if(el)el.innerHTML='<tr><td colspan="5">Erro ao consultar os RSOs no banco de dados.</td></tr>';});
         });
       }
@@ -1988,7 +2005,7 @@ Comando de Policiamento de Choque
       "transferencia":"paginaTransferencia",
       "ausencia":"paginaAusencia",
       "mapa-forca":"paginaMapaForca",
-      "rso":"paginaPainelPM",
+      "rso":"paginaRSO",
       "estatisticas":"paginaEstatisticas",
       "apreensoes":"paginaApreensoes",
       "fotos":"paginaFotos",
@@ -1996,7 +2013,7 @@ Comando de Policiamento de Choque
       "relatorio-patrulha":"paginaRelatorioPatrulha"
     };
     document.querySelectorAll(".menu-subitem").forEach(botao => {
-      botao.addEventListener("click", () => { mostrarPagina(paginasMenu[botao.dataset.pagina], botao); if(botao.dataset.pagina==="rso") pmSelecionarTab("rso"); });
+      botao.addEventListener("click", () => { mostrarPagina(paginasMenu[botao.dataset.pagina], botao); });
     });
     document.getElementById("abrirInicio").addEventListener("click", e => mostrarPagina("painelInicio", e.currentTarget));
     document.getElementById("abrirPainelPM").addEventListener("click", e => mostrarPagina("paginaPainelPM", e.currentTarget));
