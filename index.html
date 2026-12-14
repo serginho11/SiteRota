@@ -1925,8 +1925,8 @@ Comando de Policiamento de Choque
       document.querySelectorAll("[data-page-view]").forEach(secao => secao.hidden = secao.id !== id);
       document.querySelectorAll(".menu-link,.menu-subitem").forEach(botao => botao.classList.remove("ativo"));
       if (botaoAtivo) botaoAtivo.classList.add("ativo");
-      if (id === "paginaBoletins") renderBoletins();
-      if (id === "paginaRelatorioPatrulha") rpRender();
+      if (id === "paginaBoletins") carregarBoletins().catch(error=>{console.error("Erro ao carregar boletins:",error);document.getElementById("listaBoletins").innerHTML='<div class="bi-vazio">Não foi possível consultar os boletins no banco de dados.</div>';});
+      if (id === "paginaRelatorioPatrulha") rpCarregar().catch(error=>{console.error("Erro ao carregar relatórios de patrulha:",error);document.getElementById("listaRelatoriosPatrulha").innerHTML='<div class="bi-vazio">Não foi possível consultar os relatórios no banco de dados.</div>';});
       if (id === "paginaPainelPM") pmSelecionarTab("situacao");
       if (id === "painelInicio" || id === "paginaApreensoes" || id === "paginaPainelPM") {
         pmCarregarRsos().catch(error=>{
@@ -1977,10 +1977,17 @@ Comando de Policiamento de Choque
     modalBoletim.addEventListener("click",e=>{if(e.target===modalBoletim)modalBoletim.classList.remove("aberto");});
     camposPartes.forEach(id=>document.getElementById(id).addEventListener("input",atualizarPreview));
     document.getElementById("buscaBoletim").addEventListener("input",e=>renderBoletins(e.target.value));
-    document.getElementById("formBoletim").addEventListener("submit",e=>{
-      e.preventDefault(); const numero=numeroNovo(); const partes=camposPartes.map(id=>document.getElementById(id).value.trim());
-      const boletim={id:`bi-${Date.now()}-${numero.sequencia}`,sequencia:numero.sequencia,numero:numero.numero,partes,nome:usuarioDemo.nome,posto:usuarioDemo.posto,data:dataAtual(),dataISO:new Date().toISOString()};
-      const itens=lerBoletins(); itens.push(boletim); gravarBoletins(itens); modalBoletim.classList.remove("aberto"); renderBoletins(document.getElementById("buscaBoletim").value);
+    document.getElementById("formBoletim").addEventListener("submit",async e=>{
+      e.preventDefault();
+      const submit=e.currentTarget.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent="SALVANDO...";}
+      try{
+        await carregarBoletins();
+        const numero=numeroNovo();const partes=camposPartes.map(id=>document.getElementById(id).value.trim());
+        await salvarBoletimBanco({numero:numero.numero,partes});
+        await carregarBoletins();
+        modalBoletim.classList.remove("aberto");
+      }catch(error){console.error("Erro ao salvar boletim:",error);alert("Não foi possível salvar o boletim no banco. "+(error.message||""));}
+      finally{if(submit){submit.disabled=false;submit.textContent="SALVAR BOLETIM";}}
     });
 
 
@@ -2056,53 +2063,55 @@ ${r.ocorrencias || "Sem alterações registradas."}
     });
 
     // ——— Resultado Operacional ———
-    const roStorageKey = "rota_demo_resultado_operacional_v1";
-    const roPadrao = {
-      subtitulo: "Apreensões e produtividade consolidadas em dezembro de 2026.",
-      drogas: 0, armamento: 0, municao: 0, bombas: 0, outros: 0, dinheiro: 0
-    };
-    const roLer = () => {
-      try { return { ...roPadrao, ...JSON.parse(localStorage.getItem(roStorageKey) || "{}") }; }
-      catch (_) { return { ...roPadrao }; }
-    };
-    const roGravar = dados => localStorage.setItem(roStorageKey, JSON.stringify(dados));
-    function formatarDinheiro(v) {
-      const n = Number(v) || 0;
-      return "R$ " + n.toLocaleString("pt-BR", { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+    const roPadrao={subtitulo:"Apreensões e produtividade consolidadas.",drogas:0,armamento:0,municao:0,bombas:0,outros:0,dinheiro:0};
+    let roAtual={...roPadrao};
+    function formatarDinheiro(v){const n=Number(v)||0;return "R$ "+n.toLocaleString("pt-BR",{minimumFractionDigits:n%1===0?0:2,maximumFractionDigits:2});}
+    function roAplicarNaTela(d){
+      roAtual={...roPadrao,...d};
+      document.getElementById("roSubtitulo").textContent=roAtual.subtitulo||roPadrao.subtitulo;
+      document.getElementById("roDrogas").textContent=String(roAtual.drogas??0);
+      document.getElementById("roArmamento").textContent=String(roAtual.armamento??0);
+      document.getElementById("roMunicao").textContent=String(roAtual.municao??0);
+      document.getElementById("roBombas").textContent=String(roAtual.bombas??0);
+      document.getElementById("roOutros").textContent=String(roAtual.outros??0);
+      document.getElementById("roDinheiro").textContent=formatarDinheiro(roAtual.dinheiro);
     }
-    function renderResultadoPublico() {
-      const d = roLer();
-      document.getElementById("roSubtitulo").textContent = d.subtitulo || roPadrao.subtitulo;
-      document.getElementById("roDrogas").textContent = String(d.drogas ?? 0);
-      document.getElementById("roArmamento").textContent = String(d.armamento ?? 0);
-      document.getElementById("roMunicao").textContent = String(d.municao ?? 0);
-      document.getElementById("roBombas").textContent = String(d.bombas ?? 0);
-      document.getElementById("roOutros").textContent = String(d.outros ?? 0);
-      document.getElementById("roDinheiro").textContent = formatarDinheiro(d.dinheiro);
+    async function carregarResultadoBanco(){
+      const {data,error}=await supabaseClient.from("resultado_operacional").select("subtitulo,drogas,armamento,municao,bombas,outros,dinheiro,periodo_inicio,periodo_fim,publicado").eq("publicado",true).order("periodo_inicio",{ascending:false}).limit(1);
+      if(error)throw error;
+      const row=(data||[])[0];
+      if(row)roAplicarNaTela(row);else roAplicarNaTela(roPadrao);
+      return row;
     }
-    function carregarFormResultado() {
-      const d = roLer();
-      document.getElementById("roInputSubtitulo").value = d.subtitulo || "";
-      document.getElementById("roInputDrogas").value = d.drogas ?? 0;
-      document.getElementById("roInputArmamento").value = d.armamento ?? 0;
-      document.getElementById("roInputMunicao").value = d.municao ?? 0;
-      document.getElementById("roInputBombas").value = d.bombas ?? 0;
-      document.getElementById("roInputOutros").value = d.outros ?? 0;
-      document.getElementById("roInputDinheiro").value = d.dinheiro ?? 0;
+    async function carregarFormResultado(){
+      const {data,error}=await supabaseClient.from("resultado_operacional").select("subtitulo,drogas,armamento,municao,bombas,outros,dinheiro,periodo_inicio,periodo_fim,publicado").order("periodo_inicio",{ascending:false}).limit(1);
+      if(error)throw error;
+      const d=(data||[])[0]||roPadrao;
+      document.getElementById("roInputSubtitulo").value=d.subtitulo||"";
+      document.getElementById("roInputDrogas").value=d.drogas??0;
+      document.getElementById("roInputArmamento").value=d.armamento??0;
+      document.getElementById("roInputMunicao").value=d.municao??0;
+      document.getElementById("roInputBombas").value=d.bombas??0;
+      document.getElementById("roInputOutros").value=d.outros??0;
+      document.getElementById("roInputDinheiro").value=d.dinheiro??0;
     }
-    document.getElementById("btnSalvarResultado").addEventListener("click", () => {
-      const dados = {
-        subtitulo: document.getElementById("roInputSubtitulo").value.trim() || roPadrao.subtitulo,
-        drogas: Number(document.getElementById("roInputDrogas").value) || 0,
-        armamento: Number(document.getElementById("roInputArmamento").value) || 0,
-        municao: Number(document.getElementById("roInputMunicao").value) || 0,
-        bombas: Number(document.getElementById("roInputBombas").value) || 0,
-        outros: Number(document.getElementById("roInputOutros").value) || 0,
-        dinheiro: Number(document.getElementById("roInputDinheiro").value) || 0
-      };
-      roGravar(dados);
-      renderResultadoPublico();
-      alert("Resultado operacional atualizado na página principal.");
+    document.getElementById("btnSalvarResultado").addEventListener("click",async()=>{
+      const dados={subtitulo:document.getElementById("roInputSubtitulo").value.trim()||roPadrao.subtitulo,
+        drogas:Number(document.getElementById("roInputDrogas").value)||0,armamento:Number(document.getElementById("roInputArmamento").value)||0,
+        municao:Number(document.getElementById("roInputMunicao").value)||0,bombas:Number(document.getElementById("roInputBombas").value)||0,
+        outros:Number(document.getElementById("roInputOutros").value)||0,dinheiro:Number(document.getElementById("roInputDinheiro").value)||0,
+        publicado:true,periodo_inicio:new Date().toISOString().slice(0,10)};
+      try{
+        const {data:existentes,error:erroBusca}=await supabaseClient.from("resultado_operacional").select("periodo_inicio,periodo_fim").order("periodo_inicio",{ascending:false}).limit(1);
+        if(erroBusca)throw erroBusca;
+        let resp;
+        if(existentes?.length){
+          const q=supabaseClient.from("resultado_operacional").update(dados).eq("periodo_inicio",existentes[0].periodo_inicio);
+          resp=await q;
+        }else resp=await supabaseClient.from("resultado_operacional").insert(dados);
+        if(resp.error)throw resp.error;
+        await carregarResultadoBanco();alert("Resultado operacional salvo no banco de dados.");
+      }catch(error){console.error("Erro ao salvar resultado operacional:",error);alert("Não foi possível salvar o resultado no banco. "+(error.message||""));}
     });
 
     // ——— Fotos do Batalhão (P5) ———
@@ -2248,73 +2257,46 @@ ${r.ocorrencias || "Sem alterações registradas."}
     });
 
     // ——— Comunicados (P5) ———
-    const comStorageKey = "rota_demo_comunicados_v1";
-    const comLer = () => { try { return JSON.parse(localStorage.getItem(comStorageKey) || "[]"); } catch (_) { return []; } };
-    const comGravar = itens => localStorage.setItem(comStorageKey, JSON.stringify(itens));
-
-    function renderComunicadosPublicos() {
-      const itens = comLer().sort((a, b) => new Date(b.criadoEm) - new Date(a.criadoEm));
-      const box = document.getElementById("comunicadosPublicos");
-      if (!itens.length) {
-        box.innerHTML = `<div class="comunicados-vazio">Nenhum comunicado publicado no momento.</div>`;
-        return;
-      }
-      box.innerHTML = itens.map(c => `
-        <article class="comunicado-card">
-          <strong>${escapeHTML(c.titulo)}</strong>
-          <p>${escapeHTML(c.texto)}</p>
-          <small>${new Date(c.criadoEm).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}</small>
-        </article>`).join("");
+    let comunicadosMemoria=[];
+    const comLer=()=>comunicadosMemoria;
+    async function carregarComunicados(){
+      const {data,error}=await supabaseClient.from("comunicados").select("id,titulo,texto,publicado,criado_por,created_at").eq("publicado",true).order("created_at",{ascending:false});
+      if(error)throw error;
+      comunicadosMemoria=(data||[]).map(c=>({id:c.id,titulo:c.titulo,texto:c.texto,criadoEm:c.created_at}));
+      renderComunicadosAdmin();renderComunicadosPublicos();return comunicadosMemoria;
     }
-
-    function renderComunicadosAdmin() {
-      const itens = comLer().sort((a, b) => new Date(b.criadoEm) - new Date(a.criadoEm));
-      document.getElementById("totalComunicados").textContent = itens.length;
-      const lista = document.getElementById("listaComunicadosAdmin");
-      if (!itens.length) {
-        lista.innerHTML = `<div class="bi-vazio">Nenhum comunicado publicado.</div>`;
-        return;
-      }
-      lista.innerHTML = itens.map(c => `
-        <article class="bi-item">
-          <div class="bi-item-topo">
-            <div class="bi-numero">${escapeHTML(c.titulo)}</div>
-            <div class="bi-data">${new Date(c.criadoEm).toLocaleDateString("pt-BR")}</div>
-          </div>
-          <p>${escapeHTML(c.texto)}</p>
-          <div class="bi-item-acoes">
-            <button class="bi-botao secundario" type="button" data-com-id="${c.id}">Remover</button>
-          </div>
-        </article>`).join("");
-      lista.querySelectorAll("[data-com-id]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (!confirm("Remover este comunicado?")) return;
-          const restantes = comLer().filter(x => x.id !== btn.dataset.comId);
-          comGravar(restantes);
-          renderComunicadosAdmin();
-          renderComunicadosPublicos();
-        });
-      });
+    function renderComunicadosPublicos(){
+      const itens=comLer();const box=document.getElementById("comunicadosPublicos");
+      if(!itens.length){box.innerHTML='<div class="comunicados-vazio">Nenhum comunicado publicado no momento.</div>';return;}
+      box.innerHTML=itens.map(c=>`<article class="comunicado-card"><strong>${escapeHTML(c.titulo)}</strong><p>${escapeHTML(c.texto)}</p><small>${new Date(c.criadoEm).toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"})}</small></article>`).join("");
     }
-
-    document.getElementById("btnSalvarComunicado").addEventListener("click", () => {
-      const titulo = document.getElementById("comTitulo").value.trim();
-      const texto = document.getElementById("comTexto").value.trim();
-      if (!titulo || !texto) { alert("Preencha título e texto."); return; }
-      const itens = comLer();
-      itens.push({ id: `com-${Date.now()}`, titulo, texto, criadoEm: new Date().toISOString() });
-      comGravar(itens);
-      document.getElementById("comTitulo").value = "";
-      document.getElementById("comTexto").value = "";
-      renderComunicadosAdmin();
-      renderComunicadosPublicos();
-      alert("Comunicado publicado na página principal.");
+    function renderComunicadosAdmin(){
+      const itens=comLer();document.getElementById("totalComunicados").textContent=itens.length;
+      const lista=document.getElementById("listaComunicadosAdmin");
+      if(!itens.length){lista.innerHTML='<div class="bi-vazio">Nenhum comunicado publicado.</div>';return;}
+      lista.innerHTML=itens.map(c=>`<article class="bi-item"><div class="bi-item-topo"><div class="bi-numero">${escapeHTML(c.titulo)}</div><div class="bi-data">${new Date(c.criadoEm).toLocaleDateString("pt-BR")}</div></div><p>${escapeHTML(c.texto)}</p><div class="bi-item-acoes"><button class="bi-botao secundario" type="button" data-com-id="${c.id}">Remover</button></div></article>`).join("");
+      lista.querySelectorAll("[data-com-id]").forEach(btn=>btn.addEventListener("click",async()=>{
+        if(!confirm("Remover este comunicado?"))return;
+        const {error}=await supabaseClient.from("comunicados").delete().eq("id",btn.dataset.comId);
+        if(error){console.error(error);alert("Não foi possível remover o comunicado. "+error.message);return;}
+        await carregarComunicados();
+      }));
+    }
+    document.getElementById("btnSalvarComunicado").addEventListener("click",async()=>{
+      const titulo=document.getElementById("comTitulo").value.trim(),texto=document.getElementById("comTexto").value.trim();
+      if(!titulo||!texto){alert("Preencha título e texto.");return;}
+      try{
+        const {error}=await supabaseClient.from("comunicados").insert({titulo,texto,publicado:true,criado_por:usuarioDemo.id});
+        if(error)throw error;
+        document.getElementById("comTitulo").value="";document.getElementById("comTexto").value="";
+        await carregarComunicados();alert("Comunicado publicado no banco de dados.");
+      }catch(error){console.error("Erro ao publicar comunicado:",error);alert("Não foi possível publicar o comunicado. "+(error.message||""));}
     });
 
     // Inicializa seções públicas
-    renderResultadoPublico();
+    carregarResultadoBanco().catch(error=>{console.error("Erro ao carregar resultado operacional:",error);roAplicarNaTela(roPadrao);});
     renderGaleriaPublica();
-    renderComunicadosPublicos();
+    carregarComunicados().catch(error=>{console.error("Erro ao carregar comunicados:",error);document.getElementById("comunicadosPublicos").innerHTML='<div class="comunicados-vazio">Não foi possível carregar os comunicados.</div>';});
 
     const menuInstitucional = document.getElementById("menuInstitucional");
     const botaoInstitucional = menuInstitucional.querySelector("button");
