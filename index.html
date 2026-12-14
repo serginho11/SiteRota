@@ -384,7 +384,20 @@
     .pm-nav-item.ativo,.pm-nav-item:hover { background:var(--vermelho); color:#fff; }
     .pm-nav-item.ativo small,.pm-nav-item:hover small { color:#f3dfe1; }
     .pm-page-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; margin:12px 0 16px; }
-    .pm-page-heading h1 { margin:0; font-size:21px; }
+    /* Tipografia isolada do painel: não herdar os títulos gigantes da página inicial. */
+    .painel-demo h1 {
+      max-width:none; margin:0; font-size:clamp(24px, 3vw, 34px);
+      line-height:1.2; letter-spacing:0; font-weight:900; text-transform:uppercase;
+    }
+    .painel-demo h2 {
+      max-width:none; margin:0; font-size:22px; line-height:1.25;
+      letter-spacing:0; font-weight:900; text-transform:uppercase;
+    }
+    .painel-demo h3 { max-width:none; line-height:1.3; letter-spacing:0; }
+    .painel-demo .bi-titulo {
+      max-width:none; line-height:1.15; letter-spacing:0; overflow-wrap:anywhere;
+    }
+    .pm-page-heading h1 { margin:0; font-size:21px; line-height:1.25; letter-spacing:0; }
     .pm-muted { color:#999; font-size:11px; }
     .pm-layout { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(210px,.8fr); gap:18px; }
     .pm-section-title { margin:0 0 10px; padding-bottom:8px; border-bottom:1px solid #444; font-size:13px; }
@@ -1777,7 +1790,7 @@ Comando de Policiamento de Choque
       const total=document.getElementById("apTotalEquipes");if(total)total.textContent=grupos.size;
       const resumo=document.getElementById("apResumoP4");if(resumo){const itens=apItens(rsos);const cats=apSomarCategorias(rsos);resumo.innerHTML=`<div class="ap-total"><small>ITENS IDENTIFICADOS</small><strong>${itens.reduce((n,i)=>n+(Number(i.quantidade)||0),0)}</strong></div><div class="ap-total"><small>REGISTROS</small><strong>${rsos.filter(r=>(r.apreensoesDetalhadas||[]).length).length}</strong></div><div class="ap-total"><small>EQUIPES</small><strong>${grupos.size}</strong></div><div class="ap-total"><small>CATEGORIAS</small><strong>${Object.values(cats).filter(v=>v>0).length}</strong></div>`;}
       if(!filtrados.length){lista.innerHTML=`<div class="bi-vazio">${grupos.size?"Nenhuma equipe ou apreensão corresponde à busca.":"Nenhuma apreensão identificada nos RSOs até o momento."}</div>`;return;}
-      lista.innerHTML=filtrados.map(([chave,g],idx)=>{const nome=g.nome,registros=g.registros;const qtd=registros.reduce((n,x)=>n+x.itens.reduce((s,i)=>s+(Number(i.quantidade)||0),0),0);return `<article class="ap-equipe-card"><button class="ap-equipe-btn" type="button" aria-expanded="false"><span><strong>${escapeHTML(nome)}</strong><small>${registros.length} RSO(s) · ${qtd} item(ns) · ${escapeHTML([...new Set(registros.map(x=>x.r.prefixo).filter(Boolean)).join(", ")||"Sem viatura informada"])}</small></span><span>＋</span></button><div class="ap-equipe-detalhe">${registros.map(({r,itens})=>`<div class="ap-item-linha"><span><strong>${escapeHTML(r.numero)}</strong><br><small>${escapeHTML(pmDataBR(r.data))} · ${escapeHTML(r.prefixo||"—")}</small></span><span>${itens.reduce((n,i)=>n+(Number(i.quantidade)||0),0)} item(ns)</span></div>${itens.map(i=>`<div class="ap-item-linha"><span>${escapeHTML(i.nome)}<br><small>${escapeHTML(i.categoriaLabel)}</small></span><strong>${escapeHTML(i.quantidade)} ${escapeHTML(i.unidade||"un.")}</strong></div>`).join("")}`).join("")}</div></article>`;}).join("");
+      lista.innerHTML=filtrados.map(([chave,g],idx)=>{const nome=g.nome,registros=g.registros;const qtd=registros.reduce((n,x)=>n+x.itens.reduce((s,i)=>s+(Number(i.quantidade)||0),0),0);return `<article class="ap-equipe-card"><button class="ap-equipe-btn" type="button" aria-expanded="false"><span><strong>${escapeHTML(nome)}</strong><small>${registros.length} RSO(s) · ${qtd} item(ns) · ${escapeHTML([...new Set(registros.map(x=>x.r.prefixo).filter(Boolean))].join(", ")||"Sem viatura informada")}</small></span><span>＋</span></button><div class="ap-equipe-detalhe">${registros.map(({r,itens})=>`<div class="ap-item-linha"><span><strong>${escapeHTML(r.numero)}</strong><br><small>${escapeHTML(pmDataBR(r.data))} · ${escapeHTML(r.prefixo||"—")}</small></span><span>${itens.reduce((n,i)=>n+(Number(i.quantidade)||0),0)} item(ns)</span></div>${itens.map(i=>`<div class="ap-item-linha"><span>${escapeHTML(i.nome)}<br><small>${escapeHTML(i.categoriaLabel)}</small></span><strong>${escapeHTML(i.quantidade)} ${escapeHTML(i.unidade||"un.")}</strong></div>`).join("")}`).join("")}</div></article>`;}).join("");
       lista.querySelectorAll(".ap-equipe-btn").forEach(btn=>btn.addEventListener("click",()=>{const card=btn.closest(".ap-equipe-card");card.classList.toggle("aberto");btn.setAttribute("aria-expanded",String(card.classList.contains("aberto")));btn.lastElementChild.textContent=card.classList.contains("aberto")?"−":"＋";}));
     }
 
