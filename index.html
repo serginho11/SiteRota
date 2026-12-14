@@ -1076,6 +1076,7 @@
           <button class="menu-grupo-titulo" type="button" aria-expanded="false">P3 · PLANEJAMENTO <span class="seta-menu">⌄</span></button>
           <div class="menu-subitens">
             <button class="menu-subitem" type="button" data-pagina="mapa-forca">Mapa Força</button>
+            <button class="menu-subitem" type="button" data-pagina="rso">RSO</button>
           </div>
         </div>
 
@@ -1265,13 +1266,33 @@
         </section>
         <section id="paginaAusencia" data-page-view hidden>
           <div class="bi-breadcrumb">P1 · PESSOAL › AUSÊNCIA</div><h1 class="bi-titulo">AUSÊNCIA</h1>
-          <p class="bi-descricao">Área demonstrativa para registro e consulta de ausências.</p>
-          <div class="modulo-placeholder"><h3>Ausência</h3>Espaço reservado para registrar períodos, motivos e situação de ausências no ambiente demonstrativo.</div>
+          <p class="bi-descricao">Registro individual e consulta geral das ausências do efetivo ativo.</p>
+          <div class="com-form"><form id="formAusencia" class="pm-form">
+            <div class="pm-form-section">Registrar minha ausência</div><div class="pm-form-grid">
+              <label class="pm-field required">Data inicial<input type="date" name="data_inicio" required></label>
+              <label class="pm-field required">Data final<input type="date" name="data_fim" required></label>
+              <label class="pm-field" style="grid-column:1/-1">Motivo / observação<textarea name="motivo" rows="3" placeholder="Informe o motivo, se desejar."></textarea></label>
+            </div><button class="bi-botao" type="submit">REGISTRAR AUSÊNCIA</button>
+          </form></div>
+          <section class="ap-chart-card" style="margin-top:18px"><div class="ap-chart-head"><div><h3>CONSULTA GERAL DE AUSÊNCIAS</h3><small>Visível para todo o efetivo ativo</small></div><button class="bi-botao" id="atualizarAusencias" type="button">ATUALIZAR</button></div>
+            <div class="pm-table-wrap"><table class="pm-table"><thead><tr><th>POLICIAL</th><th>PERÍODO</th><th>MOTIVO</th><th>REGISTRO</th></tr></thead><tbody id="listaAusencias"><tr><td colspan="4">Carregando ausências...</td></tr></tbody></table></div>
+          </section>
         </section>
         <section id="paginaMapaForca" data-page-view hidden>
           <div class="bi-breadcrumb">P3 · PLANEJAMENTO › MAPA FORÇA</div><h1 class="bi-titulo">MAPA FORÇA</h1>
-          <p class="bi-descricao">Área demonstrativa de planejamento e visualização do efetivo.</p>
-          <div class="modulo-placeholder"><h3>Mapa Força</h3>Espaço reservado para quadro de efetivo por unidade, equipe ou escala. Não contém dados operacionais reais.</div>
+          <p class="bi-descricao">Criação e consulta compartilhada dos mapas de força do batalhão.</p>
+          <div class="com-form"><form id="formMapaForca" class="pm-form">
+            <div class="pm-form-section">Identificação da operação</div><div class="pm-form-grid">
+              <label class="pm-field required">Data<input type="date" name="data_operacao" id="mapaData" required></label>
+              <label class="pm-field">Horário<input type="time" name="horario"></label>
+              <label class="pm-field required" style="grid-column:1/-1">Área de patrulhamento<input type="text" name="area_patrulhamento" required placeholder="Ex.: Zona Norte / Área central"></label>
+            </div><div class="pm-form-section">Viaturas e composição</div><div id="mapaViaturasCampos"></div>
+            <button class="bi-botao" id="adicionarViaturaMapa" type="button">+ ADICIONAR VIATURA</button>
+            <div style="margin-top:14px"><button class="bi-botao" type="submit">SALVAR MAPA FORÇA</button></div>
+          </form></div>
+          <section class="ap-chart-card" style="margin-top:18px"><div class="ap-chart-head"><div><h3>MAPAS DE FORÇA REGISTRADOS</h3><small>Consulta disponível para todo o efetivo ativo</small></div><button class="bi-botao" id="atualizarMapasForca" type="button">ATUALIZAR</button></div>
+            <div id="listaMapasForca"><div class="pm-muted">Carregando mapas...</div></div>
+          </section>
         </section>
         <section id="paginaEstatisticas" data-page-view hidden>
           <div class="bi-breadcrumb">P4 · LOGÍSTICA › ESTATÍSTICAS</div><h1 class="bi-titulo">RESULTADO OPERACIONAL</h1>
@@ -1579,6 +1600,7 @@ Comando de Policiamento de Choque
     }
     async function pmSalvarRsoBanco(rso) {
       const row = {
+        numero:rso.numero || pmProximoNumero().numero,
         companhia:rso.companhia || null, pelotao:rso.pelotao || null,
         data_operacao:rso.data, prefixo:rso.prefixo || null,
         horario_inicio:rso.inicio || null, horario_fim:rso.fim || null,
@@ -1608,6 +1630,73 @@ Comando de Policiamento de Choque
       }
       if (migrados) console.info(migrados + " RSO(s) local(is) migrado(s) para o Supabase.");
     }
+
+    // P1 · Ausências: registro próprio e consulta geral do efetivo ativo.
+    async function carregarAusencias() {
+      const tbody=document.getElementById("listaAusencias"); if(!tbody)return;
+      tbody.innerHTML='<tr><td colspan="4">Carregando...</td></tr>';
+      const {data,error}=await supabaseClient.from("ausencias").select("id,profile_id,data_inicio,data_fim,motivo,status,created_at,profiles(nome_completo,matricula)").order("data_inicio",{ascending:false});
+      if(error){console.error(error);tbody.innerHTML='<tr><td colspan="4">Falha ao consultar. Verifique a política de leitura de profiles.</td></tr>';return;}
+      if(!data||!data.length){tbody.innerHTML='<tr><td colspan="4">Nenhuma ausência registrada.</td></tr>';return;}
+      tbody.innerHTML=data.map(a=>{
+        const p=Array.isArray(a.profiles)?a.profiles[0]:a.profiles;
+        return '<tr><td><strong>'+escapeHTML(p&&p.nome_completo||"Policial")+'</strong><br><small>'+escapeHTML(p&&p.matricula||"")+'</small></td><td>'+escapeHTML(pmDataBR(a.data_inicio))+' a '+escapeHTML(pmDataBR(a.data_fim))+'</td><td>'+escapeHTML(a.motivo||"Não informado")+'</td><td>'+escapeHTML(a.status||"Registrada")+'<br><small>'+escapeHTML(a.created_at?new Date(a.created_at).toLocaleDateString("pt-BR"):"")+'</small></td></tr>';
+      }).join("");
+    }
+    document.getElementById("formAusencia")?.addEventListener("submit",async e=>{
+      e.preventDefault(); const form=e.currentTarget,btn=form.querySelector('button[type="submit"]'),d=Object.fromEntries(new FormData(form).entries());
+      if(d.data_fim<d.data_inicio){alert("A data final não pode ser anterior à inicial.");return;}
+      btn.disabled=true;btn.textContent="REGISTRANDO...";
+      try{
+        const {error}=await supabaseClient.from("ausencias").insert({profile_id:usuarioDemo.id,data_inicio:d.data_inicio,data_fim:d.data_fim,motivo:d.motivo||null,status:"Registrada"});
+        if(error)throw error;form.reset();await carregarAusencias();alert("Ausência registrada com sucesso.");
+      }catch(err){console.error(err);alert("Não foi possível registrar: "+(err.message||"erro desconhecido"));}
+      finally{btn.disabled=false;btn.textContent="REGISTRAR AUSÊNCIA";}
+    });
+    document.getElementById("atualizarAusencias")?.addEventListener("click",carregarAusencias);
+
+    // P3 · Mapa Força: criação compartilhada com várias viaturas.
+    function mapaAdicionarViatura(){
+      const area=document.getElementById("mapaViaturasCampos"),n=area.querySelectorAll(".mapa-viatura-form").length+1;
+      const card=document.createElement("div");card.className="mapa-viatura-form";card.style.cssText="border:1px solid #d7dce2;border-radius:10px;padding:14px;margin:10px 0";
+      card.innerHTML='<div class="pm-form-section" style="display:flex;justify-content:space-between"><span>VIATURA '+n+'</span><button type="button" class="mapa-remover-viatura">REMOVER</button></div><div class="pm-form-grid"><label class="pm-field required">Prefixo<input name="prefixo" required></label><label class="pm-field required">Comandante / ENC<input name="comandante" required></label><label class="pm-field required">Motorista<input name="motorista" required></label><label class="pm-field">Segurança 1<input name="seguranca_1"></label><label class="pm-field">Segurança 2<input name="seguranca_2"></label><label class="pm-field">Estagiário<input name="estagiario"></label></div>';
+      card.querySelector("button").addEventListener("click",()=>{if(area.querySelectorAll(".mapa-viatura-form").length>1)card.remove();else alert("O mapa precisa ter ao menos uma viatura.");});
+      area.appendChild(card);
+    }
+    document.getElementById("adicionarViaturaMapa")?.addEventListener("click",mapaAdicionarViatura);
+    mapaAdicionarViatura();
+    async function carregarMapasForca(){
+      const alvo=document.getElementById("listaMapasForca");if(!alvo)return;
+      alvo.innerHTML='<div class="pm-muted">Carregando mapas...</div>';
+      const {data,error}=await supabaseClient.from("mapas_forca").select("*,mapa_forca_viaturas(*)").order("data_operacao",{ascending:false}).order("created_at",{ascending:false});
+      if(error){console.error(error);alvo.innerHTML='<div class="pm-muted">Não foi possível carregar os mapas. Confira as políticas RLS.</div>';return;}
+      if(!data||!data.length){alvo.innerHTML='<div class="pm-muted">Nenhum mapa de força registrado.</div>';return;}
+      alvo.innerHTML=data.map(m=>{
+        const vs=(m.mapa_forca_viaturas||[]).sort((a,b)=>(a.ordem||0)-(b.ordem||0));
+        return '<article class="ap-chart-card" style="margin:12px 0"><div class="ap-chart-head"><div><h3>'+escapeHTML(pmDataBR(m.data_operacao))+' · '+escapeHTML(m.area_patrulhamento)+'</h3><small>'+escapeHTML(m.horario||"Horário não informado")+' · Responsável: '+escapeHTML(m.responsavel_nome||"—")+' '+escapeHTML(m.responsavel_patente||"")+'</small></div></div>'+
+          vs.map(v=>'<div class="pm-person" style="display:block;margin:8px 0"><strong>'+escapeHTML(v.prefixo)+'</strong><div>ENC: '+escapeHTML(v.comandante)+' · MOT: '+escapeHTML(v.motorista)+'</div><small>SEG 1: '+escapeHTML(v.seguranca_1||"—")+' · SEG 2: '+escapeHTML(v.seguranca_2||"—")+' · EST: '+escapeHTML(v.estagiario||"—")+'</small></div>').join("")+'</article>';
+      }).join("");
+    }
+    document.getElementById("atualizarMapasForca")?.addEventListener("click",carregarMapasForca);
+    document.getElementById("formMapaForca")?.addEventListener("submit",async e=>{
+      e.preventDefault();const form=e.currentTarget,btn=form.querySelector('button[type="submit"]'),d=Object.fromEntries(new FormData(form).entries());
+      const viaturas=[...form.querySelectorAll(".mapa-viatura-form")].map((card,ordem)=>({
+        prefixo:card.querySelector('[name="prefixo"]').value.trim(),comandante:card.querySelector('[name="comandante"]').value.trim(),
+        motorista:card.querySelector('[name="motorista"]').value.trim(),seguranca_1:card.querySelector('[name="seguranca_1"]').value.trim()||null,
+        seguranca_2:card.querySelector('[name="seguranca_2"]').value.trim()||null,estagiario:card.querySelector('[name="estagiario"]').value.trim()||null,ordem
+      }));
+      btn.disabled=true;btn.textContent="SALVANDO MAPA...";
+      try{
+        const {data:m,error}=await supabaseClient.from("mapas_forca").insert({data_operacao:d.data_operacao,horario:d.horario||null,area_patrulhamento:d.area_patrulhamento,responsavel_id:usuarioDemo.id,responsavel_nome:usuarioDemo.nome||"Policial",responsavel_patente:usuarioDemo.posto||null}).select("*").single();
+        if(error)throw error;
+        const {error:ve}=await supabaseClient.from("mapa_forca_viaturas").insert(viaturas.map(v=>({...v,mapa_forca_id:m.id})));
+        if(ve)throw ve;
+        form.reset();document.getElementById("mapaViaturasCampos").innerHTML="";mapaAdicionarViatura();document.getElementById("mapaData").value=pmHojeISO();
+        await carregarMapasForca();alert("Mapa Força salvo e disponível para todo o efetivo.");
+      }catch(err){console.error(err);alert("Não foi possível salvar o mapa: "+(err.message||"erro desconhecido"));}
+      finally{btn.disabled=false;btn.textContent="SALVAR MAPA FORÇA";}
+    });
+
     function pmHojeISO() {
       const agora = new Date();
       const local = new Date(agora.getTime() - agora.getTimezoneOffset() * 60000);
@@ -1762,7 +1851,8 @@ Comando de Policiamento de Choque
       if(submit){submit.disabled=true;submit.textContent="SALVANDO...";}
       try {
         const dados=Object.fromEntries(new FormData(pmRsoForm).entries());
-        const rso={...dados,apreensoesDetalhadas:apIdentificarItens(dados.apreensoes),registradoPor:usuarioDemo.nome || "Policial",criadoEm:new Date().toISOString()};
+        const proximo=pmProximoNumero();
+        const rso={...dados,...proximo,apreensoesDetalhadas:apIdentificarItens(dados.apreensoes),registradoPor:usuarioDemo.nome || "Policial",criadoEm:new Date().toISOString()};
         const salvo=await pmSalvarRsoBanco(rso);
         const lista=pmLerRsos().filter(r=>r.numero!==salvo.numero); lista.unshift(salvo); pmSalvarRsos(lista);
         pmVoltarListaRso();
@@ -1834,6 +1924,8 @@ Comando de Policiamento de Choque
       if (id === "paginaComunicados") renderComunicadosAdmin();
       if (id === "paginaEstatisticas") carregarFormResultado();
       if (id === "paginaHierarquia") carregarHierarquia();
+      if (id === "paginaAusencia") carregarAusencias();
+      if (id === "paginaMapaForca") { document.getElementById("mapaData").value=pmHojeISO(); carregarMapasForca(); }
     }
 
     document.querySelectorAll(".menu-grupo-titulo").forEach(botao => {
@@ -1849,6 +1941,7 @@ Comando de Policiamento de Choque
       "transferencia":"paginaTransferencia",
       "ausencia":"paginaAusencia",
       "mapa-forca":"paginaMapaForca",
+      "rso":"paginaPainelPM",
       "estatisticas":"paginaEstatisticas",
       "apreensoes":"paginaApreensoes",
       "fotos":"paginaFotos",
@@ -1856,7 +1949,7 @@ Comando de Policiamento de Choque
       "relatorio-patrulha":"paginaRelatorioPatrulha"
     };
     document.querySelectorAll(".menu-subitem").forEach(botao => {
-      botao.addEventListener("click", () => mostrarPagina(paginasMenu[botao.dataset.pagina], botao));
+      botao.addEventListener("click", () => { mostrarPagina(paginasMenu[botao.dataset.pagina], botao); if(botao.dataset.pagina==="rso") pmSelecionarTab("rso"); });
     });
     document.getElementById("abrirInicio").addEventListener("click", e => mostrarPagina("painelInicio", e.currentTarget));
     document.getElementById("abrirPainelPM").addEventListener("click", e => mostrarPagina("paginaPainelPM", e.currentTarget));
