@@ -2236,8 +2236,9 @@ Comando de Policiamento de Choque
     function renderFotosAdmin(){
       const fotos=fotoLer();document.getElementById("totalFotosBatalhao").textContent=fotos.length;
       const lista=document.getElementById("listaFotosAdmin");
-      if(!fotos.length){lista.innerHTML='<div class="galeria-vazia" style="grid-column:1/-1;background:#151517;color:#aaa;border-color:#555">Nenhuma foto cadastrada. Selecione uma imagem acima.</div>';return;}
-      lista.innerHTML=fotos.map(f=>`<article class="foto-admin-item"><img src="${escapeHTML(f.url)}" alt=""><div class="foto-info"><strong>${escapeHTML(f.legenda||"Sem legenda")}</strong><span>${new Date(f.criadoEm).toLocaleDateString("pt-BR")}</span><button class="btn-remover" type="button" data-foto-id="${f.id}">Remover</button></div></article>`).join("");
+      if(!fotos.length){lista.innerHTML='<div class="galeria-vazia" style="grid-column:1/-1;background:#151517;color:#aaa;border-color:#555">Nenhuma foto cadastrada. Envie a primeira imagem para a galeria.</div>';return;}
+      lista.innerHTML=fotos.map(f=>`<article class="foto-admin-item"><img src="${escapeHTML(f.url)}" alt="${escapeHTML(f.legenda||"Foto do batalhão")}" loading="lazy"><div class="foto-info"><strong>${escapeHTML(f.legenda||"Sem legenda")}</strong><span>${new Date(f.criadoEm).toLocaleDateString("pt-BR")}</span>${usuarioPodeGerenciarFotos()?`<button class="btn-remover" type="button" data-foto-id="${escapeHTML(f.id)}">Remover</button>`:'<span class="pm-muted">Gerenciamento exclusivo P5 · CCOMSOC</span>'}</div></article>`).join("");
+      if(!usuarioPodeGerenciarFotos())return;
       lista.querySelectorAll("[data-foto-id]").forEach(btn=>btn.addEventListener("click",async()=>{
         if(!confirm("Remover esta foto da galeria?"))return;
         const foto=fotoLer().find(x=>x.id===btn.dataset.fotoId);if(!foto)return;
@@ -2250,16 +2251,19 @@ Comando de Policiamento de Choque
     }
     document.getElementById("btnSalvarFoto").addEventListener("click",async()=>{
       const input=document.getElementById("inputFotoBatalhao"),legenda=document.getElementById("legendaFotoBatalhao").value.trim(),arquivo=input.files&&input.files[0];
+      if(!usuarioDemo?.id){alert("Entre no portal para adicionar uma foto.");return;}
       if(!arquivo){alert("Selecione uma imagem primeiro.");return;}
-      if(!arquivo.type.startsWith("image/")){alert("O arquivo precisa ser uma imagem.");return;}
+      if(!["image/jpeg","image/png","image/webp","image/gif"].includes(arquivo.type)){alert("Formato não permitido. Envie JPG, PNG, WEBP ou GIF.");return;}
       if(arquivo.size>4*1024*1024){alert("Imagem muito grande. Use arquivos de até 4 MB.");return;}
       const nomeSeguro=arquivo.name.replace(/[^a-zA-Z0-9._-]/g,"_"),caminho=`${usuarioDemo.id}/${Date.now()}-${nomeSeguro}`;
+      const botao=document.getElementById("btnSalvarFoto");botao.disabled=true;botao.textContent="ENVIANDO...";
       try{
         const {error:erroUpload}=await supabaseClient.storage.from(fotoBucket).upload(caminho,arquivo,{contentType:arquivo.type,upsert:false});if(erroUpload)throw erroUpload;
         const {error}=await supabaseClient.from("fotos_batalhao").insert({legenda,storage_path:caminho,publicado:true,enviado_por:usuarioDemo.id});
         if(error){await supabaseClient.storage.from(fotoBucket).remove([caminho]);throw error;}
-        input.value="";document.getElementById("legendaFotoBatalhao").value="";await fotoCarregar();alert("Foto enviada ao Supabase e publicada na galeria.");
-      }catch(error){console.error("Erro ao enviar foto:",error);alert("Não foi possível enviar a foto. Confirme a criação do bucket fotos-batalhao e as permissões do Storage. "+(error.message||""));}
+        input.value="";document.getElementById("legendaFotoBatalhao").value="";await fotoCarregar();alert("Foto enviada e publicada na galeria do 1º BPChq · ROTA.");
+      }catch(error){console.error("Erro ao enviar foto:",error);const detalhe=[error?.message,error?.details,error?.hint,error?.code].filter(Boolean).join(" · ");alert("Não foi possível enviar a foto. "+(detalhe||"Verifique as permissões do Supabase Storage e da tabela fotos_batalhao."));}
+      finally{botao.disabled=false;botao.textContent="＋ Adicionar à galeria";}
     });
 
     // ——— Comunicados (P5) ———
