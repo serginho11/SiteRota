@@ -1208,6 +1208,7 @@
           <nav class="pm-topnav" aria-label="Navegação do Painel PM">
             <button class="pm-nav-item ativo" type="button" data-pm-tab="situacao"><small>Geral</small>▦<br>Situação</button>
             <button class="pm-nav-item" type="button" data-pm-tab="rso"><small>Meus registros</small>▤<br>RSO</button>
+            <button class="pm-nav-item" type="button" data-pm-tab="relatorios-patrulha"><small>Meus registros</small>▤<br>Relatório de Patrulha</button>
             <button class="pm-nav-item" type="button" data-pm-tab="p4"><small>Seções</small>◇<br>P4 Apreensões</button>
             <button class="pm-nav-item" type="button" data-pm-tab="medalhas"><small>Seções</small>♜<br>Sugestões de medalha</button>
           </nav>
@@ -1251,6 +1252,15 @@
             <div class="pm-table-wrap rso-tabela-wrap">
               <table class="pm-table rso-tabela"><thead><tr><th>Nº DO RSO</th><th>DATA / HORÁRIO</th><th>VIATURA</th><th>PRODUTIVIDADE</th><th>MDIP</th><th>REGISTRADO POR</th></tr></thead><tbody id="pmPainelListaRsos"><tr><td colspan="6">Carregando seus registros...</td></tr></tbody></table>
             </div>
+          </div>
+
+          <div id="pmViewMeusRelatoriosPatrulha" data-pm-view hidden>
+            <div class="pm-page-heading rso-page-heading">
+              <div><div class="bi-breadcrumb">PAINEL PM › MEUS REGISTROS</div><h1>MEUS RELATÓRIOS DE PATRULHA</h1><p class="pm-muted">Consulte os relatórios de patrulhamento registrados por você.</p></div>
+              <span class="pm-badge"><strong id="pmPainelTotalRP">0</strong>&nbsp; relatório(s)</span>
+            </div>
+            <div class="bi-acoes"><input class="bi-busca" id="buscaMeusRelatoriosPatrulha" type="search" placeholder="Pesquisar pelo número, equipe, viatura ou ocorrência..."></div>
+            <div id="listaMeusRelatoriosPatrulha"><div class="bi-vazio">Carregando seus relatórios...</div></div>
           </div>
 
           <div id="pmViewPlaceholder" data-pm-view hidden>
@@ -1913,6 +1923,7 @@ Comando de Policiamento de Choque
       document.querySelectorAll("[data-pm-tab]").forEach(b=>b.classList.toggle("ativo",b.dataset.pmTab===tab));
       if (tab==="situacao") document.getElementById("pmViewSituacao").hidden=false;
       else if(tab==="rso") { document.getElementById("pmViewRSOIndividual").hidden=false; pmRenderRsos(); }
+      else if(tab==="relatorios-patrulha") { document.getElementById("pmViewMeusRelatoriosPatrulha").hidden=false; rpCarregar().catch(error=>{console.error("Falha ao carregar meus relatórios:",error);const lista=document.getElementById("listaMeusRelatoriosPatrulha");if(lista)lista.innerHTML='<div class="bi-vazio">Não foi possível carregar seus relatórios: '+escapeHTML(error?.message||"erro desconhecido")+'</div>';}); }
       else {
         const labels={p1:"P1 PESSOAL",p4:"P4 APREENSÕES",medalhas:"SUGESTÕES DE MEDALHA",boletim:"BOLETIM INTERNO",editais:"EDITAIS",transferencias:"TRANSFERÊNCIAS",os:"OS CONJUNTAS",apoio:"APOIO"};
         document.getElementById("pmPlaceholderCrumb").textContent="PAINEL PM › "+labels[tab];
@@ -2090,7 +2101,7 @@ Comando de Policiamento de Choque
       const {data,error}=await supabaseClient.from("relatorios_patrulha").select("*").order("data_relatorio",{ascending:false});
       if(error)throw error;
       rpMemoria=(data||[]).map(x=>({id:x.id,numero:x.numero,data:x.data_relatorio,equipe:x.equipe||"",vtr:x.viatura||"",inicio:x.horario_inicio||"",termino:x.horario_termino||"",
-        ocorrencias:x.ocorrencias||"",observacao:x.observacao||"",registradoPor:usuarioDemo.nome||"Policial",sequencia:Number(String(x.numero||"").match(/-(\d+)\//)?.[1])||0}));
+        ocorrencias:x.ocorrencias||"",observacao:x.observacao||"",registradoPor:usuarioDemo.nome||"Policial",registradoPorId:x.registrado_por||null,sequencia:Number(String(x.numero||"").match(/-(\d+)\//)?.[1])||0}));
       rpRender(document.getElementById("buscaRelatorioPatrulha")?.value||"");return rpMemoria;
     }
     function rpAtualizarPreview(){
@@ -2098,13 +2109,24 @@ Comando de Policiamento de Choque
       document.getElementById("rpPreviewCabecalho").textContent="RELATÓRIO DE PATRULHA — 1º BPChq - ROTA";document.getElementById("rpPreviewTexto").textContent=rpTexto(r);
     }
     function rpAbrirModal(){document.getElementById("formRelatorioPatrulha").reset();document.getElementById("rpData").value=rpHojeISO();rpAtualizarPreview();rpModal.classList.add("aberto");}
-    function rpRender(filtro=""){
-      const itens=[...rpLer()].sort((a,b)=>b.sequencia-a.sequencia);document.getElementById("totalRelatoriosPatrulha").textContent=itens.length;
-      const filtrados=itens.filter(r=>(r.numero+" "+r.equipe+" "+r.vtr+" "+r.ocorrencias+" "+r.observacao).toLowerCase().includes(filtro.toLowerCase()));
-      const lista=document.getElementById("listaRelatoriosPatrulha");
-      if(!filtrados.length){lista.innerHTML=`<div class="bi-vazio">▤<br><strong>${itens.length?"Nenhum resultado encontrado":"Nenhum relatório de patrulha registrado"}</strong><br>${itens.length?"Tente outra busca.":"Clique em “Novo relatório” para cadastrar."}</div>`;return;}
-      lista.innerHTML=filtrados.map(r=>`<article class="bi-item"><div class="bi-item-topo"><div class="bi-numero">${escapeHTML(r.numero)}</div><div class="bi-data">${escapeHTML(rpDataBR(r.data))} · ${escapeHTML(r.inicio)} às ${escapeHTML(r.termino)}</div></div><p><strong>Equipe:</strong> ${escapeHTML(r.equipe)}<br><strong>VTR:</strong> ${escapeHTML(r.vtr)}</p><div class="bi-item-acoes"><button class="bi-botao secundario" type="button" data-rp-ver="${escapeHTML(r.id)}">Visualizar</button></div></article>`).join("");
+    function rpMontarLista(lista,itens,vazio){
+      if(!lista)return;
+      if(!itens.length){lista.innerHTML=`<div class="bi-vazio">▤<br><strong>${vazio}</strong></div>`;return;}
+      lista.innerHTML=itens.map(r=>`<article class="bi-item"><div class="bi-item-topo"><div class="bi-numero">${escapeHTML(r.numero)}</div><div class="bi-data">${escapeHTML(rpDataBR(r.data))} · ${escapeHTML(r.inicio)} às ${escapeHTML(r.termino)}</div></div><p><strong>Equipe:</strong> ${escapeHTML(r.equipe)}<br><strong>VTR:</strong> ${escapeHTML(r.vtr)}</p><div class="bi-item-acoes"><button class="bi-botao secundario" type="button" data-rp-ver="${escapeHTML(r.id)}">Visualizar relatório</button></div></article>`).join("");
       lista.querySelectorAll("[data-rp-ver]").forEach(btn=>btn.addEventListener("click",()=>rpVisualizar(btn.dataset.rpVer)));
+    }
+    function rpRender(filtro=""){
+      const itens=[...rpLer()].sort((a,b)=>b.sequencia-a.sequencia);
+      const total=document.getElementById("totalRelatoriosPatrulha");if(total)total.textContent=itens.length;
+      const termo=String(filtro||"").toLowerCase();
+      const filtrados=itens.filter(r=>(r.numero+" "+r.equipe+" "+r.vtr+" "+r.ocorrencias+" "+r.observacao).toLowerCase().includes(termo));
+      rpMontarLista(document.getElementById("listaRelatoriosPatrulha"),filtrados,itens.length?"Nenhum resultado encontrado. Tente outra busca.":"Nenhum relatório de patrulha registrado.");
+      const meus=itens.filter(r=>String(r.registradoPorId||"")===String(usuarioDemo?.id||""));
+      const totalMeus=document.getElementById("pmPainelTotalRP");if(totalMeus)totalMeus.textContent=meus.length;
+      const buscaMeus=document.getElementById("buscaMeusRelatoriosPatrulha")?.value||"";
+      const termoMeus=buscaMeus.toLowerCase();
+      const meusFiltrados=meus.filter(r=>(r.numero+" "+r.equipe+" "+r.vtr+" "+r.ocorrencias+" "+r.observacao).toLowerCase().includes(termoMeus));
+      rpMontarLista(document.getElementById("listaMeusRelatoriosPatrulha"),meusFiltrados,meus.length?"Nenhum relatório corresponde à pesquisa.":"Você ainda não registrou relatórios de patrulha.");
     }
     function rpVisualizar(id){
       const r=rpLer().find(x=>x.id===id);if(!r)return;const win=window.open("","_blank");if(!win){alert("Permita a abertura de nova janela para visualizar o relatório.");return;}
@@ -2116,6 +2138,7 @@ Comando de Policiamento de Choque
     rpModal.addEventListener("click",e=>{if(e.target===rpModal)rpModal.classList.remove("aberto");});
     rpCampos.forEach(id=>document.getElementById(id).addEventListener("input",rpAtualizarPreview));
     document.getElementById("buscaRelatorioPatrulha").addEventListener("input",e=>rpRender(e.target.value));
+    document.getElementById("buscaMeusRelatoriosPatrulha")?.addEventListener("input",()=>rpRender());
     document.getElementById("formRelatorioPatrulha").addEventListener("submit",async e=>{
       e.preventDefault();const submit=e.currentTarget.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent="SALVANDO...";}
       try{
