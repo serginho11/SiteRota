@@ -1943,7 +1943,7 @@ Comando de Policiamento de Choque
           alvos.forEach(idAlvo=>{const el=document.getElementById(idAlvo);if(el)el.innerHTML='<tr><td colspan="5">Erro ao consultar os RSOs no banco de dados.</td></tr>';});
         });
       }
-      if (id === "paginaFotos") renderFotosAdmin();
+      if (id === "paginaFotos") fotoCarregar().catch(error=>{console.error("Erro ao carregar fotos:",error);document.getElementById("listaFotosAdmin").innerHTML='<div class="galeria-vazia">Não foi possível carregar as fotos. Verifique o bucket e as permissões do Storage.</div>';});
       if (id === "paginaComunicados") renderComunicadosAdmin();
       if (id === "paginaEstatisticas") carregarFormResultado();
       if (id === "paginaHierarquia") carregarHierarquia();
@@ -2114,146 +2114,68 @@ Comando de Policiamento de Choque
       }catch(error){console.error("Erro ao salvar resultado operacional:",error);alert("Não foi possível salvar o resultado no banco. "+(error.message||""));}
     });
 
-    // ——— Fotos do Batalhão (P5) ———
-    const fotoStorageKey = "rota_demo_fotos_batalhao_v1";
-    const fotoLer = () => { try { return JSON.parse(localStorage.getItem(fotoStorageKey) || "[]"); } catch (_) { return []; } };
-    const fotoGravar = itens => localStorage.setItem(fotoStorageKey, JSON.stringify(itens));
-    let fotoFundoIdx = 0;
-    let fotoFundoTimer = null;
-    let fotoFundoCamadaAtiva = "A";
-    let fotoFundoUrls = [];
-
-    function obterImagensGaleriaParaFundo() {
-      const urlsSalvas = fotoLer()
-        .map(f => f && (f.dataUrl || f.url || f.src))
-        .filter(url => typeof url === "string" && url.trim());
-
-      const urlsRenderizadas = Array.from(
-        document.querySelectorAll("#galeriaPublica img")
-      ).map(img => img.currentSrc || img.src).filter(Boolean);
-
-      // Mantém a ordem da galeria e elimina duplicatas.
-      return [...new Set([...urlsSalvas, ...urlsRenderizadas])];
+    // ——— Fotos do Batalhão (P5): arquivos no Supabase Storage e metadados no banco.
+    const fotoBucket="fotos-batalhao";
+    let fotosMemoria=[];
+    const fotoLer=()=>fotosMemoria;
+    async function fotoCarregar(){
+      const {data,error}=await supabaseClient.from("fotos_batalhao").select("id,legenda,storage_path,publicado,enviado_por,created_at").eq("publicado",true).order("created_at",{ascending:false});
+      if(error)throw error;
+      fotosMemoria=(data||[]).map(f=>({id:f.id,legenda:f.legenda||"",storage_path:f.storage_path,url:supabaseClient.storage.from(fotoBucket).getPublicUrl(f.storage_path).data.publicUrl,criadoEm:f.created_at}));
+      renderFotosAdmin();renderGaleriaPublica();return fotosMemoria;
     }
-
-    function atualizarFundoGaleria() {
-      const camadaA = document.getElementById("heroFundoA");
-      const camadaB = document.getElementById("heroFundoB");
-      if (!camadaA || !camadaB) return;
-
-      fotoFundoUrls = obterImagensGaleriaParaFundo();
-
-      if (fotoFundoTimer) {
-        clearInterval(fotoFundoTimer);
-        fotoFundoTimer = null;
-      }
-
-      if (!fotoFundoUrls.length) {
-        camadaA.style.backgroundImage = 'url("hero.jpg")';
-        camadaA.classList.add("ativo");
-        camadaB.classList.remove("ativo");
-        return;
-      }
-
-      fotoFundoIdx = 0;
-      fotoFundoCamadaAtiva = "A";
-      camadaA.style.backgroundImage = `url("${fotoFundoUrls[0]}")`;
-      camadaA.classList.add("ativo");
-      camadaB.classList.remove("ativo");
-
-      if (fotoFundoUrls.length < 2) return;
-
-      fotoFundoTimer = setInterval(() => {
-        // Atualiza a lista para incluir fotos adicionadas/removidas sem recarregar.
-        const urlsAtuais = obterImagensGaleriaParaFundo();
-        if (!urlsAtuais.length) return;
-        fotoFundoUrls = urlsAtuais;
-        fotoFundoIdx = (fotoFundoIdx + 1) % fotoFundoUrls.length;
-
-        const proximaCamada = fotoFundoCamadaAtiva === "A" ? camadaB : camadaA;
-        const camadaAnterior = fotoFundoCamadaAtiva === "A" ? camadaA : camadaB;
-        const imagemTeste = new Image();
-
-        imagemTeste.onload = () => {
-          proximaCamada.style.backgroundImage = `url("${fotoFundoUrls[fotoFundoIdx]}")`;
-          proximaCamada.classList.add("ativo");
-          camadaAnterior.classList.remove("ativo");
-          fotoFundoCamadaAtiva = fotoFundoCamadaAtiva === "A" ? "B" : "A";
-        };
-
-        imagemTeste.onerror = () => {
-          fotoFundoIdx = (fotoFundoIdx + 1) % fotoFundoUrls.length;
-        };
-
-        imagemTeste.src = fotoFundoUrls[fotoFundoIdx];
-      }, 5000);
+    let fotoFundoIdx=0,fotoFundoTimer=null,fotoFundoCamadaAtiva="A",fotoFundoUrls=[];
+    function obterImagensGaleriaParaFundo(){
+      const urlsSalvas=fotoLer().map(f=>f&&(f.url||f.src)).filter(url=>typeof url==="string"&&url.trim());
+      const urlsRenderizadas=Array.from(document.querySelectorAll("#galeriaPublica img")).map(img=>img.currentSrc||img.src).filter(Boolean);
+      return [...new Set([...urlsSalvas,...urlsRenderizadas])];
     }
-
-    function renderGaleriaPublica() {
-      const fotos = fotoLer();
-      const grid = document.getElementById("galeriaPublica");
-      if (!fotos.length) {
-        atualizarFundoGaleria();
-        grid.innerHTML = `<div class="galeria-vazia">Nenhuma foto cadastrada ainda.<br>As imagens adicionadas no Portal do PM (P5 · Fotos) aparecerão aqui.</div>`;
-        return;
-      }
-      // Mosaico: primeira foto em destaque (coluna esquerda), demais na grade
-      grid.innerHTML = fotos.map(f => `
-        <article class="galeria-item">
-          <img src="${f.dataUrl}" alt="${escapeHTML(f.legenda || "Foto do batalhão")}" loading="lazy">
-          ${f.legenda ? `<div class="legenda">${escapeHTML(f.legenda)}</div>` : ""}
-        </article>`).join("");
+    function atualizarFundoGaleria(){
+      const camadaA=document.getElementById("heroFundoA"),camadaB=document.getElementById("heroFundoB");if(!camadaA||!camadaB)return;
+      fotoFundoUrls=obterImagensGaleriaParaFundo();if(fotoFundoTimer){clearInterval(fotoFundoTimer);fotoFundoTimer=null;}
+      if(!fotoFundoUrls.length){camadaA.style.backgroundImage='url("hero.jpg")';camadaA.classList.add("ativo");camadaB.classList.remove("ativo");return;}
+      fotoFundoIdx=0;fotoFundoCamadaAtiva="A";camadaA.style.backgroundImage=`url("${fotoFundoUrls[0]}")`;camadaA.classList.add("ativo");camadaB.classList.remove("ativo");
+      if(fotoFundoUrls.length<2)return;
+      fotoFundoTimer=setInterval(()=>{
+        const urls=obterImagensGaleriaParaFundo();if(!urls.length)return;fotoFundoUrls=urls;fotoFundoIdx=(fotoFundoIdx+1)%fotoFundoUrls.length;
+        const proxima=fotoFundoCamadaAtiva==="A"?camadaB:camadaA,anterior=fotoFundoCamadaAtiva==="A"?camadaA:camadaB,img=new Image();
+        img.onload=()=>{proxima.style.backgroundImage=`url("${fotoFundoUrls[fotoFundoIdx]}")`;proxima.classList.add("ativo");anterior.classList.remove("ativo");fotoFundoCamadaAtiva=fotoFundoCamadaAtiva==="A"?"B":"A";};
+        img.onerror=()=>{fotoFundoIdx=(fotoFundoIdx+1)%fotoFundoUrls.length;};img.src=fotoFundoUrls[fotoFundoIdx];
+      },5000);
+    }
+    function renderGaleriaPublica(){
+      const fotos=fotoLer(),grid=document.getElementById("galeriaPublica");
+      if(!fotos.length){atualizarFundoGaleria();grid.innerHTML='<div class="galeria-vazia">Nenhuma foto cadastrada ainda.<br>As imagens publicadas no Portal do PM (P5 · Fotos) aparecerão aqui.</div>';return;}
+      grid.innerHTML=fotos.map(f=>`<article class="galeria-item"><img src="${escapeHTML(f.url)}" alt="${escapeHTML(f.legenda||"Foto do batalhão")}" loading="lazy">${f.legenda?`<div class="legenda">${escapeHTML(f.legenda)}</div>`:""}</article>`).join("");
       atualizarFundoGaleria();
     }
-
-    function renderFotosAdmin() {
-      const fotos = fotoLer();
-      document.getElementById("totalFotosBatalhao").textContent = fotos.length;
-      const lista = document.getElementById("listaFotosAdmin");
-      if (!fotos.length) {
-        lista.innerHTML = `<div class="galeria-vazia" style="grid-column:1/-1;background:#151517;color:#aaa;border-color:#555">Nenhuma foto cadastrada. Selecione uma imagem acima.</div>`;
-        return;
-      }
-      lista.innerHTML = fotos.map(f => `
-        <article class="foto-admin-item">
-          <img src="${f.dataUrl}" alt="">
-          <div class="foto-info">
-            <strong>${escapeHTML(f.legenda || "Sem legenda")}</strong>
-            <span>${new Date(f.criadoEm).toLocaleDateString("pt-BR")}</span>
-            <button class="btn-remover" type="button" data-foto-id="${f.id}">Remover</button>
-          </div>
-        </article>`).join("");
-      lista.querySelectorAll("[data-foto-id]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (!confirm("Remover esta foto da galeria?")) return;
-          const itens = fotoLer().filter(x => x.id !== btn.dataset.fotoId);
-          fotoGravar(itens);
-          renderFotosAdmin();
-          renderGaleriaPublica();
-        });
-      });
+    function renderFotosAdmin(){
+      const fotos=fotoLer();document.getElementById("totalFotosBatalhao").textContent=fotos.length;
+      const lista=document.getElementById("listaFotosAdmin");
+      if(!fotos.length){lista.innerHTML='<div class="galeria-vazia" style="grid-column:1/-1;background:#151517;color:#aaa;border-color:#555">Nenhuma foto cadastrada. Selecione uma imagem acima.</div>';return;}
+      lista.innerHTML=fotos.map(f=>`<article class="foto-admin-item"><img src="${escapeHTML(f.url)}" alt=""><div class="foto-info"><strong>${escapeHTML(f.legenda||"Sem legenda")}</strong><span>${new Date(f.criadoEm).toLocaleDateString("pt-BR")}</span><button class="btn-remover" type="button" data-foto-id="${f.id}">Remover</button></div></article>`).join("");
+      lista.querySelectorAll("[data-foto-id]").forEach(btn=>btn.addEventListener("click",async()=>{
+        if(!confirm("Remover esta foto da galeria?"))return;
+        const foto=fotoLer().find(x=>x.id===btn.dataset.fotoId);if(!foto)return;
+        try{
+          const {error:erroArquivo}=await supabaseClient.storage.from(fotoBucket).remove([foto.storage_path]);if(erroArquivo)throw erroArquivo;
+          const {error}=await supabaseClient.from("fotos_batalhao").delete().eq("id",foto.id);if(error)throw error;
+          await fotoCarregar();
+        }catch(error){console.error("Erro ao remover foto:",error);alert("Não foi possível remover a foto. "+(error.message||""));}
+      }));
     }
-
-    document.getElementById("btnSalvarFoto").addEventListener("click", () => {
-      const input = document.getElementById("inputFotoBatalhao");
-      const legenda = document.getElementById("legendaFotoBatalhao").value.trim();
-      const arquivo = input.files && input.files[0];
-      if (!arquivo) { alert("Selecione uma imagem primeiro."); return; }
-      if (!arquivo.type.startsWith("image/")) { alert("O arquivo precisa ser uma imagem."); return; }
-      if (arquivo.size > 4 * 1024 * 1024) { alert("Imagem muito grande. Use arquivos de até 4 MB."); return; }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const fotos = fotoLer();
-        fotos.push({ id: `foto-${Date.now()}`, dataUrl: reader.result, legenda, criadoEm: new Date().toISOString() });
-        try { fotoGravar(fotos); }
-        catch (err) { alert("Não foi possível salvar (espaço do navegador esgotado). Remova fotos antigas ou use imagens menores."); return; }
-        input.value = "";
-        document.getElementById("legendaFotoBatalhao").value = "";
-        renderFotosAdmin();
-        renderGaleriaPublica();
-        alert("Foto adicionada à galeria.");
-      };
-      reader.readAsDataURL(arquivo);
+    document.getElementById("btnSalvarFoto").addEventListener("click",async()=>{
+      const input=document.getElementById("inputFotoBatalhao"),legenda=document.getElementById("legendaFotoBatalhao").value.trim(),arquivo=input.files&&input.files[0];
+      if(!arquivo){alert("Selecione uma imagem primeiro.");return;}
+      if(!arquivo.type.startsWith("image/")){alert("O arquivo precisa ser uma imagem.");return;}
+      if(arquivo.size>4*1024*1024){alert("Imagem muito grande. Use arquivos de até 4 MB.");return;}
+      const nomeSeguro=arquivo.name.replace(/[^a-zA-Z0-9._-]/g,"_"),caminho=`${usuarioDemo.id}/${Date.now()}-${nomeSeguro}`;
+      try{
+        const {error:erroUpload}=await supabaseClient.storage.from(fotoBucket).upload(caminho,arquivo,{contentType:arquivo.type,upsert:false});if(erroUpload)throw erroUpload;
+        const {error}=await supabaseClient.from("fotos_batalhao").insert({legenda,storage_path:caminho,publicado:true,enviado_por:usuarioDemo.id});
+        if(error){await supabaseClient.storage.from(fotoBucket).remove([caminho]);throw error;}
+        input.value="";document.getElementById("legendaFotoBatalhao").value="";await fotoCarregar();alert("Foto enviada ao Supabase e publicada na galeria.");
+      }catch(error){console.error("Erro ao enviar foto:",error);alert("Não foi possível enviar a foto. Confirme a criação do bucket fotos-batalhao e as permissões do Storage. "+(error.message||""));}
     });
 
     // ——— Comunicados (P5) ———
@@ -2335,7 +2257,7 @@ Comando de Policiamento de Choque
 
     // Inicializa seções públicas
     carregarResultadoBanco().catch(error=>{console.error("Erro ao carregar resultado operacional:",error);roAplicarNaTela(roPadrao);});
-    renderGaleriaPublica();
+    fotoCarregar().catch(error=>{console.error("Erro ao carregar galeria:",error);renderGaleriaPublica();});
     carregarComunicados().catch(error=>{console.error("Erro ao carregar comunicados:",error);document.getElementById("comunicadosPublicos").innerHTML='<div class="comunicados-vazio">Não foi possível carregar os comunicados.</div>';});
 
     const menuInstitucional = document.getElementById("menuInstitucional");
