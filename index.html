@@ -1016,6 +1016,8 @@
           <small>Dinheiro apreendido</small>
           <strong id="roDinheiro">R$ 0</strong>
         </div>
+        <div class="resultado-item"><small>Veículos recuperados</small><strong id="roVeiculosRecuperados">0</strong></div>
+        <div class="resultado-item"><small>Veículos apreendidos</small><strong id="roVeiculosApreendidos">0</strong></div>
       </div>
     </div>
   </section>
@@ -1196,6 +1198,8 @@
                             <label class="pm-field full">Ilícitos / Apreensões<textarea name="apreensoes" placeholder="Ex.: 10 pinos de cocaína; 2 tijolos de maconha; 1 pistola; 15 munições; R$ 500,00. Separe cada item por linha, vírgula ou ponto e vírgula."></textarea><span class="pm-muted">O sistema identifica automaticamente categorias e quantidades. Confira a classificação no resumo antes de salvar.</span></label>
                             <div class="pm-field full" id="apPreviewItens"><span class="pm-muted">O resumo automático dos itens aparecerá aqui enquanto você preenche.</span></div>
                             <label class="pm-field full">Veículos Rec/Apr<textarea name="veiculos" placeholder="Informe os veículos recuperados/apreendidos, se houver"></textarea></label>
+                            <label class="pm-field">Veículos recuperados<input name="veiculos_recuperados" type="number" min="0" value="0"></label>
+                            <label class="pm-field">Veículos apreendidos<input name="veiculos_apreendidos" type="number" min="0" value="0"></label>
                             <label class="pm-field full">BOPMs confeccionados<textarea name="bopms" placeholder="Informe os BOPMs confeccionados"></textarea></label>
                           </div>
                           <div class="pm-notice">Preencha os dados do serviço operacional com atenção antes de salvar o relatório.</div>
@@ -1656,7 +1660,7 @@ Comando de Policiamento de Choque
         abordados: row.abordados || 0, presos: row.presos || 0,
         ocorrencias: row.ocorrencias || 0, mdip: row.mdip || 0,
         apreensoes: row.apreensoes_texto || "", apreensoesDetalhadas: itens,
-        veiculos: row.veiculos_texto || "", bopms: row.bopms_texto || "",
+        veiculos: row.veiculos_texto || "", veiculosRecuperados:Number(row.veiculos_recuperados)||0, veiculosApreendidos:Number(row.veiculos_apreendidos)||0, bopms: row.bopms_texto || "",
         registradoPor: row.registrado_por_nome || "—", registradoPorId: row.registrado_por || null, criadoEm: row.created_at
       };
     }
@@ -1677,7 +1681,7 @@ Comando de Policiamento de Choque
         horario_inicio:rso.inicio || null, horario_fim:rso.fim || null,
         abordados:Number(rso.abordados)||0, presos:Number(rso.presos)||0,
         ocorrencias:Number(rso.ocorrencias)||0, mdip:Number(rso.mdip)||0,
-        apreensoes_texto:rso.apreensoes || null, veiculos_texto:rso.veiculos || null,
+        apreensoes_texto:rso.apreensoes || null, veiculos_texto:rso.veiculos || null, veiculos_recuperados:Number(rso.veiculos_recuperados)||0, veiculos_apreendidos:Number(rso.veiculos_apreendidos)||0,
         bopms_texto:rso.bopms || null, enc_nome:rso.enc || null, mot_nome:rso.mot || null,
         primeiro_aux_nome:rso.aux1 || null, segundo_aux_nome:rso.aux2 || null,
         registrado_por:usuarioDemo.id || null, registrado_por_nome:usuarioDemo.nome || null
@@ -1899,7 +1903,7 @@ Comando de Policiamento de Choque
           <div><small>ABORDADOS</small><strong>${escapeHTML(r.abordados)}</strong></div><div><small>PRESOS</small><strong>${escapeHTML(r.presos)}</strong></div>
           <div><small>OCORRÊNCIAS</small><strong>${escapeHTML(r.ocorrencias)}</strong></div><div><small>MDIP</small><strong>${escapeHTML(r.mdip)}</strong></div>
           <div class="pm-detail-wide"><small>ILÍCITOS / APREENSÕES</small><strong>${escapeHTML(r.apreensoes || "—")}</strong>${(r.apreensoesDetalhadas||[]).map(item=>`<div class="ap-item-linha"><span>${escapeHTML(item.nome)} <small>(${escapeHTML(item.categoriaLabel)})</small></span><strong>${escapeHTML(item.quantidade)} ${escapeHTML(item.unidade||"un.")}</strong></div>`).join("")}</div>
-          <div class="pm-detail-wide"><small>VEÍCULOS REC/APR</small><strong>${escapeHTML(r.veiculos || "—")}</strong></div>
+          <div class="pm-detail-wide"><small>VEÍCULOS</small><strong>${escapeHTML(r.veiculos || "—")}</strong><p>Recuperados: ${escapeHTML(r.veiculosRecuperados)} · Apreendidos: ${escapeHTML(r.veiculosApreendidos)}</p></div>
           <div class="pm-detail-wide"><small>BOPMs CONFECCIONADOS</small><strong>${escapeHTML(r.bopms || "—")}</strong></div>
           <div class="pm-detail-wide"><small>REGISTRADO POR</small><strong>${escapeHTML(r.registradoPor)}</strong></div>
         </div>`;
