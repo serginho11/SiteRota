@@ -1232,8 +1232,8 @@
             <div class="pm-stats">
               <div class="pm-stat"><small>APREENSÕES (P4)</small><strong id="pmStatApreensoes">0</strong></div>
               <div class="pm-stat"><small>RSOs, 6 MESES</small><strong id="pmStatRsos">0</strong></div>
-              <div class="pm-stat"><small>MDIP, 6 MESES</small><strong>0</strong></div>
-              <div class="pm-stat"><small>TAXA DE MDIP</small><strong>0%</strong></div>
+              <div class="pm-stat"><small>MDIP, 6 MESES</small><strong id="pmStatMdip">0</strong></div>
+              <div class="pm-stat"><small>TAXA DE MDIP</small><strong id="pmStatTaxaMdip">0%</strong></div>
               <div class="pm-stat"><small>ABORDADOS</small><strong id="pmStatAbordados">0</strong></div>
               <div class="pm-stat"><small>OCORRÊNCIAS</small><strong id="pmStatOcorrencias">0</strong></div>
             </div>
@@ -1600,7 +1600,7 @@ Comando de Policiamento de Choque
     async function salvarBoletimBanco(b){
       const row={numero:b.numero,data_boletim:new Date().toISOString().slice(0,10),parte_1:b.partes[0]||"",parte_2:b.partes[1]||"",
         parte_3:b.partes[2]||"",parte_4:b.partes[3]||"",parte_5:b.partes[4]||"",
-        assinatura:[usuarioDemo.nome,usuarioDemo.posto].filter(Boolean).join(" | "),registrado_por:usuarioDemo.id};
+        assinatura:usuarioDemo.posto||"",registrado_por:usuarioDemo.id,registrado_por_nome:usuarioDemo.nome||"Policial"};
       const {error}=await supabaseClient.from("boletins_internos").insert(row);if(error)throw error;
     }
     const dataAtual = () => new Date().toLocaleDateString("pt-BR", { day:"2-digit", month:"long", year:"numeric" });
@@ -1837,10 +1837,16 @@ Comando de Policiamento de Choque
     function pmRenderRsos() {
       const rsos = [...pmLerRsos()].sort((a,b)=>b.ano-a.ano || b.sequencia-a.sequencia);
       const totalEl=document.getElementById("pmTotalRsos");if(totalEl)totalEl.textContent=rsos.length;
-      const statRsos=document.getElementById("pmStatRsos");if(statRsos)statRsos.textContent=rsos.length;
-      const statApr=document.getElementById("pmStatApreensoes");if(statApr)statApr.textContent=rsos.reduce((n,r)=>n+(r.apreensoesDetalhadas||[]).reduce((s,i)=>s+(Number(i.quantidade)||0),0),0);
-      const statAb=document.getElementById("pmStatAbordados");if(statAb)statAb.textContent=rsos.reduce((n,r)=>n+(Number(r.abordados)||0),0);
-      const statOc=document.getElementById("pmStatOcorrencias");if(statOc)statOc.textContent=rsos.reduce((n,r)=>n+(Number(r.ocorrencias)||0),0);
+      const limiteSeisMeses=new Date();limiteSeisMeses.setMonth(limiteSeisMeses.getMonth()-6);
+      const rsosSeisMeses=rsos.filter(r=>{const d=new Date((r.data||"")+"T12:00:00");return !isNaN(d)&&d>=limiteSeisMeses;});
+      const totalOcorrencias=rsosSeisMeses.reduce((n,r)=>n+(Number(r.ocorrencias)||0),0);
+      const totalMdip=rsosSeisMeses.reduce((n,r)=>n+(Number(r.mdip)||0),0);
+      const statRsos=document.getElementById("pmStatRsos");if(statRsos)statRsos.textContent=rsosSeisMeses.length;
+      const statMdip=document.getElementById("pmStatMdip");if(statMdip)statMdip.textContent=totalMdip;
+      const statTaxa=document.getElementById("pmStatTaxaMdip");if(statTaxa)statTaxa.textContent=(totalOcorrencias?((totalMdip/totalOcorrencias)*100).toFixed(1).replace(".",","):"0,0")+"%";
+      const statApr=document.getElementById("pmStatApreensoes");if(statApr)statApr.textContent=rsosSeisMeses.reduce((n,r)=>n+(r.apreensoesDetalhadas||[]).reduce((s,i)=>s+(Number(i.quantidade)||0),0),0);
+      const statAb=document.getElementById("pmStatAbordados");if(statAb)statAb.textContent=rsosSeisMeses.reduce((n,r)=>n+(Number(r.abordados)||0),0);
+      const statOc=document.getElementById("pmStatOcorrencias");if(statOc)statOc.textContent=totalOcorrencias;
       apRenderGraficos(rsos);
       apRenderEquipes(rsos, document.getElementById("apBuscaEquipe")?.value || "");
       const meusRsos=rsos.filter(r=>String(r.registradoPorId||"")===String(usuarioDemo?.id||""));
@@ -2081,6 +2087,7 @@ Comando de Policiamento de Choque
     const rpDataBR=iso=>{if(!iso)return "—";const [a,m,d]=iso.split("-");return `${d}/${m}/${a}`;};
     const rpProximoNumero=()=>{const n=rpMemoria.reduce((m,r)=>Math.max(m,Number(r.sequencia)||0),0)+1;const ano=new Date().getFullYear();return {sequencia:n,numero:`RP-1BPCHQ-ROTA-${String(n).padStart(3,"0")}/${ano}`};};
     const rpModal=document.getElementById("modalRelatorioPatrulha");
+    let rpEditandoId=null;
     const rpCampos=["rpData","rpEquipe","rpVtr","rpInicio","rpTermino","rpOcorrencias","rpObservacao"];
     const rpMeses=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
     function rpDataExtenso(iso){if(!iso)return "";const [a,m,d]=iso.split("-");return `${d}${rpMeses[Number(m)-1]}${a.slice(-2)}`;}
@@ -2101,19 +2108,32 @@ Comando de Policiamento de Choque
       const {data,error}=await supabaseClient.from("relatorios_patrulha").select("*").order("data_relatorio",{ascending:false});
       if(error)throw error;
       rpMemoria=(data||[]).map(x=>({id:x.id,numero:x.numero,data:x.data_relatorio,equipe:x.equipe||"",vtr:x.viatura||"",inicio:x.horario_inicio||"",termino:x.horario_termino||"",
-        ocorrencias:x.ocorrencias||"",observacao:x.observacao||"",registradoPor:usuarioDemo.nome||"Policial",registradoPorId:x.registrado_por||null,sequencia:Number(String(x.numero||"").match(/-(\d+)\//)?.[1])||0}));
+        ocorrencias:x.ocorrencias||"",observacao:x.observacao||"",registradoPor:x.registrado_por_nome||"Policial",registradoPorId:x.registrado_por||null,sequencia:Number(String(x.numero||"").match(/-(\d+)\//)?.[1])||0}));
       rpRender(document.getElementById("buscaRelatorioPatrulha")?.value||"");return rpMemoria;
     }
     function rpAtualizarPreview(){
       const r={data:document.getElementById("rpData").value,equipe:document.getElementById("rpEquipe").value,vtr:document.getElementById("rpVtr").value,inicio:document.getElementById("rpInicio").value,termino:document.getElementById("rpTermino").value,ocorrencias:document.getElementById("rpOcorrencias").value,observacao:document.getElementById("rpObservacao").value};
       document.getElementById("rpPreviewCabecalho").textContent="RELATÓRIO DE PATRULHA — 1º BPChq - ROTA";document.getElementById("rpPreviewTexto").textContent=rpTexto(r);
     }
-    function rpAbrirModal(){document.getElementById("formRelatorioPatrulha").reset();document.getElementById("rpData").value=rpHojeISO();rpAtualizarPreview();rpModal.classList.add("aberto");}
+    function rpAbrirModal(id=null){
+      rpEditandoId=id;const form=document.getElementById("formRelatorioPatrulha");form.reset();
+      const r=id?rpLer().find(x=>x.id===id):null;
+      if(r){
+        document.getElementById("rpData").value=r.data||rpHojeISO();document.getElementById("rpEquipe").value=r.equipe||"";
+        document.getElementById("rpVtr").value=r.vtr||"";document.getElementById("rpInicio").value=r.inicio||"";
+        document.getElementById("rpTermino").value=r.termino||"";document.getElementById("rpOcorrencias").value=r.ocorrencias||"";
+        document.getElementById("rpObservacao").value=r.observacao||"";
+        document.getElementById("tituloModalRelatorioPatrulha").textContent="EDITAR RELATÓRIO DE PATRULHA";
+        form.querySelector('button[type="submit"]').textContent="SALVAR ALTERAÇÕES";
+      }else{document.getElementById("rpData").value=rpHojeISO();document.getElementById("tituloModalRelatorioPatrulha").textContent="NOVO RELATÓRIO DE PATRULHA";form.querySelector('button[type="submit"]').textContent="SALVAR RELATÓRIO";}
+      rpAtualizarPreview();rpModal.classList.add("aberto");
+    }
     function rpMontarLista(lista,itens,vazio){
       if(!lista)return;
       if(!itens.length){lista.innerHTML=`<div class="bi-vazio">▤<br><strong>${vazio}</strong></div>`;return;}
-      lista.innerHTML=itens.map(r=>`<article class="bi-item"><div class="bi-item-topo"><div class="bi-numero">${escapeHTML(r.numero)}</div><div class="bi-data">${escapeHTML(rpDataBR(r.data))} · ${escapeHTML(r.inicio)} às ${escapeHTML(r.termino)}</div></div><p><strong>Equipe:</strong> ${escapeHTML(r.equipe)}<br><strong>VTR:</strong> ${escapeHTML(r.vtr)}</p><div class="bi-item-acoes"><button class="bi-botao secundario" type="button" data-rp-ver="${escapeHTML(r.id)}">Visualizar relatório</button></div></article>`).join("");
-      lista.querySelectorAll("[data-rp-ver]").forEach(btn=>btn.addEventListener("click",()=>rpVisualizar(btn.dataset.rpVer)));
+      lista.innerHTML=itens.map(r=>`<article class="bi-item rp-card-clicavel" role="button" tabindex="0" data-rp-card="${escapeHTML(r.id)}"><div class="bi-item-topo"><div class="bi-numero">${escapeHTML(r.numero)}</div><div class="bi-data">${escapeHTML(rpDataBR(r.data))} · ${escapeHTML(r.inicio)} às ${escapeHTML(r.termino)}</div></div><p><strong>Equipe:</strong> ${escapeHTML(r.equipe)}<br><strong>VTR:</strong> ${escapeHTML(r.vtr)}<br><strong>Assinado por:</strong> ${escapeHTML(r.registradoPor||"Policial")}</p>${String(r.registradoPorId||"")===String(usuarioDemo?.id||"")?`<div class="bi-item-acoes"><button class="bi-botao secundario" type="button" data-rp-editar="${escapeHTML(r.id)}">Editar meu relatório</button></div>`:""}</article>`).join("");
+      lista.querySelectorAll("[data-rp-card]").forEach(card=>{const abrir=()=>rpVisualizar(card.dataset.rpCard);card.addEventListener("click",abrir);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();abrir();}});});
+      lista.querySelectorAll("[data-rp-editar]").forEach(btn=>btn.addEventListener("click",e=>{e.stopPropagation();rpAbrirModal(btn.dataset.rpEditar);}));
     }
     function rpRender(filtro=""){
       const itens=[...rpLer()].sort((a,b)=>b.sequencia-a.sequencia);
@@ -2130,7 +2150,7 @@ Comando de Policiamento de Choque
     }
     function rpVisualizar(id){
       const r=rpLer().find(x=>x.id===id);if(!r)return;const win=window.open("","_blank");if(!win){alert("Permita a abertura de nova janela para visualizar o relatório.");return;}
-      win.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório de Patrulha</title><body style="font:15px Arial;max-width:850px;margin:35px auto;line-height:1.65;color:#111;padding:20px"><div style="border:2px dashed #a22;padding:8px;text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div><pre style="white-space:pre-wrap;font:15px Arial">${escapeHTML(rpTexto(r))}</pre><p style="text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</p><button onclick="window.print()">Imprimir / Salvar em PDF</button></body></html>`);win.document.close();
+      win.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório de Patrulha</title><body style="font:15px Arial;max-width:850px;margin:35px auto;line-height:1.65;color:#111;padding:20px"><div style="border:2px dashed #a22;padding:8px;text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div><pre style="white-space:pre-wrap;font:15px Arial">${escapeHTML(rpTexto(r))}</pre><p><strong>Assinado digitalmente por:</strong> ${escapeHTML(r.registradoPor||"Policial")}<br><small>Registro vinculado ao perfil autenticado no Portal do PM.</small></p><p style="text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</p><button onclick="window.print()">Imprimir / Salvar em PDF</button></body></html>`);win.document.close();
     }
     document.getElementById("novoRelatorioPatrulha").addEventListener("click",rpAbrirModal);
     document.getElementById("fecharModalRelatorioPatrulha").addEventListener("click",()=>rpModal.classList.remove("aberto"));
@@ -2143,8 +2163,14 @@ Comando de Policiamento de Choque
       e.preventDefault();const submit=e.currentTarget.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent="SALVANDO...";}
       try{
         const v=Object.fromEntries(rpCampos.map(id=>[({rpData:"data",rpEquipe:"equipe",rpVtr:"vtr",rpInicio:"inicio",rpTermino:"termino",rpOcorrencias:"ocorrencias",rpObservacao:"observacao"})[id],document.getElementById(id).value.trim()]));
-        const n=rpProximoNumero();const row={numero:n.numero,data_relatorio:v.data,equipe:v.equipe,viatura:v.vtr,horario_inicio:v.inicio||null,horario_termino:v.termino||null,ocorrencias:v.ocorrencias,observacao:v.observacao,registrado_por:usuarioDemo.id};
-        const {error}=await supabaseClient.from("relatorios_patrulha").insert(row);if(error)throw error;await rpCarregar();rpModal.classList.remove("aberto");
+        if(rpEditandoId){
+          const original=rpLer().find(r=>r.id===rpEditandoId);if(!original||String(original.registradoPorId||"")!==String(usuarioDemo.id))throw new Error("Somente o autor do relatório pode editá-lo.");
+          const {error}=await supabaseClient.from("relatorios_patrulha").update({data_relatorio:v.data,equipe:v.equipe,viatura:v.vtr,horario_inicio:v.inicio||null,horario_termino:v.termino||null,ocorrencias:v.ocorrencias,observacao:v.observacao}).eq("id",rpEditandoId).eq("registrado_por",usuarioDemo.id);if(error)throw error;
+        }else{
+          const n=rpProximoNumero();const row={numero:n.numero,data_relatorio:v.data,equipe:v.equipe,viatura:v.vtr,horario_inicio:v.inicio||null,horario_termino:v.termino||null,ocorrencias:v.ocorrencias,observacao:v.observacao,registrado_por:usuarioDemo.id,registrado_por_nome:usuarioDemo.nome||"Policial"};
+          const {error}=await supabaseClient.from("relatorios_patrulha").insert(row);if(error)throw error;
+        }
+        await rpCarregar();rpEditandoId=null;rpModal.classList.remove("aberto");
       }catch(error){console.error("Erro ao salvar relatório de patrulha:",error);alert("Não foi possível salvar o relatório no banco. "+(error.message||""));}
       finally{if(submit){submit.disabled=false;submit.textContent="SALVAR RELATÓRIO";}}
     });
