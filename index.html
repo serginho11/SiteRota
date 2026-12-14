@@ -1810,47 +1810,49 @@ Comando de Policiamento de Choque
       lista.querySelectorAll(".ap-equipe-btn").forEach(btn=>btn.addEventListener("click",()=>{const card=btn.closest(".ap-equipe-card");card.classList.toggle("aberto");btn.setAttribute("aria-expanded",String(card.classList.contains("aberto")));btn.lastElementChild.textContent=card.classList.contains("aberto")?"−":"＋";}));
     }
 
+    let pmRsoSelecionado = null;
+    let pmFiltroRso = "";
     function pmRenderRsos() {
-      const rsos = pmLerRsos().sort((a,b)=>b.sequencia-a.sequencia);
-      document.getElementById("pmTotalRsos").textContent = rsos.length;
-      document.getElementById("pmStatRsos").textContent = rsos.length;
-      document.getElementById("pmStatApreensoes").textContent = rsos.reduce((n,r)=>n+(r.apreensoesDetalhadas||[]).reduce((s,i)=>s+(Number(i.quantidade)||0),0),0);
-      document.getElementById("pmStatAbordados").textContent = rsos.reduce((n,r)=>n+(Number(r.abordados)||0),0);
-      document.getElementById("pmStatOcorrencias").textContent = rsos.reduce((n,r)=>n+(Number(r.ocorrencias)||0),0);
+      const rsos = [...pmLerRsos()].sort((a,b)=>b.ano-a.ano || b.sequencia-a.sequencia);
+      const totalEl=document.getElementById("pmTotalRsos");if(totalEl)totalEl.textContent=rsos.length;
+      const statRsos=document.getElementById("pmStatRsos");if(statRsos)statRsos.textContent=rsos.length;
+      const statApr=document.getElementById("pmStatApreensoes");if(statApr)statApr.textContent=rsos.reduce((n,r)=>n+(r.apreensoesDetalhadas||[]).reduce((s,i)=>s+(Number(i.quantidade)||0),0),0);
+      const statAb=document.getElementById("pmStatAbordados");if(statAb)statAb.textContent=rsos.reduce((n,r)=>n+(Number(r.abordados)||0),0);
+      const statOc=document.getElementById("pmStatOcorrencias");if(statOc)statOc.textContent=rsos.reduce((n,r)=>n+(Number(r.ocorrencias)||0),0);
       apRenderGraficos(rsos);
       apRenderEquipes(rsos, document.getElementById("apBuscaEquipe")?.value || "");
-      const tbody = document.getElementById("pmListaRsos");
-      const espBody = document.getElementById("pmEspListaRsos");
-      const montarTabela = (alvo, detalheId, totalId) => {
-        if (!alvo) return;
-        if (totalId) document.getElementById(totalId).textContent = rsos.length;
-        if (!rsos.length) { alvo.innerHTML='<tr><td colspan="5">Nenhum RSO registrado.</td></tr>'; const d=document.getElementById(detalheId); if(d)d.innerHTML='<div class="pm-muted">Nenhum relatório registrado.</div>'; return; }
-        alvo.innerHTML=rsos.map(r=>`<tr data-rso-id="${r.id}"><td><strong>${escapeHTML(r.numero)}</strong><br><span class="pm-muted">${escapeHTML(pmDataBR(r.data))}, ${escapeHTML(r.inicio)} às ${escapeHTML(r.fim || "--:--")}</span></td><td>${escapeHTML(r.prefixo || "—")}</td><td>${escapeHTML(r.abordados)} abordados, ${escapeHTML(r.presos)} presos, ${escapeHTML(r.ocorrencias)} ocorrências</td><td><span class="pm-badge">${escapeHTML(r.mdip)} MDIP</span></td><td>${escapeHTML(r.registradoPor)}</td></tr>`).join("");
-        alvo.querySelectorAll("[data-rso-id]").forEach(row=>row.addEventListener("click",()=>{alvo.querySelectorAll("[data-rso-id]").forEach(item=>item.classList.toggle("selecionado",item===row));pmMostrarDetalhe(row.dataset.rsoId,detalheId);}));
-        pmMostrarDetalhe(rsos[0].id,detalheId);
-      };
-      montarTabela(tbody,"pmRsoDetalhe","pmTotalRsos");
-      montarTabela(espBody,"pmEspRsoDetalhe","pmEspTotalRsos");
-      const ultimoSelecionado = tbody.querySelector(`[data-rso-id="${CSS.escape(pmRsoSelecionado || rsos[0].id)}"]`) || tbody.querySelector("[data-rso-id]");
-      if (ultimoSelecionado) {
-        tbody.querySelectorAll("[data-rso-id]").forEach(item=>item.classList.toggle("selecionado",item===ultimoSelecionado));
-        pmMostrarDetalhe(ultimoSelecionado.dataset.rsoId);
+      const tbody=document.getElementById("pmListaRsos");if(!tbody)return;
+      const termo=String(pmFiltroRso||"").trim().toLowerCase();
+      const digitos=termo.replace(/\D/g,"");
+      const filtrados=!termo?rsos:rsos.filter(r=>{
+        const numero=String(r.numero||"").toLowerCase();
+        if(/[a-z]/i.test(termo)||termo.includes("/")||termo.includes("-"))return numero.includes(termo);
+        return digitos ? Number(r.sequencia)===Number(digitos) : numero.includes(termo);
+      });
+      const status=document.getElementById("pmBuscaRsoResultado");
+      if(status)status.textContent=termo?(filtrados.length?filtrados.length+" RSO(s) encontrado(s).":"Nenhum RSO corresponde a essa numeração."):"Exibindo todos os RSOs registrados.";
+      if(!filtrados.length){
+        tbody.innerHTML='<tr><td colspan="6">'+(rsos.length?'Nenhum RSO encontrado para essa pesquisa.':'Nenhum RSO registrado até o momento.')+'</td></tr>';
+        return;
       }
+      tbody.innerHTML=filtrados.map(r=>`<tr data-rso-id="${escapeHTML(r.id)}"><td><strong class="rso-numero">${escapeHTML(r.numero)}</strong></td><td>${escapeHTML(pmDataBR(r.data))}<br><span class="pm-muted">${escapeHTML(r.inicio)} às ${escapeHTML(r.fim||"--:--")}</span></td><td>${escapeHTML(r.prefixo||"—")}</td><td>${escapeHTML(r.abordados)} abordados · ${escapeHTML(r.presos)} presos · ${escapeHTML(r.ocorrencias)} ocorrências</td><td><span class="pm-badge">${escapeHTML(r.mdip)} MDIP</span></td><td>${escapeHTML(r.registradoPor)}</td></tr>`).join("");
+      tbody.querySelectorAll("[data-rso-id]").forEach(row=>row.addEventListener("click",()=>{
+        tbody.querySelectorAll("[data-rso-id]").forEach(item=>item.classList.toggle("selecionado",item===row));
+        pmMostrarDetalhe(row.dataset.rsoId);
+      }));
     }
-    let pmRsoSelecionado = null;
     function pmFecharDetalheRso() {
-      pmRsoSelecionado = null;
-      const painel = document.getElementById("pmRsoDetalhe");
-      painel.hidden = true;
+      pmRsoSelecionado=null;
+      const modal=document.getElementById("pmRsoDetalheModal");
+      if(modal)modal.hidden=true;
       document.querySelectorAll("#pmListaRsos [data-rso-id]").forEach(row=>row.classList.remove("selecionado"));
     }
-    function pmMostrarDetalhe(id, alvoId="pmRsoDetalhe") {
-      const r = pmLerRsos().find(item=>item.id===id);
-      if (!r) return;
-      pmRsoSelecionado = id;
-      const painel = document.getElementById(alvoId);
-      if (!painel) return;
-      painel.hidden = false;
+    function pmMostrarDetalhe(id) {
+      const r=pmLerRsos().find(item=>item.id===id);if(!r)return;
+      pmRsoSelecionado=id;
+      const painel=document.getElementById("pmRsoDetalheConteudo");
+      const modal=document.getElementById("pmRsoDetalheModal");
+      if(!painel||!modal)return;
       const crew = [["ENC",r.enc],["MOT",r.mot],["1º AUX",r.aux1],["2º AUX",r.aux2]].filter(x=>x[1]);
       painel.innerHTML = `
         <div class="pm-detail-head"><div><div class="bi-breadcrumb">RELATÓRIO DE SERVIÇO OPERACIONAL</div><h2>${escapeHTML(r.numero)}</h2></div><button class="pm-detail-fechar" type="button" aria-label="Fechar detalhes" title="Fechar">×</button></div>
@@ -1866,7 +1868,13 @@ Comando de Policiamento de Choque
           <div class="pm-detail-wide"><small>REGISTRADO POR</small><strong>${escapeHTML(r.registradoPor)}</strong></div>
         </div>`;
       painel.querySelector(".pm-detail-fechar").addEventListener("click",pmFecharDetalheRso);
+      modal.hidden=false;
     }
+    document.getElementById("pmRsoDetalheModal")?.addEventListener("click",e=>{if(e.target.id==="pmRsoDetalheModal")pmFecharDetalheRso();});
+    document.getElementById("pmBuscaRsoForm")?.addEventListener("submit",e=>{
+      e.preventDefault();pmFiltroRso=document.getElementById("pmBuscaRso").value;pmRenderRsos();
+    });
+    document.getElementById("pmBuscaRso")?.addEventListener("search",e=>{pmFiltroRso=e.target.value;pmRenderRsos();});
     function pmAbrirNovoRso() {
       pmRsoForm.reset();
       document.getElementById("pmRsoData").value = pmHojeISO();
@@ -1884,12 +1892,6 @@ Comando de Policiamento de Choque
       document.querySelectorAll("[data-pm-view]").forEach(v=>v.hidden=true);
       document.querySelectorAll("[data-pm-tab]").forEach(b=>b.classList.toggle("ativo",b.dataset.pmTab===tab));
       if (tab==="situacao") document.getElementById("pmViewSituacao").hidden=false;
-      else if (tab==="rso") {
-        document.getElementById("pmViewRSO").hidden=false;
-        document.getElementById("pmRsoFormView").hidden=true;
-        document.getElementById("pmRsoLista").hidden=false;
-        pmCarregarRsos().catch(error=>{console.error("Erro ao atualizar histórico RSO:",error);const alvo=document.getElementById("pmListaRsos");if(alvo)alvo.innerHTML='<tr><td colspan="5">Não foi possível carregar os RSOs do banco. Verifique as permissões de leitura da tabela rsos.</td></tr>';});
-      }
       else {
         const labels={p1:"P1 PESSOAL",p4:"P4 APREENSÕES",medalhas:"SUGESTÕES DE MEDALHA",boletim:"BOLETIM INTERNO",editais:"EDITAIS",transferencias:"TRANSFERÊNCIAS",os:"OS CONJUNTAS",apoio:"APOIO"};
         document.getElementById("pmPlaceholderCrumb").textContent="PAINEL PM › "+labels[tab];
@@ -1976,7 +1978,7 @@ Comando de Policiamento de Choque
       if (id === "paginaBoletins") carregarBoletins().catch(error=>{console.error("Erro ao carregar boletins:",error);document.getElementById("listaBoletins").innerHTML='<div class="bi-vazio">Não foi possível consultar os boletins no banco de dados.</div>';});
       if (id === "paginaRelatorioPatrulha") rpCarregar().catch(error=>{console.error("Erro ao carregar relatórios de patrulha:",error);document.getElementById("listaRelatoriosPatrulha").innerHTML='<div class="bi-vazio">Não foi possível consultar os relatórios no banco de dados.</div>';});
       if (id === "paginaPainelPM") pmSelecionarTab("situacao");
-      if (id === "paginaRSO") pmCarregarRsos().catch(error=>{console.error("Falha ao carregar RSOs:",error);const alvo=document.getElementById("pmListaRsos");if(alvo)alvo.innerHTML='<tr><td colspan="6">Falha ao carregar os RSOs: '+escapeHTML(error?.message||"erro desconhecido")+'</td></tr>';});
+      if (id === "paginaRSO") { document.getElementById("pmRsoFormView").hidden=true; document.getElementById("pmRsoLista").hidden=false; pmCarregarRsos().catch(error=>{console.error("Falha ao carregar RSOs:",error);const alvo=document.getElementById("pmListaRsos");if(alvo)alvo.innerHTML='<tr><td colspan="6">Falha ao carregar os RSOs: '+escapeHTML(error?.message||"erro desconhecido")+'</td></tr>';}); }
       if (id === "painelInicio" || id === "paginaApreensoes" || id === "paginaPainelPM") {
         pmCarregarRsos().catch(error=>{
           console.error("Falha ao atualizar RSOs da tela:",error);
