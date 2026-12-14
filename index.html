@@ -1836,7 +1836,12 @@ Comando de Policiamento de Choque
       document.querySelectorAll("[data-pm-view]").forEach(v=>v.hidden=true);
       document.querySelectorAll("[data-pm-tab]").forEach(b=>b.classList.toggle("ativo",b.dataset.pmTab===tab));
       if (tab==="situacao") document.getElementById("pmViewSituacao").hidden=false;
-      else if (tab==="rso") { document.getElementById("pmViewRSO").hidden=false; document.getElementById("pmRsoFormView").hidden=true; document.getElementById("pmRsoLista").hidden=false; pmRenderRsos(); }
+      else if (tab==="rso") {
+        document.getElementById("pmViewRSO").hidden=false;
+        document.getElementById("pmRsoFormView").hidden=true;
+        document.getElementById("pmRsoLista").hidden=false;
+        pmCarregarRsos().catch(error=>{console.error("Erro ao atualizar histórico RSO:",error);const alvo=document.getElementById("pmListaRsos");if(alvo)alvo.innerHTML='<tr><td colspan="5">Não foi possível carregar os RSOs do banco. Verifique as permissões de leitura da tabela rsos.</td></tr>';});
+      }
       else {
         const labels={p1:"P1 PESSOAL",p4:"P4 APREENSÕES",medalhas:"SUGESTÕES DE MEDALHA",boletim:"BOLETIM INTERNO",editais:"EDITAIS",transferencias:"TRANSFERÊNCIAS",os:"OS CONJUNTAS",apoio:"APOIO"};
         document.getElementById("pmPlaceholderCrumb").textContent="PAINEL PM › "+labels[tab];
@@ -1858,7 +1863,7 @@ Comando de Policiamento de Choque
         const proximo=pmProximoNumero();
         const rso={...dados,...proximo,apreensoesDetalhadas:apIdentificarItens(dados.apreensoes),registradoPor:usuarioDemo.nome || "Policial",criadoEm:new Date().toISOString()};
         const salvo=await pmSalvarRsoBanco(rso);
-        const lista=pmLerRsos().filter(r=>r.numero!==salvo.numero); lista.unshift(salvo); pmSalvarRsos(lista);
+        await pmCarregarRsos();
         pmVoltarListaRso();
         alert(`RSO ${salvo.numero} salvo no sistema e disponível para o P4.`);
       } catch(error) {
@@ -1923,7 +1928,13 @@ Comando de Policiamento de Choque
       if (id === "paginaBoletins") renderBoletins();
       if (id === "paginaRelatorioPatrulha") rpRender();
       if (id === "paginaPainelPM") pmSelecionarTab("situacao");
-      if (id === "painelInicio" || id === "paginaApreensoes") { const rsos=pmLerRsos(); apRenderGraficos(rsos); apRenderEquipes(rsos,document.getElementById("apBuscaEquipe")?.value||""); if(id==="painelInicio") pmRenderRsos(); }
+      if (id === "painelInicio" || id === "paginaApreensoes" || id === "paginaPainelPM") {
+        pmCarregarRsos().catch(error=>{
+          console.error("Falha ao atualizar RSOs da tela:",error);
+          const alvos=["pmListaRsos","pmEspListaRsos"];
+          alvos.forEach(idAlvo=>{const el=document.getElementById(idAlvo);if(el)el.innerHTML='<tr><td colspan="5">Erro ao consultar os RSOs no banco de dados.</td></tr>';});
+        });
+      }
       if (id === "paginaFotos") renderFotosAdmin();
       if (id === "paginaComunicados") renderComunicadosAdmin();
       if (id === "paginaEstatisticas") carregarFormResultado();
