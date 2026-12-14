@@ -1572,18 +1572,13 @@ Comando de Policiamento de Choque
     function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
     function mostrarDetalhe(id){ const b=lerBoletins().find(x=>x.id===id); if(!b)return; const win=window.open("","_blank"); if(!win){alert("Permita a abertura de nova janela para visualizar o boletim.");return;} win.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Boletim demonstrativo</title><body style="font:16px Arial;max-width:800px;margin:40px auto;line-height:1.6;color:#111;padding:20px"><div style="border:2px dashed #a22;padding:8px;text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div><h3 style="text-align:center">${escapeHTML("Bol Int Nº "+b.numero)}<br>Quartel do Comando Geral<br>Comando de Policiamento de Choque<br>1º Batalhão de Polícia de Choque - Rota</h3><pre style="white-space:pre-wrap;font:15px Arial">${escapeHTML(textoBoletim(b))}</pre><p>Quartel em São Paulo, ${escapeHTML(b.data)}</p><p>Assina: ${escapeHTML(b.nome)} | ${escapeHTML(b.posto)}</p></body></html>`); win.document.close(); }
 
-    // Painel PM / RSO: Supabase como fonte principal; cache local apenas para compatibilidade.
-    const pmRsoStorageKey = "rota_demo_rsos_v1";
-    const pmRsoForm = document.getElementById("pmFormRso");
-    let pmRsosCarregados = false;
-    function pmLerRsos() {
-      try { return JSON.parse(localStorage.getItem(pmRsoStorageKey) || "[]").map(r=>({...r,apreensoesDetalhadas:Array.isArray(r.apreensoesDetalhadas)?r.apreensoesDetalhadas:apIdentificarItens(r.apreensoes||"")})); }
-      catch (_) { return []; }
-    }
-    function pmSalvarRsos(lista) {
-      try { localStorage.setItem(pmRsoStorageKey, JSON.stringify(lista)); }
-      catch (_) { console.warn("Não foi possível atualizar o cache local dos RSOs."); }
-    }
+    // Painel PM / RSO: Supabase é a fonte principal; a lista em memória serve apenas para renderização.
+    const pmRsoStorageKey="rota_demo_rsos_v1";
+    const pmRsoForm=document.getElementById("pmFormRso");
+    let pmRsosCarregados=false;
+    let pmRsosMemoria=[];
+    function pmLerRsos(){return pmRsosMemoria;}
+    function pmSalvarRsos(lista){pmRsosMemoria=Array.isArray(lista)?lista:[];}
     function pmRsoDoBanco(row) {
       const itens = apIdentificarItens(row.apreensoes_texto || "");
       return {
@@ -1628,20 +1623,19 @@ Comando de Policiamento de Choque
       if (error) throw error;
       return pmRsoDoBanco(data);
     }
-    async function pmMigrarRsosLocais() {
-      const locais = pmLerRsos();
-      if (!locais.length) return;
-      const { data: remotos, error } = await supabaseClient.from("rsos").select("numero");
-      if (error) throw error;
-      const existentes = new Set((remotos || []).map(r=>r.numero));
-      let migrados = 0;
-      for (const antigo of locais) {
-        if (!antigo.numero || existentes.has(antigo.numero)) continue;
-        await pmSalvarRsoBanco(antigo);
-        existentes.add(antigo.numero);
-        migrados++;
+    async function pmMigrarRsosLocais(){
+      let locais=[];
+      try{locais=JSON.parse(localStorage.getItem(pmRsoStorageKey)||"[]");}catch(_){locais=[];}
+      if(!Array.isArray(locais)||!locais.length){localStorage.removeItem(pmRsoStorageKey);return;}
+      const {data:remotos,error}=await supabaseClient.from("rsos").select("numero");
+      if(error)throw error;
+      const existentes=new Set((remotos||[]).map(r=>r.numero));let migrados=0;
+      for(const antigo of locais){
+        if(!antigo.numero||existentes.has(antigo.numero))continue;
+        await pmSalvarRsoBanco(antigo);existentes.add(antigo.numero);migrados++;
       }
-      if (migrados) console.info(migrados + " RSO(s) local(is) migrado(s) para o Supabase.");
+      localStorage.removeItem(pmRsoStorageKey);
+      if(migrados)console.info(migrados+" RSO(s) antigos migrados para o Supabase.");
     }
 
     // P1 · Ausências: registro próprio e consulta geral do efetivo ativo.
