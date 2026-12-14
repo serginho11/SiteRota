@@ -1469,6 +1469,7 @@ Comando de Policiamento de Choque
       fecharLogin();
       painelDemo.classList.add("aberto");
       try {
+        await migrarDadosLocaisLegados();
         await pmMigrarRsosLocais();
         await pmCarregarRsos();
       } catch(error) {
