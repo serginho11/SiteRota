@@ -1468,13 +1468,24 @@ Comando de Policiamento de Choque
       document.getElementById("postoPerfil").textContent = `${posto} · Matrícula: ${perfil.matricula}`;
       fecharLogin();
       painelDemo.classList.add("aberto");
+      // Migrações antigas são auxiliares: uma falha nelas não pode impedir
+      // a abertura do painel nem a leitura dos RSOs já gravados no Supabase.
       try {
         await migrarDadosLocaisLegados();
+      } catch(error) {
+        console.error("Falha na migração de dados antigos (não bloqueante):",error);
+      }
+      try {
         await pmMigrarRsosLocais();
+      } catch(error) {
+        console.error("Falha na migração de RSOs antigos (não bloqueante):",error);
+      }
+      try {
         await pmCarregarRsos();
       } catch(error) {
-        console.error("Falha ao carregar histórico de RSO:",error);
-        alert("O login foi realizado, mas não foi possível carregar o histórico de RSO. Atualize a página ou tente novamente.");
+        console.error("Falha ao consultar histórico de RSO no Supabase:",error);
+        const detalhe = error?.message || error?.details || error?.hint || "Erro sem detalhes retornados pelo Supabase.";
+        alert("O login foi realizado, mas a consulta do histórico de RSO falhou.\n\nDetalhe: " + detalhe);
       }
     }
 
