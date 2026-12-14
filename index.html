@@ -2119,7 +2119,7 @@ Comando de Policiamento de Choque
     let fotosMemoria=[];
     const fotoLer=()=>fotosMemoria;
     async function fotoMigrarLegadas(){
-      const chave="rota_demo_fotos_batalhao_v1";if(!usuarioDemo.id)return;
+      const chave="rota_demo_fotos_batalhao_v1";if(!usuarioDemo.id||!usuarioDemo.isAdmin)return;
       let antigas=[];try{antigas=JSON.parse(localStorage.getItem(chave)||"[]");}catch(_){antigas=[];}
       if(!Array.isArray(antigas)||!antigas.length)return;
       const {data:existentes,error}=await supabaseClient.from("fotos_batalhao").select("storage_path");if(error)throw error;
@@ -2130,7 +2130,7 @@ Comando de Policiamento de Choque
         const ext=(blob.type.split("/")[1]||"jpg").replace("jpeg","jpg");
         const caminho=`legado/${usuarioDemo.id}/${String(foto.id||i).replace(/[^a-zA-Z0-9_-]/g,"_")}.${ext}`;
         if(caminhos.has(caminho))continue;
-        const {error:erroUpload}=await supabaseClient.storage.from(fotoBucket).upload(caminho,blob,{contentType:blob.type||"image/jpeg",upsert:true});if(erroUpload)throw erroUpload;
+        const {error:erroUpload}=await supabaseClient.storage.from(fotoBucket).upload(caminho,blob,{contentType:blob.type||"image/jpeg",upsert:false});if(erroUpload)throw erroUpload;
         const {error:erroInsert}=await supabaseClient.from("fotos_batalhao").insert({legenda:foto.legenda||"",storage_path:caminho,publicado:true,enviado_por:usuarioDemo.id});if(erroInsert)throw erroInsert;
         caminhos.add(caminho);
       }
@@ -2237,6 +2237,7 @@ Comando de Policiamento de Choque
     // Migração única dos registros antigos que existirem no navegador atual.
     // Cada chave local só é apagada depois de concluir a gravação no Supabase.
     async function migrarDadosLocaisLegados(){
+      if(!usuarioDemo.id||!usuarioDemo.isAdmin)return;
       const chaveBI="rota_demo_boletins_v1",chaveRP="rota_demo_relatorios_patrulha_v1",
         chaveRO="rota_demo_resultado_operacional_v1",chaveCom="rota_demo_comunicados_v1";
       const ler=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||"null")??fallback;}catch(_){return fallback;}};
