@@ -1373,9 +1373,9 @@
         </section>
         <section id="paginaFotos" data-page-view hidden>
           <div class="bi-breadcrumb">P5 · CCOMSOC › FOTOS</div><h1 class="bi-titulo">FOTOS DO BATALHÃO</h1>
-          <p class="bi-descricao">Cadastre imagens institucionais. Elas aparecem na Galeria da página principal e no fundo da seção pública.</p>
+          <p class="bi-descricao">Todos os policiais ativos podem adicionar imagens. A equipe P5 · CCOMSOC é responsável por remover fotos da galeria pública.</p>
           <div class="foto-upload-box">
-            <label>Adicionar foto (somente imagens · ficam salvas neste navegador)
+            <label>Adicionar foto (todos os policiais ativos podem enviar · até 4 MB)
               <input type="file" id="inputFotoBatalhao" accept="image/*">
             </label>
             <label>Legenda / título (opcional)
@@ -1502,7 +1502,8 @@ Comando de Policiamento de Choque
         matricula: perfil.matricula,
         nome: perfil.nome_completo,
         posto,
-        isAdmin: perfil.is_admin === true
+        isAdmin: perfil.is_admin === true,
+        secao: perfil.secao || ""
       };
       document.getElementById("nomePerfil").textContent = (perfil.nome_completo || "POLICIAL").toLocaleUpperCase("pt-BR");
       document.getElementById("postoPerfil").textContent = `${posto} · Matrícula: ${perfil.matricula}`;
@@ -2179,6 +2180,7 @@ Comando de Policiamento de Choque
 
     // ——— Fotos do Batalhão (P5): arquivos no Supabase Storage e metadados no banco.
     const fotoBucket="fotos-batalhao";
+    const usuarioPodeGerenciarFotos=()=>/^(p5|p5ccomsoc|ccomsoc)$/.test(String(usuarioDemo.secao||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,""));
     let fotosMemoria=[];
     const fotoLer=()=>fotosMemoria;
     async function fotoMigrarLegadas(){
