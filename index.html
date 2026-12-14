@@ -2292,6 +2292,46 @@ Comando de Policiamento de Choque
       }catch(error){console.error("Erro ao publicar comunicado:",error);alert("Não foi possível publicar o comunicado. "+(error.message||""));}
     });
 
+    // Migração única dos registros antigos que existirem no navegador atual.
+    // Cada chave local só é apagada depois de concluir a gravação no Supabase.
+    async function migrarDadosLocaisLegados(){
+      const chaveBI="rota_demo_boletins_v1",chaveRP="rota_demo_relatorios_patrulha_v1",
+        chaveRO="rota_demo_resultado_operacional_v1",chaveCom="rota_demo_comunicados_v1";
+      const ler=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||"null")??fallback;}catch(_){return fallback;}};
+      const bi=ler(chaveBI,[]);
+      if(Array.isArray(bi)&&bi.length){
+        const {data,error}=await supabaseClient.from("boletins_internos").select("numero");if(error)throw error;
+        const existentes=new Set((data||[]).map(x=>x.numero));
+        for(const b of bi){if(!b.numero||existentes.has(b.numero))continue;const p=Array.isArray(b.partes)?b.partes:[];
+          const {error:e}=await supabaseClient.from("boletins_internos").insert({numero:b.numero,data_boletim:b.dataISO?String(b.dataISO).slice(0,10):new Date().toISOString().slice(0,10),parte_1:p[0]||"",parte_2:p[1]||"",parte_3:p[2]||"",parte_4:p[3]||"",parte_5:p[4]||"",assinatura:[b.nome,b.posto].filter(Boolean).join(" | "),registrado_por:usuarioDemo.id});
+          if(e)throw e;existentes.add(b.numero);
+        }localStorage.removeItem(chaveBI);
+      }
+      const rp=ler(chaveRP,[]);
+      if(Array.isArray(rp)&&rp.length){
+        const {data,error}=await supabaseClient.from("relatorios_patrulha").select("numero");if(error)throw error;
+        const existentes=new Set((data||[]).map(x=>x.numero));
+        for(const r of rp){if(!r.numero||existentes.has(r.numero))continue;
+          const {error:e}=await supabaseClient.from("relatorios_patrulha").insert({numero:r.numero,data_relatorio:r.data||new Date().toISOString().slice(0,10),equipe:r.equipe||"",viatura:r.vtr||"",horario_inicio:r.inicio||null,horario_termino:r.termino||null,ocorrencias:r.ocorrencias||"",observacao:r.observacao||"",registrado_por:usuarioDemo.id});
+          if(e)throw e;existentes.add(r.numero);
+        }localStorage.removeItem(chaveRP);
+      }
+      const ro=ler(chaveRO,null);
+      if(ro&&typeof ro==="object"){
+        const {data,error}=await supabaseClient.from("resultado_operacional").select("periodo_inicio").order("periodo_inicio",{ascending:false}).limit(1);if(error)throw error;
+        if(!(data||[]).length){const {error:e}=await supabaseClient.from("resultado_operacional").insert({subtitulo:ro.subtitulo||roPadrao.subtitulo,drogas:Number(ro.drogas)||0,armamento:Number(ro.armamento)||0,municao:Number(ro.municao)||0,bombas:Number(ro.bombas)||0,outros:Number(ro.outros)||0,dinheiro:Number(ro.dinheiro)||0,periodo_inicio:new Date().toISOString().slice(0,10),publicado:true});if(e)throw e;}
+        localStorage.removeItem(chaveRO);
+      }
+      const com=ler(chaveCom,[]);
+      if(Array.isArray(com)&&com.length){
+        const {data,error}=await supabaseClient.from("comunicados").select("titulo,texto");if(error)throw error;
+        const existentes=new Set((data||[]).map(x=>x.titulo+"|"+x.texto));
+        for(const x of com){const k=(x.titulo||"")+"|"+(x.texto||"");if(existentes.has(k))continue;
+          const {error:e}=await supabaseClient.from("comunicados").insert({titulo:x.titulo||"Comunicado",texto:x.texto||"",publicado:true,criado_por:usuarioDemo.id});if(e)throw e;existentes.add(k);
+        }localStorage.removeItem(chaveCom);
+      }
+    }
+
     // Inicializa seções públicas
     carregarResultadoBanco().catch(error=>{console.error("Erro ao carregar resultado operacional:",error);roAplicarNaTela(roPadrao);});
     renderGaleriaPublica();
