@@ -1207,6 +1207,7 @@
         <section id="paginaPainelPM" data-page-view hidden>
           <nav class="pm-topnav" aria-label="Navegação do Painel PM">
             <button class="pm-nav-item ativo" type="button" data-pm-tab="situacao"><small>Geral</small>▦<br>Situação</button>
+            <button class="pm-nav-item" type="button" data-pm-tab="rso"><small>Meus registros</small>▤<br>RSO</button>
             <button class="pm-nav-item" type="button" data-pm-tab="p4"><small>Seções</small>◇<br>P4 Apreensões</button>
             <button class="pm-nav-item" type="button" data-pm-tab="medalhas"><small>Seções</small>♜<br>Sugestões de medalha</button>
           </nav>
@@ -1241,6 +1242,16 @@
             </section>
           </div>
 
+
+          <div id="pmViewRSOIndividual" data-pm-view hidden>
+            <div class="pm-page-heading rso-page-heading">
+              <div><div class="bi-breadcrumb">PAINEL PM › MEUS REGISTROS</div><h1>MEUS RSOs</h1><p class="pm-muted">Aqui aparecem somente os relatórios que você registrou.</p></div>
+              <span class="pm-badge"><strong id="pmPainelTotalRsos">0</strong>&nbsp; registro(s)</span>
+            </div>
+            <div class="pm-table-wrap rso-tabela-wrap">
+              <table class="pm-table rso-tabela"><thead><tr><th>Nº DO RSO</th><th>DATA / HORÁRIO</th><th>VIATURA</th><th>PRODUTIVIDADE</th><th>MDIP</th><th>REGISTRADO POR</th></tr></thead><tbody id="pmPainelListaRsos"><tr><td colspan="6">Carregando seus registros...</td></tr></tbody></table>
+            </div>
+          </div>
 
           <div id="pmViewPlaceholder" data-pm-view hidden>
             <div class="bi-breadcrumb" id="pmPlaceholderCrumb">SEÇÕES</div><h1 class="bi-titulo" id="pmPlaceholderTitle">MÓDULO</h1>
@@ -1635,7 +1646,7 @@ Comando de Policiamento de Choque
         ocorrencias: row.ocorrencias || 0, mdip: row.mdip || 0,
         apreensoes: row.apreensoes_texto || "", apreensoesDetalhadas: itens,
         veiculos: row.veiculos_texto || "", bopms: row.bopms_texto || "",
-        registradoPor: row.registrado_por_nome || "—", criadoEm: row.created_at
+        registradoPor: row.registrado_por_nome || "—", registradoPorId: row.registrado_por || null, criadoEm: row.created_at
       };
     }
     async function pmCarregarRsos() {
@@ -1821,6 +1832,14 @@ Comando de Policiamento de Choque
       const statOc=document.getElementById("pmStatOcorrencias");if(statOc)statOc.textContent=rsos.reduce((n,r)=>n+(Number(r.ocorrencias)||0),0);
       apRenderGraficos(rsos);
       apRenderEquipes(rsos, document.getElementById("apBuscaEquipe")?.value || "");
+      const meusRsos=rsos.filter(r=>String(r.registradoPorId||"")===String(usuarioDemo?.id||""));
+      const painelBody=document.getElementById("pmPainelListaRsos");
+      const painelTotal=document.getElementById("pmPainelTotalRsos");
+      if(painelTotal)painelTotal.textContent=meusRsos.length;
+      if(painelBody){
+        painelBody.innerHTML=meusRsos.length?meusRsos.map(r=>`<tr data-rso-id="${escapeHTML(r.id)}"><td><strong class="rso-numero">${escapeHTML(r.numero)}</strong></td><td>${escapeHTML(pmDataBR(r.data))}<br><span class="pm-muted">${escapeHTML(r.inicio)} às ${escapeHTML(r.fim||"--:--")}</span></td><td>${escapeHTML(r.prefixo||"—")}</td><td>${escapeHTML(r.abordados)} abordados · ${escapeHTML(r.presos)} presos · ${escapeHTML(r.ocorrencias)} ocorrências</td><td><span class="pm-badge">${escapeHTML(r.mdip)} MDIP</span></td><td>${escapeHTML(r.registradoPor)}</td></tr>`).join(""):'<tr><td colspan="6">Você ainda não registrou nenhum RSO.</td></tr>';
+        painelBody.querySelectorAll("[data-rso-id]").forEach(row=>row.addEventListener("click",()=>{painelBody.querySelectorAll("[data-rso-id]").forEach(item=>item.classList.toggle("selecionado",item===row));pmMostrarDetalhe(row.dataset.rsoId);}));
+      }
       const tbody=document.getElementById("pmListaRsos");if(!tbody)return;
       const termo=String(pmFiltroRso||"").trim().toLowerCase();
       const digitos=termo.replace(/\D/g,"");
@@ -1845,7 +1864,7 @@ Comando de Policiamento de Choque
       pmRsoSelecionado=null;
       const modal=document.getElementById("pmRsoDetalheModal");
       if(modal)modal.hidden=true;
-      document.querySelectorAll("#pmListaRsos [data-rso-id]").forEach(row=>row.classList.remove("selecionado"));
+      document.querySelectorAll("#pmListaRsos [data-rso-id], #pmPainelListaRsos [data-rso-id]").forEach(row=>row.classList.remove("selecionado"));
     }
     function pmMostrarDetalhe(id) {
       const r=pmLerRsos().find(item=>item.id===id);if(!r)return;
@@ -1892,6 +1911,7 @@ Comando de Policiamento de Choque
       document.querySelectorAll("[data-pm-view]").forEach(v=>v.hidden=true);
       document.querySelectorAll("[data-pm-tab]").forEach(b=>b.classList.toggle("ativo",b.dataset.pmTab===tab));
       if (tab==="situacao") document.getElementById("pmViewSituacao").hidden=false;
+      else if(tab==="rso") { document.getElementById("pmViewRSOIndividual").hidden=false; pmRenderRsos(); }
       else {
         const labels={p1:"P1 PESSOAL",p4:"P4 APREENSÕES",medalhas:"SUGESTÕES DE MEDALHA",boletim:"BOLETIM INTERNO",editais:"EDITAIS",transferencias:"TRANSFERÊNCIAS",os:"OS CONJUNTAS",apoio:"APOIO"};
         document.getElementById("pmPlaceholderCrumb").textContent="PAINEL PM › "+labels[tab];
