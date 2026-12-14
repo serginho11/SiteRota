@@ -1344,8 +1344,9 @@
         </section>
         <section id="paginaMapaForca" data-page-view hidden>
           <div class="bi-breadcrumb">P3 · PLANEJAMENTO › MAPA FORÇA</div><h1 class="bi-titulo">MAPA FORÇA</h1>
-          <p class="bi-descricao">Criação e consulta compartilhada dos mapas de força do batalhão.</p>
-          <div class="com-form"><form id="formMapaForca" class="pm-form">
+          <p class="bi-descricao">Consulte os mapas de força registrados e abra o formulário somente quando precisar cadastrar um novo.</p>
+          <div style="margin:16px 0 20px"><button class="bi-botao" id="btnAbrirFormMapaForca" type="button" aria-expanded="false">＋ REGISTRAR NOVO MAPA DE FORÇA</button></div>
+          <div class="com-form" id="painelFormMapaForca" hidden><form id="formMapaForca" class="pm-form">
             <div class="pm-form-section">Identificação da operação</div><div class="pm-form-grid">
               <label class="pm-field required">Data<input type="date" name="data_operacao" id="mapaData" required></label>
               <label class="pm-field">Horário<input type="time" name="horario"></label>
@@ -1360,7 +1361,7 @@
         </section>
         <section id="paginaEstatisticas" data-page-view hidden>
           <div class="bi-breadcrumb">P4 · LOGÍSTICA › ESTATÍSTICAS</div><h1 class="bi-titulo">RESULTADO OPERACIONAL</h1>
-          <p class="bi-descricao">Atualize os números exibidos na seção “Resultado Operacional” da página principal.</p>
+          <p class="bi-descricao">Os indicadores públicos são consolidados automaticamente a partir das apreensões e dos veículos informados nos RSOs registrados. Não é necessário lançar os totais manualmente nesta página.</p>
           <div class="com-form">
             <label>Subtítulo do período
               <input type="text" id="roInputSubtitulo" placeholder="Ex.: Apreensões e produtividade consolidadas em dezembro de 2026.">
@@ -1691,7 +1692,7 @@ Comando de Policiamento de Choque
         horario_inicio:rso.inicio || null, horario_fim:rso.fim || null,
         abordados:Number(rso.abordados)||0, presos:Number(rso.presos)||0,
         ocorrencias:Number(rso.ocorrencias)||0, mdip:Number(rso.mdip)||0,
-        apreensoes_texto:rso.apreensoes || null, veiculos_texto:rso.veiculos || null, veiculos_recuperados:Number(rso.veiculos_recuperados)||0, veiculos_apreendidos:Number(rso.veiculos_apreendidos)||0, drogas_qtd:Number(rso.drogas_qtd)||0, armamento_qtd:Number(rso.armamento_qtd)||0, municao_qtd:Number(rso.municao_qtd)||0, explosivos_qtd:Number(rso.explosivos_qtd)||0, outros_qtd:Number(rso.outros_qtd)||0, dinheiro_qtd:Number(rso.dinheiro_qtd)||0,
+        apreensoes_texto:rso.apreensoes || null, veiculos_texto:rso.veiculos || null, veiculos_recuperados:Number(rso.veiculos_recuperados)||0, veiculos_apreendidos:Number(rso.veiculos_apreendidos)||0, ...apResumoTextoParaBanco(rso.apreensoes), drogas_qtd:Number(rso.drogas_qtd)||0, armamento_qtd:Number(rso.armamento_qtd)||0, municao_qtd:Number(rso.municao_qtd)||0, explosivos_qtd:Number(rso.explosivos_qtd)||0, outros_qtd:Number(rso.outros_qtd)||0, dinheiro_qtd:Number(rso.dinheiro_qtd)||0,
         bopms_texto:rso.bopms || null, enc_nome:rso.enc || null, mot_nome:rso.mot || null,
         primeiro_aux_nome:rso.aux1 || null, segundo_aux_nome:rso.aux2 || null,
         registrado_por:usuarioDemo.id || null, registrado_por_nome:usuarioDemo.nome || null
@@ -1751,6 +1752,15 @@ Comando de Policiamento de Choque
       card.querySelector("button").addEventListener("click",()=>{if(area.querySelectorAll(".mapa-viatura-form").length>1)card.remove();else alert("O mapa precisa ter ao menos uma viatura.");});
       area.appendChild(card);
     }
+    const btnAbrirMapa=document.getElementById("btnAbrirFormMapaForca");
+    const painelFormMapa=document.getElementById("painelFormMapaForca");
+    btnAbrirMapa?.addEventListener("click",()=>{
+      const abrir=painelFormMapa.hidden;
+      painelFormMapa.hidden=!abrir;
+      btnAbrirMapa.setAttribute("aria-expanded",String(abrir));
+      btnAbrirMapa.textContent=abrir?"− FECHAR FORMULÁRIO":"＋ REGISTRAR NOVO MAPA DE FORÇA";
+      if(abrir){document.getElementById("mapaData").value=pmHojeISO();painelFormMapa.scrollIntoView({behavior:"smooth",block:"start"});}
+    });
     document.getElementById("adicionarViaturaMapa")?.addEventListener("click",mapaAdicionarViatura);
     mapaAdicionarViatura();
     async function carregarMapasForca(){
@@ -1810,6 +1820,26 @@ Comando de Policiamento de Choque
       {id:"veiculos",label:"Veículos",keys:["veiculo","veículo","carro","moto","motocicleta","automovel","automóvel"]}
     ];
     function apNormalizar(txt){return String(txt||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();}
+    function apResumoTextoParaBanco(texto){
+      const total={drogas_qtd:0,armamento_qtd:0,municao_qtd:0,explosivos_qtd:0,outros_qtd:0,dinheiro_qtd:0};
+      const linhas=String(texto||"").split(/[\\n;,]+/).map(x=>x.trim()).filter(Boolean);
+      linhas.forEach(linha=>{
+        const normal=apNormalizar(linha);
+        const m=linha.match(/(?:r\\$\\s*)?([0-9][0-9.]*[,]?[0-9]*)/i);
+        let qtd=m?Number(m[1].replace(/\\./g,"").replace(",", ".")):1;
+        if(!Number.isFinite(qtd)||qtd<=0)qtd=1;
+        if(normal.includes("r$")||normal.includes("reais")||normal.includes("dinheiro")||normal.includes("especie")){
+          const valor=(linha.match(/r\\$\\s*([0-9.]+[,]?[0-9]*)/i)||[])[1];
+          if(valor)total.dinheiro_qtd+=Number(valor.replace(/\\./g,"").replace(",", "."));return;
+        }
+        if(apCategorias[0].keys.some(k=>normal.includes(apNormalizar(k))))total.drogas_qtd+=qtd;
+        else if(apCategorias[1].keys.some(k=>normal.includes(apNormalizar(k))))total.armamento_qtd+=qtd;
+        else if(apCategorias[2].keys.some(k=>normal.includes(apNormalizar(k))))total.municao_qtd+=qtd;
+        else if(apCategorias[3].keys.some(k=>normal.includes(apNormalizar(k))))total.explosivos_qtd+=qtd;
+        else total.outros_qtd+=qtd;
+      });
+      return total;
+    }
     function apIdentificarItens(texto){
       return String(texto||"").split(/[\n;,]+/).map(t=>t.trim()).filter(Boolean).map((linha,idx)=>{
         const normal=apNormalizar(linha);
@@ -1823,7 +1853,7 @@ Comando de Policiamento de Choque
     }
     function apRenderPreview(texto){const box=document.getElementById("apPreviewItens");if(!box)return;const itens=apIdentificarItens(texto);if(!itens.length){box.innerHTML='<span class="pm-muted">O resumo automático dos itens aparecerá aqui enquanto você preenche.</span>';return;}const grupos={};itens.forEach(i=>grupos[i.categoriaLabel]=(grupos[i.categoriaLabel]||0)+(Number(i.quantidade)||0));box.innerHTML='<span class="pm-muted">PRÉVIA DA IDENTIFICAÇÃO AUTOMÁTICA</span><div style="margin-top:6px">'+Object.entries(grupos).map(([k,v])=>`<span class="ap-chip">${escapeHTML(k)}: ${v}</span>`).join('')+'</div>'+itens.map(i=>`<div class="ap-item-linha"><span>${escapeHTML(i.nome)} <small>· ${escapeHTML(i.categoriaLabel)}</small></span><strong>${escapeHTML(i.quantidade)} ${escapeHTML(i.unidade)}</strong></div>`).join('');}
     function apItens(rsos){return rsos.flatMap(r=>(r.apreensoesDetalhadas||[]).map(i=>({...i,rsoId:r.id,numero:r.numero,data:r.data,equipe:[r.enc,r.mot,r.aux1,r.aux2].filter(Boolean).join(" · ")||"Equipe não identificada",prefixo:r.prefixo||"—",enc:r.enc||""})));}
-    function apSomarCategorias(rsos){const totais={drogas:0,armas:0,municoes:0,explosivos:0,dinheiro:0,veiculos:0,outros:0};rsos.forEach(r=>{const temEstruturado=["drogasQtd","armamentoQtd","municaoQtd","explosivosQtd","dinheiroQtd","veiculosRecuperados","outrosQtd"].some(k=>Number(r[k])>0);if(temEstruturado){totais.drogas+=Number(r.drogasQtd)||0;totais.armas+=Number(r.armamentoQtd)||0;totais.municoes+=Number(r.municaoQtd)||0;totais.explosivos+=Number(r.explosivosQtd)||0;totais.dinheiro+=Number(r.dinheiroQtd)||0;totais.veiculos+=Number(r.veiculosRecuperados)||0;totais.outros+=Number(r.outrosQtd)||0;}else (r.apreensoesDetalhadas||[]).forEach(i=>{if(i.categoria==="veiculos")return;totais[i.categoria]=(totais[i.categoria]||0)+(Number(i.quantidade)||0);});});return totais;}
+    function apSomarCategorias(rsos){const totais={drogas:0,armas:0,municoes:0,explosivos:0,dinheiro:0,veiculos:0,outros:0};rsos.forEach(r=>{const texto=apResumoTextoParaBanco(r.apreensoes||"");totais.drogas+=Number(r.drogasQtd)||Number(texto.drogas_qtd)||0;totais.armas+=Number(r.armamentoQtd)||Number(texto.armamento_qtd)||0;totais.municoes+=Number(r.municaoQtd)||Number(texto.municao_qtd)||0;totais.explosivos+=Number(r.explosivosQtd)||Number(texto.explosivos_qtd)||0;totais.dinheiro+=Number(r.dinheiroQtd)||Number(texto.dinheiro_qtd)||0;totais.veiculos+=Number(r.veiculosRecuperados)||0;totais.outros+=Number(r.outrosQtd)||Number(texto.outros_qtd)||0;});return totais;}
     function apRenderBarras(elId,labels,valores){const el=document.getElementById(elId);if(!el)return;const max=Math.max(1,...valores);el.innerHTML=labels.map((l,i)=>`<div class="ap-chart-col"><span class="ap-chart-value">${valores[i]||0}</span><div class="ap-chart-bar" style="height:${Math.max(2,(valores[i]||0)/max*125)}px" title="${escapeHTML(l)}: ${valores[i]||0}"></div><span class="ap-chart-label">${escapeHTML(l)}</span></div>`).join("");}
     function apRenderGraficos(rsos){
       const agora=new Date();const inicioAtual=new Date(agora);const dia=(inicioAtual.getDay()+6)%7;inicioAtual.setDate(inicioAtual.getDate()-dia);inicioAtual.setHours(0,0,0,0);
