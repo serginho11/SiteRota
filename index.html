@@ -600,6 +600,19 @@
     .rp-preview p { margin:10px 0; color:#ddd; font-size:12px; line-height:1.65; white-space:pre-wrap; }
     .rp-modal-acoes { display:flex; justify-content:flex-end; gap:9px; margin-top:18px; flex-wrap:wrap; }
     .rp-detalhe { white-space:pre-wrap; line-height:1.7; color:#ddd; font-size:13px; }
+    .rp-visualizar-caixa { width:min(100%,900px); }
+    .rp-documento { background:#171719; border:1px solid #38383d; border-radius:10px; padding:clamp(18px,3vw,34px); color:#f1f1f1; }
+    .rp-doc-orgao { text-align:center; font-size:13px; line-height:1.65; font-weight:800; letter-spacing:.5px; }
+    .rp-doc-titulo { margin:22px 0; padding:14px; border-top:1px solid #555; border-bottom:1px solid #555; text-align:center; font-size:19px; letter-spacing:1px; }
+    .rp-doc-numero { color:#ddd; text-align:center; font-size:12px; margin-top:-12px; margin-bottom:20px; }
+    .rp-doc-dados { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:20px 0; }
+    .rp-doc-dado { background:#202024; border:1px solid #38383d; border-radius:7px; padding:12px; min-width:0; }
+    .rp-doc-dado small,.rp-doc-bloco small { display:block; color:#aaa; font-size:10px; font-weight:900; letter-spacing:1px; margin-bottom:6px; }
+    .rp-doc-dado strong { font-size:14px; overflow-wrap:anywhere; }
+    .rp-doc-bloco { margin-top:18px; padding-top:16px; border-top:1px solid #414146; }
+    .rp-doc-bloco p { margin:0; color:#e6e6e6; white-space:pre-wrap; line-height:1.75; font-size:14px; }
+    .rp-doc-assinatura { margin-top:28px; padding-top:16px; border-top:1px solid #555; font-size:13px; color:#ddd; }
+    @media(max-width:600px){.rp-doc-dados{grid-template-columns:1fr}.rp-visualizar-caixa{padding:14px}}
     @media(max-width:700px) { .rp-form-grid { grid-template-columns:1fr; } .rp-campo.full { grid-column:auto; } .rp-modal-caixa { padding:17px; } .rp-cabecalho { flex-direction:column; } }
 
     #painelFormMapaForca[hidden] { display:none !important; }
@@ -1475,9 +1488,17 @@ Comando de Policiamento de Choque
           <label class="bi-campo full">Ocorrências — histórico cronológico<textarea id="rpOcorrencias" placeholder="Ex.:\nÀs 19h47 - A equipe encontrava-se em organização pela Base Aguiar.\n\nÀs 19h50 - A equipe deslocou-se com destino à área de atuação..." required></textarea></label>
           <label class="bi-campo full">Observação<textarea id="rpObservacao" placeholder="Ex.: A viatura do Comando 10 Lota encontrava-se em manutenção."></textarea></label>
         </div>
-        <div class="bi-preview" id="previewRelatorioPatrulha"><small>PRÉ-VISUALIZAÇÃO · RELATÓRIO DE PATRULHA</small><h3 id="rpPreviewCabecalho"></h3><p id="rpPreviewTexto"></p><div class="marca-demo">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div></div>
+        <div class="bi-preview" id="previewRelatorioPatrulha"><small>PRÉ-VISUALIZAÇÃO · RELATÓRIO DE PATRULHA</small><h3 id="rpPreviewCabecalho"></h3><p id="rpPreviewTexto"></p></div>
         <div class="bi-modal-acoes"><button class="bi-botao secundario" id="cancelarRelatorioPatrulha" type="button">Cancelar</button><button class="bi-botao" type="submit">Salvar relatório</button></div>
       </form>
+    </div>
+  </section>
+
+  <section class="rp-modal" id="modalVisualizarRelatorioPatrulha" role="dialog" aria-modal="true" aria-labelledby="tituloVisualizarRelatorioPatrulha">
+    <div class="rp-modal-caixa rp-visualizar-caixa">
+      <div class="rp-modal-topo"><div><small class="bi-breadcrumb">REGISTRO OPERACIONAL</small><h2 id="tituloVisualizarRelatorioPatrulha">RELATÓRIO DE PATRULHA</h2></div><button class="bi-fechar" id="fecharVisualizacaoRelatorioPatrulha" type="button" aria-label="Fechar">×</button></div>
+      <div id="conteudoVisualizarRelatorioPatrulha"></div>
+      <div class="rp-modal-acoes"><button class="bi-botao secundario" id="fecharVisualizacaoRelatorioPatrulhaRodape" type="button">Fechar</button></div>
     </div>
   </section>
 
@@ -2194,9 +2215,32 @@ Comando de Policiamento de Choque
       rpMontarLista(document.getElementById("listaMeusRelatoriosPatrulha"),meusFiltrados,meus.length?"Nenhum relatório corresponde à pesquisa.":"Você ainda não registrou relatórios de patrulha.");
     }
     function rpVisualizar(id){
-      const r=rpLer().find(x=>x.id===id);if(!r)return;const win=window.open("","_blank");if(!win){alert("Permita a abertura de nova janela para visualizar o relatório.");return;}
-      win.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório de Patrulha</title><body style="font:15px Arial;max-width:850px;margin:35px auto;line-height:1.65;color:#111;padding:20px"><div style="border:2px dashed #a22;padding:8px;text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div><pre style="white-space:pre-wrap;font:15px Arial">${escapeHTML(rpTexto(r))}</pre><p><strong>Assinado digitalmente por:</strong> ${escapeHTML(r.registradoPor||"Policial")}<br><small>Registro vinculado ao perfil autenticado no Portal do PM.</small></p><p style="text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</p><button onclick="window.print()">Imprimir / Salvar em PDF</button></body></html>`);win.document.close();
+      const r=rpLer().find(x=>String(x.id)===String(id));if(!r)return;
+      const modal=document.getElementById("modalVisualizarRelatorioPatrulha");
+      const conteudo=document.getElementById("conteudoVisualizarRelatorioPatrulha");
+      conteudo.innerHTML=`<article class="rp-documento">
+        <header class="rp-doc-orgao">SECRETARIA DE SEGURANÇA PÚBLICA<br>POLÍCIA MILITAR<br>COMANDO DE POLICIAMENTO DE CHOQUE<br>1º BPChq — ROTA</header>
+        <h3 class="rp-doc-titulo">RELATÓRIO DE PATRULHAMENTO</h3>
+        <div class="rp-doc-numero">Nº ${escapeHTML(r.numero||"Não informado")}</div>
+        <div class="rp-doc-dados">
+          <div class="rp-doc-dado"><small>DATA</small><strong>${escapeHTML(rpDataBR(r.data)||"—")}</strong></div>
+          <div class="rp-doc-dado"><small>VIATURA</small><strong>${escapeHTML(r.vtr||"—")}</strong></div>
+          <div class="rp-doc-dado"><small>HORÁRIO DE INÍCIO</small><strong>${escapeHTML(rpHora(r.inicio)||"—")}</strong></div>
+          <div class="rp-doc-dado"><small>HORÁRIO DE TÉRMINO</small><strong>${escapeHTML(rpHora(r.termino)||"—")}</strong></div>
+          <div class="rp-doc-dado" style="grid-column:1/-1"><small>COMPOSIÇÃO DA EQUIPE</small><strong>${escapeHTML(r.equipe||"—")}</strong></div>
+        </div>
+        <section class="rp-doc-bloco"><small>HISTÓRICO DE OCORRÊNCIAS</small><p>${escapeHTML(r.ocorrencias||"Sem alterações registradas.")}</p></section>
+        <section class="rp-doc-bloco"><small>OBSERVAÇÕES</small><p>${escapeHTML(r.observacao||"Nada a observar.")}</p></section>
+        <footer class="rp-doc-assinatura"><strong>Registrado e assinado por:</strong><br>${escapeHTML(r.registradoPor||"Policial")}<br><small>Registro vinculado ao perfil autenticado no Portal do PM.</small></footer>
+      </article>`;
+      modal.classList.add("aberto");
     }
+    const modalVisualizarRP=document.getElementById("modalVisualizarRelatorioPatrulha");
+    const fecharVisualizarRP=()=>modalVisualizarRP.classList.remove("aberto");
+    document.getElementById("fecharVisualizacaoRelatorioPatrulha").addEventListener("click",fecharVisualizarRP);
+    document.getElementById("fecharVisualizacaoRelatorioPatrulhaRodape").addEventListener("click",fecharVisualizarRP);
+    modalVisualizarRP.addEventListener("click",e=>{if(e.target===modalVisualizarRP)fecharVisualizarRP();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")fecharVisualizarRP();});
     document.getElementById("novoRelatorioPatrulha").addEventListener("click",rpAbrirModal);
     document.getElementById("fecharModalRelatorioPatrulha").addEventListener("click",()=>rpModal.classList.remove("aberto"));
     document.getElementById("cancelarRelatorioPatrulha").addEventListener("click",()=>rpModal.classList.remove("aberto"));
