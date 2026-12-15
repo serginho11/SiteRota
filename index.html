@@ -974,7 +974,7 @@
     .rp-resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:13px 0}
     .rp-stat{padding:11px;border:1px solid #333;background:#101012}.rp-stat small{display:block;color:#999;font-size:9px;text-transform:uppercase}.rp-stat strong{display:block;color:#fff;font-size:18px;margin-top:4px}
     .rp-lista{display:grid;gap:8px;margin-top:12px}.rp-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px;border:1px solid #35353a;background:#101012;cursor:pointer}.rp-item:hover{border-color:#bd1e2d}.rp-item strong{display:block;color:#fff;font-size:12px}.rp-item small{display:block;color:#999;font-size:10px;margin-top:4px}.rp-tag{font-size:9px;padding:4px 7px;background:#263b2d;color:#a8e4c2}.rp-tag.aberto{background:#4b3518;color:#ffd28a}.rp-acoes{display:flex;gap:7px;flex-wrap:wrap}.rp-btn{padding:9px 12px;border:1px solid #555;background:#202024;color:#fff;font:700 10px 'Roboto Condensed',Arial,sans-serif;cursor:pointer}.rp-btn.destaque{background:#8f1722;border-color:#b52a36}.rp-btn:disabled{opacity:.45;cursor:not-allowed}.rp-vazio{padding:14px;border:1px dashed #45454b;color:#999;font-size:11px}
-    .rp-modal{position:fixed;inset:0;z-index:13000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.88)}.rp-modal.aberto{display:flex}.rp-modal[hidden]{display:none!important}.rp-modal-box{width:min(680px,100%);max-height:92vh;overflow:auto;padding:20px;border:1px solid #555;border-top:3px solid var(--vermelho);background:#111113}.rp-modal-box h3{margin:0 0 12px;color:#fff}.rp-modal-box label{display:flex;flex-direction:column;gap:5px;color:#bbb;font-size:11px}.rp-modal-box input,.rp-modal-box textarea{padding:10px;border:1px solid #48484d;background:#19191c;color:#fff;font:12px Arial}.rp-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rp-detail-grid div{padding:10px;background:#19191c;border:1px solid #333}.rp-detail-grid small{display:block;color:#999;font-size:9px}.rp-detail-grid strong{display:block;color:#fff;font-size:12px;margin-top:4px}.rp-report{margin-top:12px;padding:12px;background:#101012;border:1px solid #343439;color:#ccc;font-size:11px;line-height:1.7}
+    .rp-modal{position:fixed;inset:0;z-index:13000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.88)}.rp-modal[hidden]{display:none!important}.rp-modal-box{width:min(680px,100%);max-height:92vh;overflow:auto;padding:20px;border:1px solid #555;border-top:3px solid var(--vermelho);background:#111113}.rp-modal-box h3{margin:0 0 12px;color:#fff}.rp-modal-box label{display:flex;flex-direction:column;gap:5px;color:#bbb;font-size:11px}.rp-modal-box input,.rp-modal-box textarea{padding:10px;border:1px solid #48484d;background:#19191c;color:#fff;font:12px Arial}.rp-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rp-detail-grid div{padding:10px;background:#19191c;border:1px solid #333}.rp-detail-grid small{display:block;color:#999;font-size:9px}.rp-detail-grid strong{display:block;color:#fff;font-size:12px;margin-top:4px}.rp-report{margin-top:12px;padding:12px;background:#101012;border:1px solid #343439;color:#ccc;font-size:11px;line-height:1.7}
     @media(max-width:600px){.rp-resumo{grid-template-columns:1fr 1fr}.rp-detail-grid{grid-template-columns:1fr}.rp-item{align-items:flex-start}}
 
   
@@ -1197,6 +1197,7 @@
             <button class="menu-subitem" type="button" data-pagina="boletim-interno">Boletim Interno</button>
             <button class="menu-subitem" type="button" data-pagina="relatorio-patrulha">Relatório de Patrulha</button>
             <button class="menu-subitem" type="button" data-pagina="bopm">BOPM</button>
+            <button class="menu-subitem" type="button" data-pagina="oficios">Ofícios</button>
           </div>
         </div>
 
@@ -1430,6 +1431,19 @@
           <div class="bopm-lista" id="bopmLista"><div class="bi-vazio">Carregando BOPMs...</div></div>
         </section>
 
+        <section id="paginaOficios" data-page-view hidden>
+          <div class="bi-breadcrumb">DOCUMENTAÇÃO › OFÍCIOS</div>
+          <div class="bi-cabecalho">
+            <div><h1 class="bi-titulo">OFÍCIOS</h1><p class="bi-descricao">Criação, consulta e histórico dos ofícios emitidos pela unidade.</p></div>
+            <div class="bi-contador">OFÍCIOS<strong id="oficioTotal">0</strong></div>
+          </div>
+          <div class="bopm-toolbar">
+            <input class="bopm-busca" id="oficioBusca" type="search" inputmode="numeric" placeholder="Pesquisar pelo número do Ofício...">
+            <button class="bi-botao" id="oficioNovo" type="button">＋ CRIAR OFÍCIO</button>
+          </div>
+          <div class="bopm-lista" id="oficioLista"><div class="bi-vazio">Carregando Ofícios...</div></div>
+        </section>
+
         <section id="paginaHierarquia" data-page-view hidden>
           <div class="bi-breadcrumb">P1 · PESSOAL › HIERARQUIA</div><h1 class="bi-titulo">HIERARQUIA</h1>
           <p class="bi-descricao">Efetivo do servidor Discord organizado pelas patentes configuradas.</p>
@@ -1655,6 +1669,33 @@ Comando de Policiamento de Choque
     </div>
   </section>
 
+  <section class="bopm-modal" id="oficioFormModal" role="dialog" aria-modal="true" aria-labelledby="oficioFormTitulo">
+    <div class="bopm-modal-box">
+      <div class="bopm-modal-head"><h2 id="oficioFormTitulo">CRIAR OFÍCIO</h2><button class="bi-fechar" id="oficioFecharForm" type="button" aria-label="Fechar">×</button></div>
+      <form id="oficioForm"><div class="bopm-form-grid">
+        <div class="bopm-subtitulo">IDENTIFICAÇÃO DO OFÍCIO</div>
+        <label class="bopm-field">Numeração<input value="Gerada automaticamente ao salvar" disabled></label>
+        <label class="bopm-field">Do<input id="oficioDo" disabled></label>
+        <label class="bopm-field">Ao<input name="ao" required placeholder="Destinatário do ofício"></label>
+        <label class="bopm-field">Assunto<input name="assunto" required placeholder="Assunto"></label>
+        <label class="bopm-field full">Anexo (quando houver)<input name="anexo" placeholder="Informe o anexo, se houver"></label>
+        <div class="bopm-subtitulo">TEXTO DO OFÍCIO</div>
+        <label class="bopm-field full">Comunicação<textarea name="texto" required rows="12" placeholder="Digite livremente o conteúdo do ofício..." style="min-height:300px"></textarea></label>
+        <div class="bopm-subtitulo">LOCAL, DATA E ASSINATURA AUTOMÁTICOS</div>
+        <div class="bopm-field full" style="padding:12px;border:1px solid #414147;border-radius:6px;background:#202024"><span id="oficioDataPreview"></span><br><strong id="oficioAssinaturaPreview"></strong></div>
+      </div>
+      <p class="re-help" id="oficioFormAviso">A numeração, o local, a data e a identificação do emissor serão preenchidos automaticamente.</p>
+      <div class="bopm-acoes"><button class="bi-botao secundario" id="oficioCancelar" type="button">Cancelar</button><button class="bi-botao" id="oficioSalvar" type="submit">REGISTRAR OFÍCIO</button></div>
+      </form>
+    </div>
+  </section>
+  <section class="bopm-modal" id="oficioVisualizarModal" role="dialog" aria-modal="true" aria-labelledby="oficioVisualizarTitulo">
+    <div class="bopm-modal-box"><div class="bopm-modal-head"><h2 id="oficioVisualizarTitulo">OFÍCIO</h2><button class="bi-fechar" id="oficioFecharVisualizar" type="button" aria-label="Fechar">×</button></div>
+      <div id="oficioVisualizarConteudo"></div>
+      <div class="bopm-doc-actions"><button class="bi-botao secundario" id="oficioFecharVisualizarRodape" type="button">FECHAR</button><button class="bi-botao" id="oficioEditar" type="button" hidden>EDITAR OFÍCIO</button></div>
+    </div>
+  </section>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
   <div class="re-modal" id="reFormModal" hidden><div class="re-modal-box"><div class="re-modal-head"><h2 id="reFormTitulo">NOVO PRONTUÁRIO</h2><button class="re-close" id="reFecharForm" type="button">×</button></div>
@@ -1722,6 +1763,7 @@ Comando de Policiamento de Choque
         id: perfil.id,
         matricula: perfil.matricula,
         nome: perfil.nome_completo,
+        patente: perfil.patente || "",
         posto,
         isAdmin: perfil.is_admin === true,
         secao: perfil.secao || "",
@@ -1967,6 +2009,27 @@ Comando de Policiamento de Choque
       }catch(error){console.error("Erro ao salvar BOPM:",error);alert("Não foi possível salvar o BOPM. "+(error.message||"Verifique a migration e as permissões no Supabase."));}
       finally{botao.disabled=false;botao.textContent=bopmSelecionado?"SALVAR ALTERAÇÕES":"REGISTRAR BOPM";}
     });
+
+    // OFÍCIOS — numeração sequencial permanente; edição somente do último, pelo autor.
+    let oficioRegistros=[]; let oficioSelecionado=null;
+    const oficioForm=document.getElementById("oficioForm"), oficioFormModal=document.getElementById("oficioFormModal"), oficioVisualizarModal=document.getElementById("oficioVisualizarModal");
+    const oficioHoje=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
+    const oficioDataBR=v=>v?new Date(`${String(v).slice(0,10)}T12:00:00`).toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"}):"—";
+    const oficioNomeCompleto=()=>[usuarioDemo?.patente||usuarioDemo?.posto,usuarioDemo?.nome].filter(Boolean).join(" ").trim()||"Policial";
+    const oficioDataCompleta=()=>`São Paulo, ${new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}.`;
+    const oficioEhAutor=r=>String(r.registrado_por||"")===String(usuarioDemo?.id||"");
+    const oficioUltimoNumero=()=>oficioRegistros.reduce((m,r)=>Math.max(m,Number(r.numero)||0),0);
+    async function oficioCarregar(){const {data,error}=await supabaseClient.from("oficios").select("*").order("numero",{ascending:false});if(error)throw error;oficioRegistros=data||[];oficioRender();}
+    function oficioRender(){const lista=document.getElementById("oficioLista"),total=document.getElementById("oficioTotal"),termo=(document.getElementById("oficioBusca")?.value||"").trim();if(total)total.textContent=String(oficioRegistros.length);const itens=oficioRegistros.filter(r=>!termo||String(r.numero).includes(termo));if(!itens.length){lista.innerHTML=`<div class="bi-vazio">${termo?"Nenhum Ofício encontrado com esse número.":"Nenhum Ofício registrado até o momento."}</div>`;return;}lista.innerHTML=itens.map(r=>`<article class="bopm-card" role="button" tabindex="0" data-oficio-id="${escapeHTML(r.id)}"><div class="bopm-card-top"><strong class="bopm-numero">Ofício Nº ${escapeHTML(r.numero)}</strong><span class="bopm-meta">Registrado em ${escapeHTML(bopmDataHora(r.created_at))}</span></div><p><strong>Registrado por:</strong> ${escapeHTML(r.registrado_por_nome||"Policial")}<br><strong>Ao:</strong> ${escapeHTML(r.ao||"—")}<br><strong>Assunto:</strong> ${escapeHTML(r.assunto||"—")}</p></article>`).join("");lista.querySelectorAll("[data-oficio-id]").forEach(card=>{const abrir=()=>oficioVisualizar(card.dataset.oficioId);card.addEventListener("click",abrir);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();abrir();}});});}
+    function oficioAbrirNovo(){oficioSelecionado=null;oficioForm.reset();document.getElementById("oficioDo").value=oficioNomeCompleto();document.getElementById("oficioDataPreview").textContent=oficioDataCompleta();document.getElementById("oficioAssinaturaPreview").textContent=oficioNomeCompleto();document.getElementById("oficioFormTitulo").textContent="CRIAR OFÍCIO";document.getElementById("oficioSalvar").textContent="REGISTRAR OFÍCIO";oficioFormModal.classList.add("aberto");}
+    function oficioAbrirEdicao(r){oficioSelecionado=r;oficioForm.reset();["ao","assunto","anexo","texto"].forEach(k=>oficioForm.elements[k].value=r[k]||"");document.getElementById("oficioDo").value=r.do_texto||r.registrado_por_nome||"";document.getElementById("oficioDataPreview").textContent=`São Paulo, ${oficioDataBR(r.data_documento)}.`;document.getElementById("oficioAssinaturaPreview").textContent=r.assinatura||r.registrado_por_nome;document.getElementById("oficioFormTitulo").textContent=`EDITAR OFÍCIO Nº ${r.numero}`;document.getElementById("oficioSalvar").textContent="SALVAR ALTERAÇÕES";oficioVisualizarModal.classList.remove("aberto");oficioFormModal.classList.add("aberto");}
+    function oficioVisualizar(id){const r=oficioRegistros.find(x=>String(x.id)===String(id));if(!r)return;const podeEditar=oficioEhAutor(r)&&Number(r.numero)===oficioUltimoNumero();const esc=v=>escapeHTML(v||"—");const texto=v=>escapeHTML(v||"—").replace(/\n/g,"<br>");document.getElementById("oficioVisualizarTitulo").textContent=`OFÍCIO Nº ${r.numero}`;document.getElementById("oficioVisualizarConteudo").innerHTML=`<article class="bopm-doc"><header class="bopm-doc-head">POLÍCIA MILITAR DO ESTADO DE SÃO PAULO<br>COMANDO DE POLICIAMENTO DE CHOQUE<br>1º BATALHÃO DE POLÍCIA DE CHOQUE – ROTA</header><h3>Ofício Nº 1BPChq-${String(r.numero).padStart(3,"0")}/01/24</h3><div class="bopm-doc-grid"><div style="grid-column:1/-1"><small>Do</small>${esc(r.do_texto)}</div><div style="grid-column:1/-1"><small>Ao</small>${esc(r.ao)}</div><div style="grid-column:1/-1"><small>Assunto</small>${esc(r.assunto)}</div><div style="grid-column:1/-1"><small>Anexo</small>${esc(r.anexo||"Não há")}</div></div><section class="bopm-doc-section"><p>${texto(r.texto)}</p></section><div style="text-align:right;margin-top:32px">São Paulo, ${oficioDataBR(r.data_documento)}.</div><div class="bopm-doc-sign">${esc(r.assinatura)}<br><small>${esc(r.posto_assinante||"")}</small></div><p style="margin-top:24px;border-top:1px solid #ccc;padding-top:8px;font-size:11px;color:#555">Registrado por ${esc(r.registrado_por_nome)} em ${bopmDataHora(r.created_at)} · Ofício Nº ${esc(r.numero)}</p></article>`;const editar=document.getElementById("oficioEditar");editar.hidden=!podeEditar;editar.onclick=()=>oficioAbrirEdicao(r);oficioVisualizarModal.classList.add("aberto");}
+    document.getElementById("oficioNovo").addEventListener("click",oficioAbrirNovo);document.getElementById("oficioBusca").addEventListener("input",oficioRender);
+    ["oficioFecharForm","oficioCancelar"].forEach(id=>document.getElementById(id).addEventListener("click",()=>oficioFormModal.classList.remove("aberto")));
+    oficioFormModal.addEventListener("click",e=>{if(e.target===oficioFormModal)oficioFormModal.classList.remove("aberto");});
+    ["oficioFecharVisualizar","oficioFecharVisualizarRodape"].forEach(id=>document.getElementById(id).addEventListener("click",()=>oficioVisualizarModal.classList.remove("aberto")));
+    oficioVisualizarModal.addEventListener("click",e=>{if(e.target===oficioVisualizarModal)oficioVisualizarModal.classList.remove("aberto");});
+    oficioForm.addEventListener("submit",async e=>{e.preventDefault();if(!usuarioDemo?.id){alert("É necessário estar autenticado para registrar um Ofício.");return;}const botao=document.getElementById("oficioSalvar");botao.disabled=true;botao.textContent="SALVANDO...";try{const v=Object.fromEntries(["ao","assunto","anexo","texto"].map(k=>[k,String(oficioForm.elements[k]?.value||"").trim()||null]));if(oficioSelecionado){if(!oficioEhAutor(oficioSelecionado)||Number(oficioSelecionado.numero)!==oficioUltimoNumero())throw new Error("Este Ofício não é mais o último registrado. Está disponível somente para visualização.");const {error}=await supabaseClient.from("oficios").update(v).eq("id",oficioSelecionado.id).eq("registrado_por",usuarioDemo.id);if(error)throw error;}else{const row={...v,do_texto:oficioNomeCompleto(),assinatura:oficioNomeCompleto(),posto_assinante:usuarioDemo.patente||usuarioDemo.posto||"",registrado_por:usuarioDemo.id,registrado_por_nome:usuarioDemo.nome||oficioNomeCompleto()};const {error}=await supabaseClient.from("oficios").insert(row);if(error)throw error;}oficioFormModal.classList.remove("aberto");await oficioCarregar();}catch(error){console.error("Erro ao salvar Ofício:",error);alert("Não foi possível salvar o Ofício. "+(error.message||"Verifique a migration e as permissões no Supabase."));}finally{botao.disabled=false;botao.textContent=oficioSelecionado?"SALVAR ALTERAÇÕES":"REGISTRAR OFÍCIO";}});
 
     function mostrarDetalhe(id){ const b=lerBoletins().find(x=>x.id===id); if(!b)return; const win=window.open("","_blank"); if(!win){alert("Permita a abertura de nova janela para visualizar o boletim.");return;} win.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Boletim demonstrativo</title><body style="font:16px Arial;max-width:800px;margin:40px auto;line-height:1.6;color:#111;padding:20px"><div style="border:2px dashed #a22;padding:8px;text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div><h3 style="text-align:center">${escapeHTML("Bol Int Nº "+b.numero)}<br>Quartel do Comando Geral<br>Comando de Policiamento de Choque<br>1º Batalhão de Polícia de Choque - Rota</h3><pre style="white-space:pre-wrap;font:15px Arial">${escapeHTML(textoBoletim(b))}</pre><p>Quartel em São Paulo, ${escapeHTML(b.data)}</p><p>Assina: ${escapeHTML(b.nome)} | ${escapeHTML(b.posto)}</p></body></html>`); win.document.close(); }
 
@@ -2379,6 +2442,7 @@ Comando de Policiamento de Choque
       if (botaoAtivo) botaoAtivo.classList.add("ativo");
       if (id === "paginaBoletins") carregarBoletins().catch(error=>{console.error("Erro ao carregar boletins:",error);document.getElementById("listaBoletins").innerHTML='<div class="bi-vazio">Não foi possível consultar os boletins no banco de dados.</div>';});
       if (id === "paginaBOPM") bopmCarregar().catch(error=>{console.error("Erro ao carregar BOPMs:",error);document.getElementById("bopmLista").innerHTML='<div class="bi-vazio">Não foi possível consultar os BOPMs. Verifique se a migration do módulo foi executada no Supabase.</div>';});
+      if (id === "paginaOficios") oficioCarregar().catch(error=>{console.error("Erro ao carregar Ofícios:",error);document.getElementById("oficioLista").innerHTML='<div class="bi-vazio">Não foi possível consultar os Ofícios. Execute a migration do módulo no Supabase.</div>';});
       if (id === "paginaRelatorioPatrulha") rpCarregar().catch(error=>{console.error("Erro ao carregar relatórios de patrulha:",error);document.getElementById("listaRelatoriosPatrulha").innerHTML='<div class="bi-vazio">Não foi possível consultar os relatórios no banco de dados.</div>';});
       if (id === "paginaPainelPM") pmSelecionarTab("situacao");
       if (id === "paginaRSO") { document.getElementById("pmRsoFormView").hidden=true; document.getElementById("pmRsoLista").hidden=false; pmCarregarRsos().catch(error=>{console.error("Falha ao carregar RSOs:",error);const alvo=document.getElementById("pmListaRsos");if(alvo)alvo.innerHTML='<tr><td colspan="6">Falha ao carregar os RSOs: '+escapeHTML(error?.message||"erro desconhecido")+'</td></tr>';}); }
@@ -2419,7 +2483,8 @@ Comando de Policiamento de Choque
       "comunicados":"paginaComunicados",
       "relatorio-patrulha":"paginaRelatorioPatrulha",
       "boletim-interno":"paginaBoletins",
-      "bopm":"paginaBOPM"
+      "bopm":"paginaBOPM",
+      "oficios":"paginaOficios"
     };
     document.querySelectorAll(".menu-subitem").forEach(botao => {
       botao.addEventListener("click", () => { mostrarPagina(paginasMenu[botao.dataset.pagina], botao); });
