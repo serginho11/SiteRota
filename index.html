@@ -966,6 +966,17 @@
     @media(max-width:700px){.re-modal{padding:7px}.re-modal-box{padding:14px}.re-form-grid{grid-template-columns:1fr 1fr}.re-form-grid .wide{grid-column:1/-1}}
     @media(max-width:430px){.re-form-grid{grid-template-columns:1fr}}
 
+
+    /* Registro de Ponto */
+    .rp-painel{margin:18px 0;padding:16px;border:1px solid #38383e;background:#141416}
+    .rp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .rp-head h3{margin:0;color:#fff;font-size:15px}
+    .rp-resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:13px 0}
+    .rp-stat{padding:11px;border:1px solid #333;background:#101012}.rp-stat small{display:block;color:#999;font-size:9px;text-transform:uppercase}.rp-stat strong{display:block;color:#fff;font-size:18px;margin-top:4px}
+    .rp-lista{display:grid;gap:8px;margin-top:12px}.rp-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px;border:1px solid #35353a;background:#101012;cursor:pointer}.rp-item:hover{border-color:#bd1e2d}.rp-item strong{display:block;color:#fff;font-size:12px}.rp-item small{display:block;color:#999;font-size:10px;margin-top:4px}.rp-tag{font-size:9px;padding:4px 7px;background:#263b2d;color:#a8e4c2}.rp-tag.aberto{background:#4b3518;color:#ffd28a}.rp-acoes{display:flex;gap:7px;flex-wrap:wrap}.rp-btn{padding:9px 12px;border:1px solid #555;background:#202024;color:#fff;font:700 10px 'Roboto Condensed',Arial,sans-serif;cursor:pointer}.rp-btn.destaque{background:#8f1722;border-color:#b52a36}.rp-btn:disabled{opacity:.45;cursor:not-allowed}.rp-vazio{padding:14px;border:1px dashed #45454b;color:#999;font-size:11px}
+    .rp-modal{position:fixed;inset:0;z-index:13000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.88)}.rp-modal[hidden]{display:none!important}.rp-modal-box{width:min(680px,100%);max-height:92vh;overflow:auto;padding:20px;border:1px solid #555;border-top:3px solid var(--vermelho);background:#111113}.rp-modal-box h3{margin:0 0 12px;color:#fff}.rp-modal-box label{display:flex;flex-direction:column;gap:5px;color:#bbb;font-size:11px}.rp-modal-box input,.rp-modal-box textarea{padding:10px;border:1px solid #48484d;background:#19191c;color:#fff;font:12px Arial}.rp-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rp-detail-grid div{padding:10px;background:#19191c;border:1px solid #333}.rp-detail-grid small{display:block;color:#999;font-size:9px}.rp-detail-grid strong{display:block;color:#fff;font-size:12px;margin-top:4px}.rp-report{margin-top:12px;padding:12px;background:#101012;border:1px solid #343439;color:#ccc;font-size:11px;line-height:1.7}
+    @media(max-width:600px){.rp-resumo{grid-template-columns:1fr 1fr}.rp-detail-grid{grid-template-columns:1fr}.rp-item{align-items:flex-start}}
+
   </style>
 </head>
 
@@ -1564,9 +1575,13 @@ Comando de Policiamento de Choque
     </div><p class="re-help">O RE será gerado automaticamente pelo banco no formato 00000-1 e não poderá se repetir.</p><div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR FICHA</button></div></form></div></div>
   <div class="re-modal" id="reFichaModal" hidden><div class="re-modal-box"><div class="re-modal-head"><div><h2 id="reFichaNome">FICHA INDIVIDUAL</h2><p id="reFichaSub" class="re-help"></p></div><button class="re-close" id="reFecharFicha" type="button">×</button></div>
     <div class="pm-detail-grid" id="reFichaDados"></div><div class="re-detail-actions"><button class="bi-botao" id="reEditarFicha" type="button">EDITAR FICHA</button><button class="bi-botao" id="reAdicionarHistorico" type="button">＋ ADICIONAR HISTÓRICO</button><button class="bi-botao" id="reExcluirFicha" type="button" hidden style="background:#7b2028">EXCLUIR FICHA</button></div>
+    <section class="rp-painel" id="rePontoPainel"><div class="rp-head"><h3>REGISTRO DE PONTO / HORAS PATRULHADAS</h3><div class="rp-acoes"><button class="rp-btn destaque" id="rpBaterPonto" type="button">BATER PONTO</button><button class="rp-btn" id="rpEncerrarPonto" type="button" hidden>ENCERRAR PONTO</button><button class="rp-btn" id="rpRelatorioSemana" type="button">RELATÓRIO SEMANAL</button><button class="rp-btn" id="rpRelatorioSemestre" type="button">RELATÓRIO SEMESTRAL</button></div></div><div class="rp-resumo"><div class="rp-stat"><small>Total acumulado</small><strong id="rpTotalGeral">0h 00min</strong></div><div class="rp-stat"><small>Jornadas no mês</small><strong id="rpTotalMes">0</strong></div><div class="rp-stat"><small>Horas no mês</small><strong id="rpHorasMes">0h 00min</strong></div><div class="rp-stat"><small>Status atual</small><strong id="rpStatusAtual">Sem ponto</strong></div></div><div id="rpRelatorioArea" class="rp-report" hidden></div><div id="rpLista" class="rp-lista"><div class="rp-vazio">Carregando histórico de ponto...</div></div></section>
     <h3 style="margin:18px 0 8px">HISTÓRICO FUNCIONAL</h3><div class="re-tabs" id="reHistoricoAbas"></div><div id="reHistoricoLista"></div></div></div>
   <div class="re-modal" id="reEventoModal" hidden><div class="re-modal-box" style="max-width:680px"><div class="re-modal-head"><h2>ADICIONAR AO HISTÓRICO</h2><button class="re-close" id="reFecharEvento" type="button">×</button></div>
     <form id="reEventoForm"><div class="re-form-grid"><label>Tipo de registro<select id="reEventoTipo"><option value="Promocao">Promoção</option><option value="Transferencia">Transferência</option><option value="Curso">Curso concluído</option><option value="Medalha">Medalha / condecoração</option><option value="Disciplina">Registro disciplinar</option><option value="Anotacao">Anotação</option></select></label><label>Data *<input id="reEventoData" type="date" required></label><label class="wide">Título / identificação *<input id="reEventoTitulo" required placeholder="Ex.: Promoção a 2º Sargento / Curso POP"></label><div id="reEventoTransferenciaCampos" class="wide" hidden><label>Origem<input id="reEventoOrigem" placeholder="Batalhão / cidade de origem"></label><label>Destino<input id="reEventoDestino" placeholder="Batalhão / cidade de destino"></label></div><label class="wide">Detalhes<textarea id="reEventoDetalhes" placeholder="Informações complementares, instituição, resultado, motivo..."></textarea></label></div><div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR NO HISTÓRICO</button></div></form></div></div>
+
+<div class="rp-modal" id="rpDetalheModal" hidden><div class="rp-modal-box"><div class="re-modal-head"><div><h3>REGISTRO DE PONTO</h3><p id="rpDetalheStatus" class="re-help">Detalhes da jornada</p></div><button class="re-close" id="rpFecharDetalhe" type="button">×</button></div><div class="rp-detail-grid" id="rpDetalheDados"></div><h4 style="color:#fff;margin:16px 0 8px">PAUSAS E INTERVALOS</h4><div id="rpDetalhePausas" class="rp-lista"></div><div class="rp-acoes" style="margin-top:14px"><button class="rp-btn destaque" id="rpPausaDetalhe" type="button" hidden>REGISTRAR PAUSA</button><button class="rp-btn destaque" id="rpEncerrarDetalhe" type="button" hidden>ENCERRAR PONTO</button><button class="rp-btn" id="rpCorrigirPonto" type="button" hidden>CORRIGIR REGISTRO (P1)</button></div></div></div>
+<div class="rp-modal" id="rpCorrecaoModal" hidden><div class="rp-modal-box"><div class="re-modal-head"><h3>CORREÇÃO DE PONTO — P1</h3><button class="re-close" id="rpFecharCorrecao" type="button">×</button></div><form id="rpCorrecaoForm"><div class="re-form-grid"><label>Início<input type="datetime-local" id="rpCorrInicio" required></label><label>Encerramento<input type="datetime-local" id="rpCorrFim"></label><label class="wide">Motivo da correção<textarea id="rpCorrMotivo" required placeholder="Informe por que o horário está sendo corrigido."></textarea></label></div><p class="re-help">A correção ficará identificada no histórico com o usuário responsável, data e justificativa.</p><div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR CORREÇÃO</button></div></form></div></div>
 
 <script>
     // Configuração pública do Supabase. A chave publishable pode ficar no navegador;
@@ -1615,7 +1630,9 @@ Comando de Policiamento de Choque
         nome: perfil.nome_completo,
         posto,
         isAdmin: perfil.is_admin === true,
-        secao: perfil.secao || ""
+        secao: perfil.secao || "",
+        funcao: perfil.funcao || "",
+        discordId: perfil.discord_user_id || perfil.discord_id || ""
       };
       document.getElementById("nomePerfil").textContent = (perfil.nome_completo || "POLICIAL").toLocaleUpperCase("pt-BR");
       document.getElementById("postoPerfil").textContent = `${posto} · Matrícula: ${perfil.matricula}`;
@@ -1683,12 +1700,12 @@ Comando de Policiamento de Choque
     document.getElementById("sairPainel").addEventListener("click", async () => {
       await supabaseClient.auth.signOut();
       painelDemo.classList.remove("aberto");
-      usuarioDemo = { id: null, nome: "", posto: "", matricula: "", isAdmin: false };
+      usuarioDemo = { id: null, nome: "", posto: "", matricula: "", isAdmin: false, secao: "", funcao: "", discordId: "" };
     });
 
 
     // Perfil autenticado e dados compartilhados pelo Supabase.
-    let usuarioDemo = { id:null, nome:"", posto:"", matricula:"", isAdmin:false };
+    let usuarioDemo = { id:null, nome:"", posto:"", matricula:"", isAdmin:false, secao:"", funcao:"", discordId:"" };
     let boletinsMemoria=[];
     const lerBoletins=()=>boletinsMemoria;
     async function carregarBoletins(){
@@ -2574,7 +2591,7 @@ Comando de Policiamento de Choque
 
     // ============================================================
     // REGISTRO DE EFETIVO — prontuário permanente
-    // Requer executar registro_efetivo_migration.sql no Supabase.
+    // Requer executar registro_efetivo_migration_v2.sql no Supabase.
     // ============================================================
     let reRegistros = [];
     let reSelecionado = null;
@@ -2611,7 +2628,7 @@ Comando de Policiamento de Choque
       e.preventDefault();const form=e.currentTarget;const btn=form.querySelector('[type="submit"]');btn.disabled=true;
       try{
         const fd=new FormData(form);const id=fd.get('id');
-        const row={nome_completo:String(fd.get('nome_completo')||'').trim(),discord_id:String(fd.get('discord_id')||'').trim()||null,patente:String(fd.get('patente')||'').trim()||null,funcao:String(fd.get('funcao')||'').trim()||null,companhia:String(fd.get('companhia')||'').trim()||null,pelotao:String(fd.get('pelotao')||'').trim()||null,data_ingresso:fd.get('data_ingresso')||null,data_ultima_promocao:fd.get('data_ultima_promocao')||null,status:fd.get('status'),observacoes:String(fd.get('observacoes')||'').trim()||null,updated_by:usuarioDemo?.id||null};
+        const discordInformado=String(fd.get('discord_id')||'').trim()||null;const row={nome_completo:String(fd.get('nome_completo')||'').trim(),discord_id:discordInformado,profile_id:(usuarioDemo?.discordId&&discordInformado===String(usuarioDemo.discordId))?usuarioDemo.id:null,patente:String(fd.get('patente')||'').trim()||null,funcao:String(fd.get('funcao')||'').trim()||null,companhia:String(fd.get('companhia')||'').trim()||null,pelotao:String(fd.get('pelotao')||'').trim()||null,data_ingresso:fd.get('data_ingresso')||null,data_ultima_promocao:fd.get('data_ultima_promocao')||null,status:fd.get('status'),observacoes:String(fd.get('observacoes')||'').trim()||null,updated_by:usuarioDemo?.id||null};
         if(!row.nome_completo)throw new Error('Informe o nome completo.');
         let resp;if(id)resp=await supabaseClient.from('registro_efetivo').update(row).eq('id',id);else resp=await supabaseClient.from('registro_efetivo').insert({...row,created_by:usuarioDemo?.id||null});
         if(resp.error)throw resp.error;form.closest('.re-modal').hidden=true;await reCarregar();
@@ -2620,7 +2637,7 @@ Comando de Policiamento de Choque
     async function reAbrirFicha(id){
       const r=reRegistros.find(x=>x.id===id);if(!r)return;reSelecionado=r;reAba='Todos';
       const {data,error}=await supabaseClient.from('registro_efetivo_historico').select('*').eq('registro_id',id).order('data_evento',{ascending:false}).order('created_at',{ascending:false});
-      if(error){reErro(error);return;}reHistorico=data||[];reRenderFicha();document.getElementById('reFichaModal').hidden=false;
+      if(error){reErro(error);return;}reHistorico=data||[];reRenderFicha();document.getElementById('reFichaModal').hidden=false;await rpCarregar();
     }
     function reRenderFicha(){
       const r=reSelecionado;if(!r)return;const modal=document.getElementById('reFichaModal');
@@ -2647,6 +2664,72 @@ Comando de Policiamento de Choque
     document.getElementById('reEditarFicha')?.addEventListener('click',()=>{document.getElementById('reFichaModal').hidden=true;reAbrirModal(reSelecionado.id);});
     document.getElementById('reAdicionarHistorico')?.addEventListener('click',reAbrirEvento);
     document.getElementById('reExcluirFicha')?.addEventListener('click',reExcluirFicha);
+
+    // ============================================================
+    // REGISTRO DE PONTO — jornadas, pausas, relatórios e auditoria.
+    // Depende das tabelas registro_ponto e registro_ponto_pausas da migration v2.
+    // ============================================================
+    let rpRegistros=[], rpPausas=[], rpSelecionado=null, rpRelatorioTipo='semana';
+    const rpDataHora=v=>v?new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—';
+    const rpDuracao=min=>{min=Math.max(0,Math.floor(Number(min)||0));return Math.floor(min/60)+'h '+String(min%60).padStart(2,'0')+'min';};
+    const rpMinutos=(inicio,fim)=>{if(!inicio)return 0;return Math.max(0,Math.floor(((fim?new Date(fim):new Date())-new Date(inicio))/60000));};
+    const rpEhP1=()=>!!(usuarioDemo?.isAdmin||/\bP1\b/i.test(String(usuarioDemo?.secao||''))||/\bP1\b/i.test(String(usuarioDemo?.funcao||''))||/\bP1\b/i.test(String(usuarioDemo?.posto||'')));
+    function rpEhDono(){const r=reSelecionado;return !!r&&(String(r.profile_id||'')===String(usuarioDemo?.id||'')||(usuarioDemo?.discordId&&String(r.discord_id||'')===String(usuarioDemo.discordId)));}
+    async function rpCarregar(){
+      if(!reSelecionado)return;
+      if(usuarioDemo?.id&&!usuarioDemo.discordId){try{const {data:perfil}=await supabaseClient.from('profiles').select('discord_user_id').eq('id',usuarioDemo.id).maybeSingle();usuarioDemo.discordId=perfil?.discord_user_id||'';}catch(_){}}
+      if(reSelecionado.discord_id&&usuarioDemo?.discordId&&String(reSelecionado.discord_id)===String(usuarioDemo.discordId)&&!reSelecionado.profile_id){const {error:linkError}=await supabaseClient.from('registro_efetivo').update({profile_id:usuarioDemo.id}).eq('id',reSelecionado.id);if(!linkError)reSelecionado.profile_id=usuarioDemo.id;}
+      const {data,error}=await supabaseClient.from('registro_ponto').select('*').eq('registro_id',reSelecionado.id).order('inicio_at',{ascending:false});
+      if(error){console.error('Ponto:',error);document.getElementById('rpLista').innerHTML='<div class="rp-vazio">Não foi possível carregar o ponto. A migration de Registro de Ponto ainda precisa ser executada no Supabase.</div>';return;}
+      rpRegistros=data||[];const ids=rpRegistros.map(x=>x.id);
+      if(ids.length){const {data:p,error:pe}=await supabaseClient.from('registro_ponto_pausas').select('*').in('ponto_id',ids).order('inicio_at',{ascending:true});if(pe)throw pe;rpPausas=p||[];}else rpPausas=[];
+      rpRenderizar();
+    }
+    function rpPausasDo(id){return rpPausas.filter(p=>p.ponto_id===id);}
+    function rpCalcular(r){const pausas=rpPausasDo(r.id);let total=rpMinutos(r.inicio_at,r.fim_at);for(const p of pausas)total-=rpMinutos(p.inicio_at,p.fim_at);return Math.max(0,total);}
+    function rpRenderizar(){
+      const lista=document.getElementById('rpLista');if(!lista)return;
+      const total=rpRegistros.reduce((n,r)=>n+(r.status==='Encerrado'?rpCalcular(r):0),0);
+      const agora=new Date(),mes=rpRegistros.filter(r=>{const d=new Date(r.inicio_at);return d.getMonth()===agora.getMonth()&&d.getFullYear()===agora.getFullYear();});
+      document.getElementById('rpTotalGeral').textContent=rpDuracao(total);
+      document.getElementById('rpTotalMes').textContent=String(mes.length);
+      const aberto=rpRegistros.find(r=>r.status==='Aberto');
+      const pausado=aberto&&rpPausasDo(aberto.id).some(p=>!p.fim_at);
+      document.getElementById('rpStatusAtual').textContent=aberto?(pausado?'Em pausa':'Em serviço'):'Sem ponto';
+      const btn=document.getElementById('rpBaterPonto');btn.textContent=aberto?(pausado?'RETORNAR DA PAUSA':'REGISTRAR PAUSA'):'BATER PONTO';
+      btn.disabled=!rpEhDono()||!!(aberto&&aberto.profile_id!==usuarioDemo?.id);
+      btn.title=rpEhDono()?'':'O ponto só pode ser batido pelo próprio policial, após vincular a ficha ao perfil.';
+      const encerrar=document.getElementById('rpEncerrarPonto');encerrar.hidden=!(aberto&&aberto.profile_id===usuarioDemo?.id);encerrar.onclick=()=>rpEncerrar(aberto.id);
+      lista.innerHTML=rpRegistros.length?rpRegistros.map(r=>{const pausas=rpPausasDo(r.id);const pAberta=pausas.some(p=>!p.fim_at);return `<article class="rp-item" data-rp-detalhe="${reEsc(r.id)}"><div><strong>${rpDataHora(r.inicio_at)} ${r.fim_at?'→ '+rpDataHora(r.fim_at):'→ Em andamento'}</strong><small>${pausas.length} pausa(s) · ${r.status==='Encerrado'?rpDuracao(rpCalcular(r)):'Jornada aberta'}</small></div><span class="rp-tag ${r.status==='Aberto'?'aberto':''}">${pAberta?'EM PAUSA':r.status==='Aberto'?'ABERTO':'ENCERRADO'}</span></article>`;}).join(''):'<div class="rp-vazio">Nenhum ponto registrado nesta ficha.</div>';
+      lista.querySelectorAll('[data-rp-detalhe]').forEach(el=>el.addEventListener('click',()=>rpAbrirDetalhe(el.dataset.rpDetalhe)));
+      if(aberto&&aberto.profile_id===usuarioDemo?.id){const p=rpPausasDo(aberto.id).find(x=>!x.fim_at);btn.disabled=false;btn.dataset.acao=p?'retorno':'pausa';}else{btn.dataset.acao=aberto?'bloqueado':'iniciar';}
+    }
+    async function rpBaterPonto(){
+      if(!rpEhDono()){alert('Você só pode bater o ponto na sua própria ficha. Vincule seu perfil à ficha do efetivo.');return;}
+      const aberto=rpRegistros.find(r=>r.status==='Aberto');
+      try{
+        const iniciou=!aberto;
+        if(!aberto){const row={registro_id:reSelecionado.id,profile_id:usuarioDemo.id,nome_snapshot:reSelecionado.nome_completo,patente_snapshot:reSelecionado.patente||null,inicio_at:new Date().toISOString(),status:'Aberto'};const {error}=await supabaseClient.from('registro_ponto').insert(row);if(error)throw error;}
+        else if(aberto.profile_id===usuarioDemo.id){const pausa=rpPausasDo(aberto.id).find(p=>!p.fim_at);if(pausa){const {error}=await supabaseClient.from('registro_ponto_pausas').update({fim_at:new Date().toISOString()}).eq('id',pausa.id);if(error)throw error;}else{const {error}=await supabaseClient.from('registro_ponto_pausas').insert({ponto_id:aberto.id,inicio_at:new Date().toISOString()});if(error)throw error;}}
+        await rpCarregar();const atual=rpRegistros.find(r=>r.status==='Aberto'&&r.profile_id===usuarioDemo.id);if(iniciou&&atual)rpAbrirDetalhe(atual.id);else if(rpSelecionado)rpAbrirDetalhe(rpSelecionado.id);
+      }catch(e){alert('Não foi possível registrar o ponto: '+(e.message||e));}
+    }
+    async function rpEncerrar(id){const r=rpRegistros.find(x=>x.id===id);if(!r||r.profile_id!==usuarioDemo?.id)return;if(!confirm('Deseja encerrar seu ponto agora?'))return;try{const aberta=rpPausasDo(id).find(p=>!p.fim_at);if(aberta){const {error:pe}=await supabaseClient.from('registro_ponto_pausas').update({fim_at:new Date().toISOString()}).eq('id',aberta.id);if(pe)throw pe;}const {error}=await supabaseClient.from('registro_ponto').update({fim_at:new Date().toISOString(),status:'Encerrado'}).eq('id',id);if(error)throw error;document.getElementById('rpDetalheModal').hidden=true;await rpCarregar();}catch(e){alert('Não foi possível encerrar o ponto: '+(e.message||e));}}
+    function rpAbrirDetalhe(id){rpSelecionado=rpRegistros.find(x=>x.id===id);if(!rpSelecionado)return;const r=rpSelecionado;const pausas=rpPausasDo(id);const dur=r.status==='Encerrado'?rpDuracao(rpCalcular(r)):rpDuracao(rpMinutos(r.inicio_at,null)-pausas.reduce((n,p)=>n+rpMinutos(p.inicio_at,p.fim_at),0));
+      document.getElementById('rpDetalheDados').innerHTML=[['Policial',r.nome_snapshot],['Patente',r.patente_snapshot],['Início',rpDataHora(r.inicio_at)],['Encerramento',rpDataHora(r.fim_at)],['Duração líquida',dur],['Registrado em',rpDataHora(r.created_at)],['Situação',r.status],['Correção',r.motivo_correcao||'Sem correção'],['Corrigido por',r.corrigido_por||'—'],['Data da correção',rpDataHora(r.corrigido_em)]].map(([k,v])=>`<div><small>${k.toUpperCase()}</small><strong>${reEsc(v||'—')}</strong></div>`).join('');
+      document.getElementById('rpDetalhePausas').innerHTML=pausas.length?pausas.map((p,i)=>`<div class="rp-item"><div><strong>Intervalo ${i+1}</strong><small>Início: ${rpDataHora(p.inicio_at)} · Retorno: ${rpDataHora(p.fim_at)}</small></div><span class="rp-tag">${rpDuracao(rpMinutos(p.inicio_at,p.fim_at))}</span></div>`).join(''):'<div class="rp-vazio">Nenhum intervalo registrado.</div>';
+      const b=document.getElementById('rpCorrigirPonto');const donoAberto=r.status==='Aberto'&&r.profile_id===usuarioDemo?.id;const pausaAberta=pausas.some(p=>!p.fim_at);document.getElementById('rpDetalheStatus').textContent=donoAberto?'PONTO BATIDO — JORNADA EM ANDAMENTO':'Detalhamento da jornada registrada';const bp=document.getElementById('rpPausaDetalhe');bp.hidden=!donoAberto;bp.textContent=pausaAberta?'RETORNAR DA PAUSA':'REGISTRAR PAUSA';bp.onclick=()=>rpBaterPonto();const be=document.getElementById('rpEncerrarDetalhe');be.hidden=!donoAberto;be.onclick=()=>rpEncerrar(r.id);b.hidden=!rpEhP1();b.textContent='CORRIGIR REGISTRO (P1)';b.onclick=rpAbrirCorrecao;document.getElementById('rpDetalheModal').hidden=false;
+    }
+    function rpParaInput(v){if(!v)return '';const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
+    function rpAbrirCorrecao(){if(!rpEhP1()||!rpSelecionado)return;document.getElementById('rpCorrInicio').value=rpParaInput(rpSelecionado.inicio_at);document.getElementById('rpCorrFim').value=rpParaInput(rpSelecionado.fim_at);document.getElementById('rpCorrMotivo').value='';document.getElementById('rpCorrecaoModal').hidden=false;}
+    async function rpSalvarCorrecao(e){e.preventDefault();if(!rpEhP1()||!rpSelecionado)return;const inicio=document.getElementById('rpCorrInicio').value,fim=document.getElementById('rpCorrFim').value,motivo=document.getElementById('rpCorrMotivo').value.trim();if(!motivo){alert('Informe o motivo da correção.');return;}if(fim&&new Date(fim)<=new Date(inicio)){alert('O encerramento deve ser posterior ao início.');return;}try{const {error}=await supabaseClient.from('registro_ponto').update({inicio_at:new Date(inicio).toISOString(),fim_at:fim?new Date(fim).toISOString():null,status:fim?'Encerrado':'Aberto',motivo_correcao:motivo,corrigido_por:usuarioDemo.id,corrigido_em:new Date().toISOString()}).eq('id',rpSelecionado.id);if(error)throw error;document.getElementById('rpCorrecaoModal').hidden=true;document.getElementById('rpDetalheModal').hidden=true;await rpCarregar();}catch(e2){alert('Não foi possível corrigir o ponto: '+(e2.message||e2));}}
+    function rpRelatorio(tipo){rpRelatorioTipo=tipo;const agora=new Date();let inicio=new Date(agora);if(tipo==='semana'){const dia=(agora.getDay()+6)%7;inicio.setDate(agora.getDate()-dia);inicio.setHours(0,0,0,0);}else{inicio.setMonth(agora.getMonth()-6);inicio.setHours(0,0,0,0);}const itens=rpRegistros.filter(r=>new Date(r.inicio_at)>=inicio&&r.status==='Encerrado');const minutos=itens.reduce((n,r)=>n+rpCalcular(r),0);const mes=rpRegistros.filter(r=>{const d=new Date(r.inicio_at);return d.getMonth()===agora.getMonth()&&d.getFullYear()===agora.getFullYear()&&r.status==='Encerrado';}).length;const area=document.getElementById('rpRelatorioArea');area.hidden=false;area.innerHTML=`<strong>${tipo==='semana'?'RELATÓRIO SEMANAL':'RELATÓRIO SEMESTRAL'} — ${reEsc(reSelecionado.nome_completo)}</strong><br>Período inicial: ${rpDataHora(inicio.toISOString())}<br>Jornadas encerradas no período: <b>${itens.length}</b><br>Total de horas líquidas: <b>${rpDuracao(minutos)}</b><br>Jornadas no mês atual: <b>${mes}</b>`;}
+    document.getElementById('rpBaterPonto')?.addEventListener('click',rpBaterPonto);
+    document.getElementById('rpRelatorioSemana')?.addEventListener('click',()=>rpRelatorio('semana'));
+    document.getElementById('rpRelatorioSemestre')?.addEventListener('click',()=>rpRelatorio('semestre'));
+    document.getElementById('rpFecharDetalhe')?.addEventListener('click',()=>document.getElementById('rpDetalheModal').hidden=true);
+    document.getElementById('rpFecharCorrecao')?.addEventListener('click',()=>document.getElementById('rpCorrecaoModal').hidden=true);
+    document.getElementById('rpCorrecaoForm')?.addEventListener('submit',rpSalvarCorrecao);
 
   </script>
 </body>
