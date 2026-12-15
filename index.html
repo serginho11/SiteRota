@@ -931,6 +931,41 @@
     @media (max-width: 700px) {
       .ro-form-grid { grid-template-columns: 1fr 1fr; }
     }
+  
+    /* Registro de Efetivo — prontuário individual */
+    .re-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}
+    .re-search{flex:1;min-width:220px;padding:12px 13px;border:1px solid #48484d;background:#151517;color:#fff;font:13px "Roboto Condensed",Arial,sans-serif}
+    .re-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px}
+    .re-card{padding:15px;border:1px solid #37373c;background:#121214;cursor:pointer;transition:border-color .15s,transform .15s}
+    .re-card:hover{border-color:#bd1e2d;transform:translateY(-2px)}
+    .re-card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .re-card h3{font-size:16px;color:#fff;margin:0 0 5px}
+    .re-meta{color:#999;font-size:11px;line-height:1.7}
+    .re-status{font-size:9px;font-weight:900;padding:4px 7px;background:#183b2b;color:#a8e4c2;white-space:nowrap}
+    .re-status.inativo{background:#3b2426;color:#f0b0b4}
+    .re-modal{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.84)}
+    .re-modal[hidden]{display:none!important}
+    .re-modal-box{width:min(920px,100%);max-height:92vh;overflow:auto;padding:22px;border:1px solid #4b4b50;border-top:3px solid var(--vermelho);background:#101012;box-shadow:0 20px 70px #000}
+    .re-modal-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #39393e}
+    .re-modal-head h2{font-size:21px!important}
+    .re-close{border:0;background:transparent;color:#aaa;font-size:25px;cursor:pointer}
+    .re-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+    .re-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0;border-bottom:1px solid #444}
+    .re-tab{padding:9px 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:#aaa;font:700 11px "Roboto Condensed",Arial,sans-serif;cursor:pointer}
+    .re-tab.ativo{border-bottom-color:var(--vermelho);color:#fff}
+    .re-history-item{padding:12px 0;border-bottom:1px solid #333}
+    .re-history-item strong{color:#fff;font-size:13px}.re-history-item small{display:block;color:#aaa;margin:4px 0;font-size:10px}
+    .re-history-item p{color:#ccc;font-size:12px;line-height:1.5;white-space:pre-wrap}
+    .re-empty{padding:18px;border:1px dashed #48484d;color:#999;font-size:12px}
+    .re-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .re-form-grid .wide{grid-column:1/-1}
+    .re-form-grid label{display:flex;flex-direction:column;gap:5px;color:#ccc;font-size:11px}
+    .re-form-grid input,.re-form-grid select,.re-form-grid textarea{width:100%;padding:10px;border:1px solid #48484d;background:#171719;color:#fff;font:12px "Roboto Condensed",Arial,sans-serif}
+    .re-form-grid textarea{min-height:75px;resize:vertical}
+    .re-help{color:#999;font-size:10px;line-height:1.5;margin-top:8px}
+    @media(max-width:700px){.re-modal{padding:7px}.re-modal-box{padding:14px}.re-form-grid{grid-template-columns:1fr 1fr}.re-form-grid .wide{grid-column:1/-1}}
+    @media(max-width:430px){.re-form-grid{grid-template-columns:1fr}}
+
   </style>
 </head>
 
@@ -1116,6 +1151,7 @@
           <button class="menu-grupo-titulo" type="button" aria-expanded="false">P1 · PESSOAL <span class="seta-menu">⌄</span></button>
           <div class="menu-subitens">
             <button class="menu-subitem" type="button" data-pagina="hierarquia">Hierarquia</button>
+            <button class="menu-subitem" type="button" data-pagina="registro-efetivo">Registro de Efetivo</button>
             <button class="menu-subitem" type="button" data-pagina="transferencia">Transferência</button>
             <button class="menu-subitem" type="button" data-pagina="ausencia">Ausência</button>
           </div>
@@ -1337,6 +1373,18 @@
           </div>
           <div id="hierarquiaLista"><div class="modulo-placeholder">Consultando membros e cargos do Discord...</div></div>
         </section>
+
+        <section id="paginaRegistroEfetivo" data-page-view hidden>
+          <div class="bi-breadcrumb">P1 · PESSOAL › REGISTRO DE EFETIVO</div>
+          <h1 class="bi-titulo">REGISTRO DE EFETIVO</h1>
+          <p class="bi-descricao">Prontuário individual e histórico permanente de todos os policiais que passaram pelo batalhão, ativos ou inativos.</p>
+          <div class="re-toolbar">
+            <input class="re-search" id="reBusca" type="search" placeholder="Pesquisar por nome completo, Discord ID ou RE..." autocomplete="off">
+            <button class="bi-botao" id="reNovo" type="button">＋ NOVO REGISTRO</button>
+            <span class="bi-contador">FICHAS<strong id="reTotal">0</strong></span>
+          </div>
+          <div id="reLista"><div class="re-empty">Carregando registros do efetivo...</div></div>
+        </section>
         <section id="paginaTransferencia" data-page-view hidden>
           <div class="bi-breadcrumb">P1 · PESSOAL › TRANSFERÊNCIA</div><h1 class="bi-titulo">TRANSFERÊNCIA</h1>
           <p class="bi-descricao">Área demonstrativa para solicitações e acompanhamento de transferências.</p>
@@ -1503,7 +1551,24 @@ Comando de Policiamento de Choque
   </section>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
+  
+  <div class="re-modal" id="reFormModal" hidden><div class="re-modal-box"><div class="re-modal-head"><h2 id="reFormTitulo">NOVO PRONTUÁRIO</h2><button class="re-close" id="reFecharForm" type="button">×</button></div>
+    <form id="reForm"><input type="hidden" id="reId" name="id"><div class="re-form-grid">
+      <label class="wide">Nome completo *<input name="nome_completo" required maxlength="180"></label>
+      <label>Discord ID<input name="discord_id" placeholder="ID numérico do Discord"></label>
+      <label>Patente<input name="patente"></label><label>Função<input name="funcao"></label>
+      <label>Companhia<input name="companhia"></label><label>Pelotão<input name="pelotao"></label>
+      <label>Data de ingresso<input type="date" name="data_ingresso"></label><label>Última promoção<input type="date" name="data_ultima_promocao"></label>
+      <label>Situação<select name="status"><option>Ativo</option><option>Inativo</option></select></label>
+      <label class="wide">Observações<textarea name="observacoes" placeholder="Informações gerais da ficha..."></textarea></label>
+    </div><p class="re-help">O RE será gerado automaticamente pelo banco no formato 00000-1 e não poderá se repetir.</p><div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR FICHA</button></div></form></div></div>
+  <div class="re-modal" id="reFichaModal" hidden><div class="re-modal-box"><div class="re-modal-head"><div><h2 id="reFichaNome">FICHA INDIVIDUAL</h2><p id="reFichaSub" class="re-help"></p></div><button class="re-close" id="reFecharFicha" type="button">×</button></div>
+    <div class="pm-detail-grid" id="reFichaDados"></div><div class="re-detail-actions"><button class="bi-botao" id="reEditarFicha" type="button">EDITAR FICHA</button><button class="bi-botao" id="reAdicionarHistorico" type="button">＋ ADICIONAR HISTÓRICO</button><button class="bi-botao" id="reExcluirFicha" type="button" hidden style="background:#7b2028">EXCLUIR FICHA</button></div>
+    <h3 style="margin:18px 0 8px">HISTÓRICO FUNCIONAL</h3><div class="re-tabs" id="reHistoricoAbas"></div><div id="reHistoricoLista"></div></div></div>
+  <div class="re-modal" id="reEventoModal" hidden><div class="re-modal-box" style="max-width:680px"><div class="re-modal-head"><h2>ADICIONAR AO HISTÓRICO</h2><button class="re-close" id="reFecharEvento" type="button">×</button></div>
+    <form id="reEventoForm"><div class="re-form-grid"><label>Tipo de registro<select id="reEventoTipo"><option value="Promocao">Promoção</option><option value="Transferencia">Transferência</option><option value="Curso">Curso concluído</option><option value="Medalha">Medalha / condecoração</option><option value="Disciplina">Registro disciplinar</option><option value="Anotacao">Anotação</option></select></label><label>Data *<input id="reEventoData" type="date" required></label><label class="wide">Título / identificação *<input id="reEventoTitulo" required placeholder="Ex.: Promoção a 2º Sargento / Curso POP"></label><div id="reEventoTransferenciaCampos" class="wide" hidden><label>Origem<input id="reEventoOrigem" placeholder="Batalhão / cidade de origem"></label><label>Destino<input id="reEventoDestino" placeholder="Batalhão / cidade de destino"></label></div><label class="wide">Detalhes<textarea id="reEventoDetalhes" placeholder="Informações complementares, instituição, resultado, motivo..."></textarea></label></div><div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR NO HISTÓRICO</button></div></form></div></div>
+
+<script>
     // Configuração pública do Supabase. A chave publishable pode ficar no navegador;
     // NUNCA coloque a service_role aqui.
     const SUPABASE_URL = "https://vyngwssfxywzazfnadip.supabase.co";
@@ -2094,6 +2159,7 @@ Comando de Policiamento de Choque
       if (id === "paginaComunicados") renderComunicadosAdmin();
       if (id === "paginaEstatisticas") carregarFormResultado();
       if (id === "paginaHierarquia") carregarHierarquia();
+      if (id === "paginaRegistroEfetivo") reCarregar().catch(reErro);
       if (id === "paginaAusencia") carregarAusencias();
       if (id === "paginaMapaForca") { document.getElementById("mapaData").value=pmHojeISO(); carregarMapasForca(); }
     }
@@ -2108,6 +2174,7 @@ Comando de Policiamento de Choque
 
     const paginasMenu = {
       "hierarquia":"paginaHierarquia",
+      "registro-efetivo":"paginaRegistroEfetivo",
       "transferencia":"paginaTransferencia",
       "ausencia":"paginaAusencia",
       "mapa-forca":"paginaMapaForca",
@@ -2503,6 +2570,84 @@ Comando de Policiamento de Choque
         botaoInstitucional.setAttribute("aria-expanded", "false");
       }
     });
+
+
+    // ============================================================
+    // REGISTRO DE EFETIVO — prontuário permanente
+    // Requer executar registro_efetivo_migration.sql no Supabase.
+    // ============================================================
+    let reRegistros = [];
+    let reSelecionado = null;
+    let reHistorico = [];
+    let reAba = "Todos";
+    const reTipos = ["Promocao","Transferencia","Curso","Medalha","Disciplina","Anotacao"];
+    const reRotulos = {Promocao:"Promoções",Transferencia:"Transferências",Curso:"Cursos",Medalha:"Medalhas e condecorações",Disciplina:"Histórico disciplinar",Anotacao:"Anotações"};
+    const reEsc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const reData = v => v ? new Date(v+"T12:00:00").toLocaleDateString("pt-BR") : "—";
+    function reErro(e){console.error("Registro de Efetivo:",e);const el=document.getElementById("reLista");if(el)el.innerHTML='<div class="re-empty">Não foi possível carregar/salvar os registros. Confirme se o SQL de implantação foi executado no Supabase. '+reEsc(e?.message||"")+'</div>';}
+    async function reCarregar(){
+      const {data,error}=await supabaseClient.from("registro_efetivo").select("*").order("nome_completo",{ascending:true});
+      if(error)throw error; reRegistros=data||[]; reRenderLista();
+    }
+    function reRenderLista(){
+      const q=(document.getElementById("reBusca")?.value||"").trim().toLocaleLowerCase("pt-BR");
+      const itens=reRegistros.filter(r=>!q||[r.nome_completo,r.discord_id,r.re,r.patente].some(v=>String(v||"").toLocaleLowerCase("pt-BR").includes(q)));
+      document.getElementById("reTotal").textContent=String(reRegistros.length);
+      const alvo=document.getElementById("reLista");
+      if(!itens.length){alvo.innerHTML='<div class="re-empty">'+(q?'Nenhum policial encontrado para essa pesquisa.':'Nenhum prontuário cadastrado. Clique em “Novo registro” para começar.')+'</div>';return;}
+      alvo.innerHTML='<div class="re-grid">'+itens.map(r=>'<article class="re-card" data-re-abrir="'+r.id+'"><div class="re-card-top"><div><h3>'+reEsc(r.nome_completo)+'</h3><div class="re-meta">RE: <b>'+reEsc(r.re||'Aguardando')+'</b><br>'+(reEsc(r.patente||'Patente não informada'))+(r.funcao?' · '+reEsc(r.funcao):'')+'</div></div><span class="re-status '+(r.status==='Inativo'?'inativo':'')+'">'+reEsc(r.status||'Ativo').toUpperCase()+'</span></div><div class="re-meta" style="margin-top:10px">Discord: '+reEsc(r.discord_id||'Não vinculado')+'<br>Ingresso: '+reData(r.data_ingresso)+'</div></article>').join('')+'</div>';
+      alvo.querySelectorAll('[data-re-abrir]').forEach(el=>el.addEventListener('click',()=>reAbrirFicha(el.dataset.reAbrir)));
+    }
+    function reAbrirModal(id=null){
+      const atual=id?reRegistros.find(x=>x.id===id):null;
+      const modal=document.getElementById('reFormModal');
+      modal.querySelector('#reFormTitulo').textContent=atual?'EDITAR FICHA':'NOVO PRONTUÁRIO';
+      modal.querySelector('#reId').value=atual?.id||'';
+      ['nome_completo','discord_id','patente','funcao','companhia','pelotao','data_ingresso','data_ultima_promocao','observacoes'].forEach(k=>{const el=modal.querySelector('[name="'+k+'"]');el.value=atual?.[k]||'';});
+      modal.querySelector('[name="status"]').value=atual?.status||'Ativo';
+      modal.hidden=false;
+    }
+    async function reSalvarFicha(e){
+      e.preventDefault();const form=e.currentTarget;const btn=form.querySelector('[type="submit"]');btn.disabled=true;
+      try{
+        const fd=new FormData(form);const id=fd.get('id');
+        const row={nome_completo:String(fd.get('nome_completo')||'').trim(),discord_id:String(fd.get('discord_id')||'').trim()||null,patente:String(fd.get('patente')||'').trim()||null,funcao:String(fd.get('funcao')||'').trim()||null,companhia:String(fd.get('companhia')||'').trim()||null,pelotao:String(fd.get('pelotao')||'').trim()||null,data_ingresso:fd.get('data_ingresso')||null,data_ultima_promocao:fd.get('data_ultima_promocao')||null,status:fd.get('status'),observacoes:String(fd.get('observacoes')||'').trim()||null,updated_by:usuarioDemo?.id||null};
+        if(!row.nome_completo)throw new Error('Informe o nome completo.');
+        let resp;if(id)resp=await supabaseClient.from('registro_efetivo').update(row).eq('id',id);else resp=await supabaseClient.from('registro_efetivo').insert({...row,created_by:usuarioDemo?.id||null});
+        if(resp.error)throw resp.error;form.closest('.re-modal').hidden=true;await reCarregar();
+      }catch(err){alert('Não foi possível salvar a ficha: '+(err.message||err));}finally{btn.disabled=false;}
+    }
+    async function reAbrirFicha(id){
+      const r=reRegistros.find(x=>x.id===id);if(!r)return;reSelecionado=r;reAba='Todos';
+      const {data,error}=await supabaseClient.from('registro_efetivo_historico').select('*').eq('registro_id',id).order('data_evento',{ascending:false}).order('created_at',{ascending:false});
+      if(error){reErro(error);return;}reHistorico=data||[];reRenderFicha();document.getElementById('reFichaModal').hidden=false;
+    }
+    function reRenderFicha(){
+      const r=reSelecionado;if(!r)return;const modal=document.getElementById('reFichaModal');
+      modal.querySelector('#reFichaNome').textContent=r.nome_completo;modal.querySelector('#reFichaSub').textContent='RE '+(r.re||'—')+' · '+(r.patente||'Patente não informada')+' · '+(r.status||'Ativo');
+      modal.querySelector('#reFichaDados').innerHTML=[['Discord ID',r.discord_id],['Função',r.funcao],['Companhia',r.companhia],['Pelotão',r.pelotao],['Data de ingresso',reData(r.data_ingresso)],['Última promoção',reData(r.data_ultima_promocao)],['Observações',r.observacoes]].map(([k,v])=>'<div><small>'+k.toUpperCase()+'</small><strong>'+reEsc(v||'—')+'</strong></div>').join('');
+      modal.querySelector('#reHistoricoAbas').innerHTML='<button class="re-tab '+(reAba==='Todos'?'ativo':'')+'" data-re-tipo="Todos">TODOS</button>'+reTipos.map(t=>'<button class="re-tab '+(reAba===t?'ativo':'')+'" data-re-tipo="'+t+'">'+reRotulos[t].toUpperCase()+'</button>').join('');
+      modal.querySelectorAll('[data-re-tipo]').forEach(b=>b.addEventListener('click',()=>{reAba=b.dataset.reTipo;reRenderFicha();}));
+      const hist=reHistorico.filter(h=>reAba==='Todos'||h.tipo===reAba);const area=modal.querySelector('#reHistoricoLista');
+      area.innerHTML=hist.length?hist.map(h=>'<article class="re-history-item"><strong>'+reEsc(h.titulo)+'</strong><small>'+reEsc(reRotulos[h.tipo]||h.tipo)+' · '+reData(h.data_evento)+(h.tipo==='Curso'?' · '+String(h.data_evento||'').slice(0,4):'')+'</small>'+(h.origem||h.destino?'<small>Origem: '+reEsc(h.origem||'—')+' · Destino: '+reEsc(h.destino||'—')+'</small>':'')+'<p>'+reEsc(h.detalhes||'')+'</p></article>').join(''):'<div class="re-empty">Nenhum item registrado nesta categoria.</div>';
+      modal.querySelector('#reExcluirFicha').hidden=!usuarioDemo?.isAdmin;
+    }
+    function reAbrirEvento(){const m=document.getElementById('reEventoModal');m.querySelector('#reEventoTipo').value='Promocao';m.querySelector('#reEventoTitulo').value='';m.querySelector('#reEventoData').value=new Date().toISOString().slice(0,10);m.querySelector('#reEventoDetalhes').value='';m.querySelector('#reEventoOrigem').value='';m.querySelector('#reEventoDestino').value='';m.hidden=false;reAtualizarCamposEvento();}
+    function reAtualizarCamposEvento(){const t=document.getElementById('reEventoTipo').value;document.getElementById('reEventoTransferenciaCampos').hidden=t!=='Transferencia';}
+    async function reSalvarEvento(e){e.preventDefault();const f=e.currentTarget;const btn=f.querySelector('[type="submit"]');btn.disabled=true;try{const tipo=f.querySelector('#reEventoTipo').value;const titulo=f.querySelector('#reEventoTitulo').value.trim();if(!titulo)throw new Error('Informe a descrição do registro.');const row={registro_id:reSelecionado.id,tipo,titulo,data_evento:f.querySelector('#reEventoData').value,detalhes:f.querySelector('#reEventoDetalhes').value.trim()||null,origem:f.querySelector('#reEventoOrigem').value.trim()||null,destino:f.querySelector('#reEventoDestino').value.trim()||null,registrado_por:usuarioDemo?.id||null};const {error}=await supabaseClient.from('registro_efetivo_historico').insert(row);if(error)throw error;f.closest('.re-modal').hidden=true;await reAbrirFicha(reSelecionado.id);await reCarregar();}catch(err){alert('Não foi possível salvar o histórico: '+(err.message||err));}finally{btn.disabled=false;}}
+    async function reExcluirFicha(){if(!reSelecionado||!usuarioDemo?.isAdmin)return;if(!confirm('Excluir permanentemente esta ficha e todo o histórico associado? Esta ação não pode ser desfeita.'))return;const {error}=await supabaseClient.from('registro_efetivo').delete().eq('id',reSelecionado.id);if(error){alert('Não foi possível excluir: '+error.message);return;}document.getElementById('reFichaModal').hidden=true;await reCarregar();}
+    document.getElementById('reBusca')?.addEventListener('input',reRenderLista);
+    document.getElementById('reNovo')?.addEventListener('click',()=>reAbrirModal());
+    document.getElementById('reForm')?.addEventListener('submit',reSalvarFicha);
+    document.getElementById('reEventoForm')?.addEventListener('submit',reSalvarEvento);
+    document.getElementById('reEventoTipo')?.addEventListener('change',reAtualizarCamposEvento);
+    document.getElementById('reFecharForm')?.addEventListener('click',()=>document.getElementById('reFormModal').hidden=true);
+    document.getElementById('reFecharFicha')?.addEventListener('click',()=>document.getElementById('reFichaModal').hidden=true);
+    document.getElementById('reFecharEvento')?.addEventListener('click',()=>document.getElementById('reEventoModal').hidden=true);
+    document.getElementById('reEditarFicha')?.addEventListener('click',()=>{document.getElementById('reFichaModal').hidden=true;reAbrirModal(reSelecionado.id);});
+    document.getElementById('reAdicionarHistorico')?.addEventListener('click',reAbrirEvento);
+    document.getElementById('reExcluirFicha')?.addEventListener('click',reExcluirFicha);
+
   </script>
 </body>
 </html>
