@@ -977,7 +977,43 @@
     .rp-modal{position:fixed;inset:0;z-index:13000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.88)}.rp-modal[hidden]{display:none!important}.rp-modal-box{width:min(680px,100%);max-height:92vh;overflow:auto;padding:20px;border:1px solid #555;border-top:3px solid var(--vermelho);background:#111113}.rp-modal-box h3{margin:0 0 12px;color:#fff}.rp-modal-box label{display:flex;flex-direction:column;gap:5px;color:#bbb;font-size:11px}.rp-modal-box input,.rp-modal-box textarea{padding:10px;border:1px solid #48484d;background:#19191c;color:#fff;font:12px Arial}.rp-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rp-detail-grid div{padding:10px;background:#19191c;border:1px solid #333}.rp-detail-grid small{display:block;color:#999;font-size:9px}.rp-detail-grid strong{display:block;color:#fff;font-size:12px;margin-top:4px}.rp-report{margin-top:12px;padding:12px;background:#101012;border:1px solid #343439;color:#ccc;font-size:11px;line-height:1.7}
     @media(max-width:600px){.rp-resumo{grid-template-columns:1fr 1fr}.rp-detail-grid{grid-template-columns:1fr}.rp-item{align-items:flex-start}}
 
-  </style>
+  
+    /* Documentação / BOPM */
+    .bopm-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}
+    .bopm-busca{flex:1;min-width:220px;padding:12px 14px;border:1px solid #39393f;border-radius:7px;background:#17171a;color:#fff;font:14px Arial}
+    .bopm-lista{display:grid;gap:10px}
+    .bopm-card{padding:16px 18px;border:1px solid #34343a;border-radius:9px;background:#17171a;cursor:pointer;transition:.18s}
+    .bopm-card:hover{border-color:#8f252d;background:#1d1b1d}
+    .bopm-card-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+    .bopm-numero{font:900 19px "Roboto Condensed",Arial;color:#fff}
+    .bopm-meta{font-size:12px;color:#aaa}
+    .bopm-card p{margin:10px 0 0;color:#ccc;font-size:13px;line-height:1.65}
+    .bopm-modal{display:none;position:fixed;inset:0;z-index:10020;background:#000c;align-items:center;justify-content:center;padding:18px;overflow:auto}
+    .bopm-modal.aberto{display:flex}
+    .bopm-modal-box{width:min(900px,100%);max-height:94vh;overflow:auto;padding:22px;background:#141416;border:1px solid #444;border-radius:12px;box-shadow:0 20px 70px #000}
+    .bopm-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #333;padding-bottom:14px;margin-bottom:18px}
+    .bopm-modal-head h2{margin:0;color:#fff;font:900 20px "Roboto Condensed",Arial}
+    .bopm-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .bopm-field{display:flex;flex-direction:column;gap:6px;color:#ddd;font-size:12px;font-weight:700}
+    .bopm-field.full{grid-column:1/-1}
+    .bopm-field input,.bopm-field textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #414147;border-radius:6px;background:#202024;color:#fff;font:14px Arial}
+    .bopm-field textarea{min-height:90px;resize:vertical;line-height:1.5}
+    .bopm-field textarea[name="historico"]{min-height:160px}
+    .bopm-subtitulo{grid-column:1/-1;margin:10px 0 0;padding:10px 0 5px;border-bottom:1px solid #3a3a40;color:#d7d7d7;font:900 13px "Roboto Condensed",Arial;letter-spacing:.7px}
+    .bopm-acoes{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:20px}
+    .bopm-doc{padding:24px;background:#f4f4f4;color:#181818;border-radius:5px;font:14px/1.65 Arial;white-space:normal}
+    .bopm-doc-head{text-align:center;font-weight:800;line-height:1.55;margin-bottom:20px}
+    .bopm-doc h3{text-align:center;font-size:18px;margin:12px 0 18px}
+    .bopm-doc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:15px 0}
+    .bopm-doc-grid div{border-bottom:1px solid #ccc;padding:5px 0}
+    .bopm-doc small{display:block;font-size:10px;font-weight:800;color:#555;text-transform:uppercase}
+    .bopm-doc-section{margin-top:17px}
+    .bopm-doc-section strong{display:block;border-bottom:1px solid #aaa;margin-bottom:6px}
+    .bopm-doc-section p{white-space:pre-wrap;margin:0}
+    .bopm-doc-sign{text-align:center;margin-top:35px}
+    .bopm-doc-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px;flex-wrap:wrap}
+    @media(max-width:650px){.bopm-form-grid,.bopm-doc-grid{grid-template-columns:1fr}.bopm-modal{padding:8px}.bopm-modal-box{padding:15px}.bopm-doc{padding:15px}}
+</style>
 </head>
 
 <body>
@@ -1155,8 +1191,14 @@
         <strong>MENU DO PERFIL</strong>
         <button class="menu-link ativo" id="abrirInicio" type="button">▦ &nbsp; Painel PMESP</button>
         <button class="menu-link" id="abrirPainelPM" type="button">▤ &nbsp; Painel PM</button>
-        <button class="menu-link" id="abrirBoletins" type="button">▤ &nbsp; Boletim Interno</button>
-        <button class="menu-link" id="abrirRelatorioPatrulha" type="button">▤ &nbsp; Relatório de Patrulha</button>
+        <div class="menu-grupo">
+          <button class="menu-grupo-titulo" type="button" aria-expanded="false">DOCUMENTAÇÃO <span class="seta-menu">⌄</span></button>
+          <div class="menu-subitens">
+            <button class="menu-subitem" type="button" data-pagina="boletim-interno">Boletim Interno</button>
+            <button class="menu-subitem" type="button" data-pagina="relatorio-patrulha">Relatório de Patrulha</button>
+            <button class="menu-subitem" type="button" data-pagina="bopm">BOPM</button>
+          </div>
+        </div>
 
         <div class="menu-grupo">
           <button class="menu-grupo-titulo" type="button" aria-expanded="false">P1 · PESSOAL <span class="seta-menu">⌄</span></button>
@@ -1375,6 +1417,19 @@
           </div>
         </section>
 
+        <section id="paginaBOPM" data-page-view hidden>
+          <div class="bi-breadcrumb">DOCUMENTAÇÃO › BOPM</div>
+          <div class="bi-cabecalho">
+            <div><h1 class="bi-titulo">BOLETIM DE OCORRÊNCIA POLICIAL MILITAR</h1><p class="bi-descricao">Registro, consulta e histórico dos BOPMs confeccionados pela unidade.</p></div>
+            <div class="bi-contador">BOPMS<strong id="bopmTotal">0</strong></div>
+          </div>
+          <div class="bopm-toolbar">
+            <input class="bopm-busca" id="bopmBusca" type="search" inputmode="numeric" placeholder="Pesquisar pelo número do BOPM...">
+            <button class="bi-botao" id="bopmNovo" type="button">＋ CRIAR BOPM</button>
+          </div>
+          <div class="bopm-lista" id="bopmLista"><div class="bi-vazio">Carregando BOPMs...</div></div>
+        </section>
+
         <section id="paginaHierarquia" data-page-view hidden>
           <div class="bi-breadcrumb">P1 · PESSOAL › HIERARQUIA</div><h1 class="bi-titulo">HIERARQUIA</h1>
           <p class="bi-descricao">Efetivo do servidor Discord organizado pelas patentes configuradas.</p>
@@ -1558,6 +1613,45 @@ Comando de Policiamento de Choque
       <div class="rp-modal-topo"><div><small class="bi-breadcrumb">REGISTRO OPERACIONAL</small><h2 id="tituloVisualizarRelatorioPatrulha">RELATÓRIO DE PATRULHA</h2></div><button class="bi-fechar" id="fecharVisualizacaoRelatorioPatrulha" type="button" aria-label="Fechar">×</button></div>
       <div id="conteudoVisualizarRelatorioPatrulha"></div>
       <div class="rp-modal-acoes"><button class="bi-botao secundario" id="fecharVisualizacaoRelatorioPatrulhaRodape" type="button">Fechar</button></div>
+    </div>
+  </section>
+
+  <section class="bopm-modal" id="bopmFormModal" role="dialog" aria-modal="true" aria-labelledby="bopmFormTitulo">
+    <div class="bopm-modal-box">
+      <div class="bopm-modal-head"><h2 id="bopmFormTitulo">CRIAR BOPM</h2><button class="bi-fechar" id="bopmFecharForm" type="button" aria-label="Fechar">×</button></div>
+      <form id="bopmForm">
+        <div class="bopm-form-grid">
+          <div class="bopm-subtitulo">IDENTIFICAÇÃO DA EQUIPE</div>
+          <label class="bopm-field">Unidade / VTR<input name="unidade" required placeholder="Ex.: 91113 Comando 10"></label>
+          <label class="bopm-field">Encarregado<input name="encarregado" required></label>
+          <label class="bopm-field">Motorista<input name="motorista" required></label>
+          <label class="bopm-field">1º Auxiliar<input name="auxiliar1"></label>
+          <label class="bopm-field">2º Auxiliar<input name="auxiliar2"></label>
+          <div class="bopm-subtitulo">DADOS DA OCORRÊNCIA</div>
+          <label class="bopm-field">Data dos fatos<input name="data_fatos" type="date" required></label>
+          <label class="bopm-field">Natureza da ocorrência<input name="natureza" required></label>
+          <label class="bopm-field full">Local dos fatos<input name="local_fatos" required></label>
+          <label class="bopm-field full">Histórico da ocorrência<textarea name="historico" required placeholder="Descreva os fatos em ordem cronológica..."></textarea></label>
+          <div class="bopm-subtitulo">ENVOLVIDOS E MATERIAL</div>
+          <label class="bopm-field full">Pessoa(s) envolvida(s)<textarea name="envolvidos" placeholder="Nome, identificação e demais dados dos envolvidos, se disponíveis."></textarea></label>
+          <label class="bopm-field full">Material apreendido<textarea name="material_apreendido" placeholder="Descreva os materiais apreendidos ou informe que não houve."></textarea></label>
+          <div class="bopm-subtitulo">VEÍCULO ENVOLVIDO (SE HOUVER)</div>
+          <label class="bopm-field">Modelo<input name="veiculo_modelo"></label>
+          <label class="bopm-field">Cor<input name="veiculo_cor"></label>
+          <label class="bopm-field">Placa<input name="veiculo_placa"></label>
+          <div class="bopm-subtitulo">RESPONSÁVEL PELO BOLETIM</div>
+          <label class="bopm-field full">Assinatura<input name="assinatura" required></label>
+        </div>
+        <p class="re-help" id="bopmFormAviso">O número e o horário de registro serão gerados automaticamente pelo sistema.</p>
+        <div class="bopm-acoes"><button class="bi-botao secundario" id="bopmCancelar" type="button">Cancelar</button><button class="bi-botao" type="submit" id="bopmSalvar">REGISTRAR BOPM</button></div>
+      </form>
+    </div>
+  </section>
+  <section class="bopm-modal" id="bopmVisualizarModal" role="dialog" aria-modal="true" aria-labelledby="bopmVisualizarTitulo">
+    <div class="bopm-modal-box">
+      <div class="bopm-modal-head"><h2 id="bopmVisualizarTitulo">BOPM</h2><button class="bi-fechar" id="bopmFecharVisualizar" type="button" aria-label="Fechar">×</button></div>
+      <div id="bopmVisualizarConteudo"></div>
+      <div class="bopm-doc-actions"><button class="bi-botao secundario" id="bopmFecharVisualizarRodape" type="button">FECHAR</button><button class="bi-botao" id="bopmEditar" type="button" hidden>EDITAR BOPM</button></div>
     </div>
   </section>
 
@@ -1752,6 +1846,128 @@ Comando de Policiamento de Choque
       lista.querySelectorAll("[data-ver]").forEach(btn=>btn.addEventListener("click",()=>mostrarDetalhe(btn.dataset.ver)));
     }
     function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+    // ============================================================
+    // BOPM — numeração sequencial permanente e edição somente do
+    // último boletim criado pelo próprio usuário.
+    // ============================================================
+    let bopmRegistros = [];
+    let bopmSelecionado = null;
+    const bopmFormModal = document.getElementById("bopmFormModal");
+    const bopmVisualizarModal = document.getElementById("bopmVisualizarModal");
+    const bopmForm = document.getElementById("bopmForm");
+    const bopmCampos = ["unidade","encarregado","motorista","auxiliar1","auxiliar2","data_fatos","natureza","local_fatos","historico","envolvidos","material_apreendido","veiculo_modelo","veiculo_cor","veiculo_placa","assinatura"];
+    const bopmHoje = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+    const bopmData = v => v ? new Date(`${String(v).slice(0,10)}T12:00:00`).toLocaleDateString("pt-BR") : "—";
+    const bopmDataHora = v => v ? new Date(v).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}) : "—";
+    const bopmNomeUsuario = () => [usuarioDemo?.posto,usuarioDemo?.nome].filter(Boolean).join(" ").trim() || "Policial";
+    const bopmEhAutor = r => String(r.registrado_por||"") === String(usuarioDemo?.id||"");
+    const bopmUltimoNumero = () => bopmRegistros.reduce((m,r)=>Math.max(m,Number(r.numero)||0),0);
+    async function bopmCarregar(){
+      const {data,error}=await supabaseClient.from("bopms").select("*").order("numero",{ascending:false});
+      if(error)throw error;
+      bopmRegistros=data||[];
+      bopmRender();
+    }
+    function bopmRender(){
+      const total=document.getElementById("bopmTotal");
+      const lista=document.getElementById("bopmLista");
+      if(total)total.textContent=String(bopmRegistros.length);
+      const termo=(document.getElementById("bopmBusca")?.value||"").trim();
+      const itens=bopmRegistros.filter(r=>!termo||String(r.numero)===termo||String(r.numero).includes(termo));
+      if(!itens.length){lista.innerHTML=`<div class="bi-vazio">${termo?"Nenhum BOPM encontrado com esse número.":"Nenhum BOPM registrado até o momento."}</div>`;return;}
+      lista.innerHTML=itens.map(r=>`<article class="bopm-card" role="button" tabindex="0" data-bopm-id="${escapeHTML(r.id)}">
+        <div class="bopm-card-top"><strong class="bopm-numero">BOPM Nº ${escapeHTML(r.numero)}</strong><span class="bopm-meta">Registrado em ${escapeHTML(bopmDataHora(r.created_at))}</span></div>
+        <p><strong>Registrado por:</strong> ${escapeHTML(r.registrado_por_nome||"Policial")}<br><strong>Unidade / VTR:</strong> ${escapeHTML(r.unidade||"—")}<br><strong>Data dos fatos:</strong> ${escapeHTML(bopmData(r.data_fatos))}</p>
+      </article>`).join("");
+      lista.querySelectorAll("[data-bopm-id]").forEach(card=>{
+        const abrir=()=>bopmVisualizar(card.dataset.bopmId);
+        card.addEventListener("click",abrir);
+        card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();abrir();}});
+      });
+    }
+    function bopmAbrirNovo(){
+      bopmSelecionado=null;bopmForm.reset();
+      bopmForm.querySelector('[name="data_fatos"]').value=bopmHoje();
+      bopmForm.querySelector('[name="encarregado"]').value=bopmNomeUsuario();
+      bopmForm.querySelector('[name="assinatura"]').value=bopmNomeUsuario();
+      document.getElementById("bopmFormTitulo").textContent="CRIAR BOPM";
+      document.getElementById("bopmSalvar").textContent="REGISTRAR BOPM";
+      document.getElementById("bopmFormAviso").textContent="O número sequencial e o horário de registro serão gerados automaticamente pelo banco de dados.";
+      bopmFormModal.classList.add("aberto");
+    }
+    function bopmAbrirEdicao(r){
+      bopmSelecionado=r;
+      bopmForm.reset();
+      bopmCampos.forEach(k=>{const el=bopmForm.elements[k];if(el)el.value=r[k]??"";});
+      document.getElementById("bopmFormTitulo").textContent=`EDITAR BOPM Nº ${r.numero}`;
+      document.getElementById("bopmSalvar").textContent="SALVAR ALTERAÇÕES";
+      document.getElementById("bopmFormAviso").textContent="Este é o BOPM mais recente e foi criado por você. A edição será registrada sem alterar seu número ou data original de criação.";
+      bopmVisualizarModal.classList.remove("aberto");
+      bopmFormModal.classList.add("aberto");
+    }
+    function bopmVisualizar(id){
+      const r=bopmRegistros.find(x=>String(x.id)===String(id));if(!r)return;
+      const ultimo=bopmUltimoNumero();
+      const podeEditar=bopmEhAutor(r)&&Number(r.numero)===ultimo;
+      const esc=v=>escapeHTML(v||"—");
+      const texto=v=>escapeHTML(v||"—").replace(/\n/g,"<br>");
+      const veiculo=[r.veiculo_modelo,r.veiculo_cor,r.veiculo_placa].some(Boolean);
+      document.getElementById("bopmVisualizarTitulo").textContent=`BOPM Nº ${r.numero}`;
+      document.getElementById("bopmVisualizarConteudo").innerHTML=`<article class="bopm-doc">
+        <header class="bopm-doc-head">COMANDO DE POLICIAMENTO DE CHOQUE<br>1º BATALHÃO DE POLÍCIA MILITAR DE CHOQUE</header>
+        <h3>BOLETIM DE OCORRÊNCIA POLICIAL MILITAR — Nº ${esc(r.numero)}</h3>
+        <div class="bopm-doc-grid">
+          <div><small>Unidade / VTR</small>${esc(r.unidade)}</div>
+          <div><small>Data dos fatos</small>${bopmData(r.data_fatos)}</div>
+          <div><small>Encarregado</small>${esc(r.encarregado)}</div>
+          <div><small>Motorista</small>${esc(r.motorista)}</div>
+          <div><small>1º Auxiliar</small>${esc(r.auxiliar1)}</div>
+          <div><small>2º Auxiliar</small>${esc(r.auxiliar2)}</div>
+          <div style="grid-column:1/-1"><small>Local dos fatos</small>${esc(r.local_fatos)}</div>
+          <div style="grid-column:1/-1"><small>Natureza da ocorrência</small>${esc(r.natureza)}</div>
+        </div>
+        <section class="bopm-doc-section"><strong>HISTÓRICO DA OCORRÊNCIA</strong><p>${texto(r.historico)}</p></section>
+        <section class="bopm-doc-section"><strong>PESSOA(S) ENVOLVIDA(S)</strong><p>${texto(r.envolvidos)}</p></section>
+        <section class="bopm-doc-section"><strong>MATERIAL APREENDIDO</strong><p>${texto(r.material_apreendido)}</p></section>
+        ${veiculo?`<section class="bopm-doc-section"><strong>VEÍCULO ENVOLVIDO</strong><p>Modelo: ${esc(r.veiculo_modelo)}<br>Cor: ${esc(r.veiculo_cor)}<br>Placa: ${esc(r.veiculo_placa)}</p></section>`:""}
+        <div class="bopm-doc-sign">Assina:<br><strong>${esc(r.assinatura)}</strong></div>
+        <p style="margin-top:24px;border-top:1px solid #ccc;padding-top:8px;font-size:11px;color:#555">Registrado por ${esc(r.registrado_por_nome)} em ${bopmDataHora(r.created_at)} · BOPM Nº ${esc(r.numero)}</p>
+      </article>`;
+      const editar=document.getElementById("bopmEditar");
+      editar.hidden=!podeEditar;
+      editar.onclick=()=>bopmAbrirEdicao(r);
+      bopmVisualizarModal.classList.add("aberto");
+    }
+    document.getElementById("bopmNovo").addEventListener("click",bopmAbrirNovo);
+    document.getElementById("bopmBusca").addEventListener("input",bopmRender);
+    document.getElementById("bopmFecharForm").addEventListener("click",()=>bopmFormModal.classList.remove("aberto"));
+    document.getElementById("bopmCancelar").addEventListener("click",()=>bopmFormModal.classList.remove("aberto"));
+    bopmFormModal.addEventListener("click",e=>{if(e.target===bopmFormModal)bopmFormModal.classList.remove("aberto");});
+    document.getElementById("bopmFecharVisualizar").addEventListener("click",()=>bopmVisualizarModal.classList.remove("aberto"));
+    document.getElementById("bopmFecharVisualizarRodape").addEventListener("click",()=>bopmVisualizarModal.classList.remove("aberto"));
+    bopmVisualizarModal.addEventListener("click",e=>{if(e.target===bopmVisualizarModal)bopmVisualizarModal.classList.remove("aberto");});
+    bopmForm.addEventListener("submit",async e=>{
+      e.preventDefault();
+      if(!usuarioDemo?.id){alert("É necessário estar autenticado para registrar um BOPM.");return;}
+      const botao=document.getElementById("bopmSalvar");botao.disabled=true;botao.textContent="SALVANDO...";
+      try{
+        const valores=Object.fromEntries(bopmCampos.map(k=>[k,String(bopmForm.elements[k]?.value||"").trim()||null]));
+        if(bopmSelecionado){
+          if(!bopmEhAutor(bopmSelecionado)||Number(bopmSelecionado.numero)!==bopmUltimoNumero())throw new Error("Este BOPM não é mais o último registrado por você. Ele está disponível somente para visualização.");
+          const {error}=await supabaseClient.from("bopms").update(valores).eq("id",bopmSelecionado.id).eq("registrado_por",usuarioDemo.id);
+          if(error)throw error;
+        }else{
+          const row={...valores,registrado_por:usuarioDemo.id,registrado_por_nome:bopmNomeUsuario()};
+          const {error}=await supabaseClient.from("bopms").insert(row);
+          if(error)throw error;
+        }
+        bopmFormModal.classList.remove("aberto");
+        await bopmCarregar();
+      }catch(error){console.error("Erro ao salvar BOPM:",error);alert("Não foi possível salvar o BOPM. "+(error.message||"Verifique a migration e as permissões no Supabase."));}
+      finally{botao.disabled=false;botao.textContent=bopmSelecionado?"SALVAR ALTERAÇÕES":"REGISTRAR BOPM";}
+    });
+
     function mostrarDetalhe(id){ const b=lerBoletins().find(x=>x.id===id); if(!b)return; const win=window.open("","_blank"); if(!win){alert("Permita a abertura de nova janela para visualizar o boletim.");return;} win.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Boletim demonstrativo</title><body style="font:16px Arial;max-width:800px;margin:40px auto;line-height:1.6;color:#111;padding:20px"><div style="border:2px dashed #a22;padding:8px;text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div><h3 style="text-align:center">${escapeHTML("Bol Int Nº "+b.numero)}<br>Quartel do Comando Geral<br>Comando de Policiamento de Choque<br>1º Batalhão de Polícia de Choque - Rota</h3><pre style="white-space:pre-wrap;font:15px Arial">${escapeHTML(textoBoletim(b))}</pre><p>Quartel em São Paulo, ${escapeHTML(b.data)}</p><p>Assina: ${escapeHTML(b.nome)} | ${escapeHTML(b.posto)}</p></body></html>`); win.document.close(); }
 
     // Painel PM / RSO: Supabase é a fonte principal; a lista em memória serve apenas para renderização.
@@ -2162,6 +2378,7 @@ Comando de Policiamento de Choque
       document.querySelectorAll(".menu-link,.menu-subitem").forEach(botao => botao.classList.remove("ativo"));
       if (botaoAtivo) botaoAtivo.classList.add("ativo");
       if (id === "paginaBoletins") carregarBoletins().catch(error=>{console.error("Erro ao carregar boletins:",error);document.getElementById("listaBoletins").innerHTML='<div class="bi-vazio">Não foi possível consultar os boletins no banco de dados.</div>';});
+      if (id === "paginaBOPM") bopmCarregar().catch(error=>{console.error("Erro ao carregar BOPMs:",error);document.getElementById("bopmLista").innerHTML='<div class="bi-vazio">Não foi possível consultar os BOPMs. Verifique se a migration do módulo foi executada no Supabase.</div>';});
       if (id === "paginaRelatorioPatrulha") rpCarregar().catch(error=>{console.error("Erro ao carregar relatórios de patrulha:",error);document.getElementById("listaRelatoriosPatrulha").innerHTML='<div class="bi-vazio">Não foi possível consultar os relatórios no banco de dados.</div>';});
       if (id === "paginaPainelPM") pmSelecionarTab("situacao");
       if (id === "paginaRSO") { document.getElementById("pmRsoFormView").hidden=true; document.getElementById("pmRsoLista").hidden=false; pmCarregarRsos().catch(error=>{console.error("Falha ao carregar RSOs:",error);const alvo=document.getElementById("pmListaRsos");if(alvo)alvo.innerHTML='<tr><td colspan="6">Falha ao carregar os RSOs: '+escapeHTML(error?.message||"erro desconhecido")+'</td></tr>';}); }
@@ -2200,15 +2417,15 @@ Comando de Policiamento de Choque
       "apreensoes":"paginaApreensoes",
       "fotos":"paginaFotos",
       "comunicados":"paginaComunicados",
-      "relatorio-patrulha":"paginaRelatorioPatrulha"
+      "relatorio-patrulha":"paginaRelatorioPatrulha",
+      "boletim-interno":"paginaBoletins",
+      "bopm":"paginaBOPM"
     };
     document.querySelectorAll(".menu-subitem").forEach(botao => {
       botao.addEventListener("click", () => { mostrarPagina(paginasMenu[botao.dataset.pagina], botao); });
     });
     document.getElementById("abrirInicio").addEventListener("click", e => mostrarPagina("painelInicio", e.currentTarget));
     document.getElementById("abrirPainelPM").addEventListener("click", e => mostrarPagina("paginaPainelPM", e.currentTarget));
-    document.getElementById("abrirBoletins").addEventListener("click", e => mostrarPagina("paginaBoletins", e.currentTarget));
-    document.getElementById("abrirRelatorioPatrulha").addEventListener("click", e => mostrarPagina("paginaRelatorioPatrulha", e.currentTarget));
     document.getElementById("apBuscaEquipe").addEventListener("input",e=>apRenderEquipes(pmLerRsos(),e.target.value));
     document.getElementById("novoBoletim").addEventListener("click",abrirModalBoletim);
     document.getElementById("fecharModalBoletim").addEventListener("click",()=>modalBoletim.classList.remove("aberto"));
@@ -2637,7 +2854,7 @@ Comando de Policiamento de Choque
     async function reAbrirFicha(id){
       const r=reRegistros.find(x=>x.id===id);if(!r)return;reSelecionado=r;reAba='Todos';
       const {data,error}=await supabaseClient.from('registro_efetivo_historico').select('*').eq('registro_id',id).order('data_evento',{ascending:false}).order('created_at',{ascending:false});
-      if(error){reErro(error);return;}reHistorico=data||[];reRenderFicha();document.getElementById('reFichaModal').hidden=false;await rpCarregar();
+      if(error){reErro(error);return;}reHistorico=data||[];reRenderFicha();document.getElementById('reFichaModal').hidden=false;await rpCarregarPonto();
     }
     function reRenderFicha(){
       const r=reSelecionado;if(!r)return;const modal=document.getElementById('reFichaModal');
@@ -2675,7 +2892,7 @@ Comando de Policiamento de Choque
     const rpMinutos=(inicio,fim)=>{if(!inicio)return 0;return Math.max(0,Math.floor(((fim?new Date(fim):new Date())-new Date(inicio))/60000));};
     const rpEhP1=()=>!!(usuarioDemo?.isAdmin||/\bP1\b/i.test(String(usuarioDemo?.secao||''))||/\bP1\b/i.test(String(usuarioDemo?.funcao||''))||/\bP1\b/i.test(String(usuarioDemo?.posto||'')));
     function rpEhDono(){const r=reSelecionado;return !!r&&(String(r.profile_id||'')===String(usuarioDemo?.id||'')||(usuarioDemo?.discordId&&String(r.discord_id||'')===String(usuarioDemo.discordId)));}
-    async function rpCarregar(){
+    async function rpCarregarPonto(){
       if(!reSelecionado)return;
       if(usuarioDemo?.id&&!usuarioDemo.discordId){try{const {data:perfil}=await supabaseClient.from('profiles').select('discord_user_id').eq('id',usuarioDemo.id).maybeSingle();usuarioDemo.discordId=perfil?.discord_user_id||'';}catch(_){}}
       if(reSelecionado.discord_id&&usuarioDemo?.discordId&&String(reSelecionado.discord_id)===String(usuarioDemo.discordId)&&!reSelecionado.profile_id){const {error:linkError}=await supabaseClient.from('registro_efetivo').update({profile_id:usuarioDemo.id}).eq('id',reSelecionado.id);if(!linkError)reSelecionado.profile_id=usuarioDemo.id;}
@@ -2711,10 +2928,10 @@ Comando de Policiamento de Choque
         const iniciou=!aberto;
         if(!aberto){const row={registro_id:reSelecionado.id,profile_id:usuarioDemo.id,nome_snapshot:reSelecionado.nome_completo,patente_snapshot:reSelecionado.patente||null,inicio_at:new Date().toISOString(),status:'Aberto'};const {error}=await supabaseClient.from('registro_ponto').insert(row);if(error)throw error;}
         else if(aberto.profile_id===usuarioDemo.id){const pausa=rpPausasDo(aberto.id).find(p=>!p.fim_at);if(pausa){const {error}=await supabaseClient.from('registro_ponto_pausas').update({fim_at:new Date().toISOString()}).eq('id',pausa.id);if(error)throw error;}else{const {error}=await supabaseClient.from('registro_ponto_pausas').insert({ponto_id:aberto.id,inicio_at:new Date().toISOString()});if(error)throw error;}}
-        await rpCarregar();const atual=rpRegistros.find(r=>r.status==='Aberto'&&r.profile_id===usuarioDemo.id);if(iniciou&&atual)rpAbrirDetalhe(atual.id);else if(rpSelecionado)rpAbrirDetalhe(rpSelecionado.id);
+        await rpCarregarPonto();const atual=rpRegistros.find(r=>r.status==='Aberto'&&r.profile_id===usuarioDemo.id);if(iniciou&&atual)rpAbrirDetalhe(atual.id);else if(rpSelecionado)rpAbrirDetalhe(rpSelecionado.id);
       }catch(e){alert('Não foi possível registrar o ponto: '+(e.message||e));}
     }
-    async function rpEncerrar(id){const r=rpRegistros.find(x=>x.id===id);if(!r||r.profile_id!==usuarioDemo?.id)return;if(!confirm('Deseja encerrar seu ponto agora?'))return;try{const aberta=rpPausasDo(id).find(p=>!p.fim_at);if(aberta){const {error:pe}=await supabaseClient.from('registro_ponto_pausas').update({fim_at:new Date().toISOString()}).eq('id',aberta.id);if(pe)throw pe;}const {error}=await supabaseClient.from('registro_ponto').update({fim_at:new Date().toISOString(),status:'Encerrado'}).eq('id',id);if(error)throw error;document.getElementById('rpDetalheModal').hidden=true;await rpCarregar();}catch(e){alert('Não foi possível encerrar o ponto: '+(e.message||e));}}
+    async function rpEncerrar(id){const r=rpRegistros.find(x=>x.id===id);if(!r||r.profile_id!==usuarioDemo?.id)return;if(!confirm('Deseja encerrar seu ponto agora?'))return;try{const aberta=rpPausasDo(id).find(p=>!p.fim_at);if(aberta){const {error:pe}=await supabaseClient.from('registro_ponto_pausas').update({fim_at:new Date().toISOString()}).eq('id',aberta.id);if(pe)throw pe;}const {error}=await supabaseClient.from('registro_ponto').update({fim_at:new Date().toISOString(),status:'Encerrado'}).eq('id',id);if(error)throw error;document.getElementById('rpDetalheModal').hidden=true;await rpCarregarPonto();}catch(e){alert('Não foi possível encerrar o ponto: '+(e.message||e));}}
     function rpAbrirDetalhe(id){rpSelecionado=rpRegistros.find(x=>x.id===id);if(!rpSelecionado)return;const r=rpSelecionado;const pausas=rpPausasDo(id);const dur=r.status==='Encerrado'?rpDuracao(rpCalcular(r)):rpDuracao(rpMinutos(r.inicio_at,null)-pausas.reduce((n,p)=>n+rpMinutos(p.inicio_at,p.fim_at),0));
       document.getElementById('rpDetalheDados').innerHTML=[['Policial',r.nome_snapshot],['Patente',r.patente_snapshot],['Início',rpDataHora(r.inicio_at)],['Encerramento',rpDataHora(r.fim_at)],['Duração líquida',dur],['Registrado em',rpDataHora(r.created_at)],['Situação',r.status],['Correção',r.motivo_correcao||'Sem correção'],['Corrigido por',r.corrigido_por||'—'],['Data da correção',rpDataHora(r.corrigido_em)]].map(([k,v])=>`<div><small>${k.toUpperCase()}</small><strong>${reEsc(v||'—')}</strong></div>`).join('');
       document.getElementById('rpDetalhePausas').innerHTML=pausas.length?pausas.map((p,i)=>`<div class="rp-item"><div><strong>Intervalo ${i+1}</strong><small>Início: ${rpDataHora(p.inicio_at)} · Retorno: ${rpDataHora(p.fim_at)}</small></div><span class="rp-tag">${rpDuracao(rpMinutos(p.inicio_at,p.fim_at))}</span></div>`).join(''):'<div class="rp-vazio">Nenhum intervalo registrado.</div>';
@@ -2722,7 +2939,7 @@ Comando de Policiamento de Choque
     }
     function rpParaInput(v){if(!v)return '';const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
     function rpAbrirCorrecao(){if(!rpEhP1()||!rpSelecionado)return;document.getElementById('rpCorrInicio').value=rpParaInput(rpSelecionado.inicio_at);document.getElementById('rpCorrFim').value=rpParaInput(rpSelecionado.fim_at);document.getElementById('rpCorrMotivo').value='';document.getElementById('rpCorrecaoModal').hidden=false;}
-    async function rpSalvarCorrecao(e){e.preventDefault();if(!rpEhP1()||!rpSelecionado)return;const inicio=document.getElementById('rpCorrInicio').value,fim=document.getElementById('rpCorrFim').value,motivo=document.getElementById('rpCorrMotivo').value.trim();if(!motivo){alert('Informe o motivo da correção.');return;}if(fim&&new Date(fim)<=new Date(inicio)){alert('O encerramento deve ser posterior ao início.');return;}try{const {error}=await supabaseClient.from('registro_ponto').update({inicio_at:new Date(inicio).toISOString(),fim_at:fim?new Date(fim).toISOString():null,status:fim?'Encerrado':'Aberto',motivo_correcao:motivo,corrigido_por:usuarioDemo.id,corrigido_em:new Date().toISOString()}).eq('id',rpSelecionado.id);if(error)throw error;document.getElementById('rpCorrecaoModal').hidden=true;document.getElementById('rpDetalheModal').hidden=true;await rpCarregar();}catch(e2){alert('Não foi possível corrigir o ponto: '+(e2.message||e2));}}
+    async function rpSalvarCorrecao(e){e.preventDefault();if(!rpEhP1()||!rpSelecionado)return;const inicio=document.getElementById('rpCorrInicio').value,fim=document.getElementById('rpCorrFim').value,motivo=document.getElementById('rpCorrMotivo').value.trim();if(!motivo){alert('Informe o motivo da correção.');return;}if(fim&&new Date(fim)<=new Date(inicio)){alert('O encerramento deve ser posterior ao início.');return;}try{const {error}=await supabaseClient.from('registro_ponto').update({inicio_at:new Date(inicio).toISOString(),fim_at:fim?new Date(fim).toISOString():null,status:fim?'Encerrado':'Aberto',motivo_correcao:motivo,corrigido_por:usuarioDemo.id,corrigido_em:new Date().toISOString()}).eq('id',rpSelecionado.id);if(error)throw error;document.getElementById('rpCorrecaoModal').hidden=true;document.getElementById('rpDetalheModal').hidden=true;await rpCarregarPonto();}catch(e2){alert('Não foi possível corrigir o ponto: '+(e2.message||e2));}}
     function rpRelatorio(tipo){rpRelatorioTipo=tipo;const agora=new Date();let inicio=new Date(agora);if(tipo==='semana'){const dia=(agora.getDay()+6)%7;inicio.setDate(agora.getDate()-dia);inicio.setHours(0,0,0,0);}else{inicio.setMonth(agora.getMonth()-6);inicio.setHours(0,0,0,0);}const itens=rpRegistros.filter(r=>new Date(r.inicio_at)>=inicio&&r.status==='Encerrado');const minutos=itens.reduce((n,r)=>n+rpCalcular(r),0);const mes=rpRegistros.filter(r=>{const d=new Date(r.inicio_at);return d.getMonth()===agora.getMonth()&&d.getFullYear()===agora.getFullYear()&&r.status==='Encerrado';}).length;const area=document.getElementById('rpRelatorioArea');area.hidden=false;area.innerHTML=`<strong>${tipo==='semana'?'RELATÓRIO SEMANAL':'RELATÓRIO SEMESTRAL'} — ${reEsc(reSelecionado.nome_completo)}</strong><br>Período inicial: ${rpDataHora(inicio.toISOString())}<br>Jornadas encerradas no período: <b>${itens.length}</b><br>Total de horas líquidas: <b>${rpDuracao(minutos)}</b><br>Jornadas no mês atual: <b>${mes}</b>`;}
     document.getElementById('rpBaterPonto')?.addEventListener('click',rpBaterPonto);
     document.getElementById('rpRelatorioSemana')?.addEventListener('click',()=>rpRelatorio('semana'));
