@@ -383,6 +383,9 @@
     .pm-nav-item small { display:block; margin-bottom:5px; color:#888; font-size:9px; letter-spacing:.8px; text-transform:uppercase; }
     .pm-nav-item.ativo,.pm-nav-item:hover { background:var(--vermelho); color:#fff; }
     .pm-nav-item.ativo small,.pm-nav-item:hover small { color:#f3dfe1; }
+    .pm-topnav.pm-two-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .pm-topnav.pm-two-tabs .pm-nav-item:last-child { border-right:0; }
+    .pm-tab-conteudo[hidden] { display:none !important; }
     .pm-page-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; margin:12px 0 16px; }
     /* Tipografia isolada do painel: não herdar os títulos gigantes da página inicial. */
     .painel-demo h1 {
@@ -1480,32 +1483,46 @@
         <section id="paginaAusencia" data-page-view hidden>
           <div class="bi-breadcrumb">P1 · PESSOAL › AUSÊNCIA</div><h1 class="bi-titulo">AUSÊNCIA</h1>
           <p class="bi-descricao">Registro individual e consulta geral das ausências do efetivo ativo.</p>
-          <div class="com-form"><form id="formAusencia" class="pm-form">
-            <div class="pm-form-section">Registrar minha ausência</div><div class="pm-form-grid">
-              <label class="pm-field required">Data inicial<input type="date" name="data_inicio" required></label>
-              <label class="pm-field required">Data final<input type="date" name="data_fim" required></label>
-              <label class="pm-field" style="grid-column:1/-1">Motivo / observação<textarea name="motivo" rows="3" placeholder="Informe o motivo, se desejar."></textarea></label>
-            </div><button class="bi-botao" type="submit">REGISTRAR AUSÊNCIA</button>
-          </form></div>
-          <section class="ap-chart-card" style="margin-top:18px"><div class="ap-chart-head"><div><h3>CONSULTA GERAL DE AUSÊNCIAS</h3><small>Visível para todo o efetivo ativo</small></div><button class="bi-botao" id="atualizarAusencias" type="button">ATUALIZAR</button></div>
-            <div class="pm-table-wrap"><table class="pm-table"><thead><tr><th>POLICIAL</th><th>PERÍODO</th><th>MOTIVO</th><th>REGISTRO</th></tr></thead><tbody id="listaAusencias"><tr><td colspan="4">Carregando ausências...</td></tr></tbody></table></div>
-          </section>
+          <div class="pm-topnav pm-two-tabs" role="tablist" aria-label="Área de ausências">
+            <button class="pm-nav-item ativo" id="ausenciaTabRegistro" type="button" role="tab" aria-selected="true"><small>MEUS REGISTROS</small>Registro de Ausência</button>
+            <button class="pm-nav-item" id="ausenciaTabConsulta" type="button" role="tab" aria-selected="false"><small>EFETIVO</small>Consulta Geral de Ausências</button>
+          </div>
+          <div id="ausenciaViewRegistro" class="pm-tab-conteudo">
+            <div class="com-form"><form id="formAusencia" class="pm-form">
+              <div class="pm-form-section">Registrar minha ausência</div><div class="pm-form-grid">
+                <label class="pm-field required">Data inicial<input type="date" name="data_inicio" required></label>
+                <label class="pm-field required">Data final<input type="date" name="data_fim" required></label>
+                <label class="pm-field" style="grid-column:1/-1">Motivo / observação<textarea name="motivo" rows="3" placeholder="Informe o motivo, se desejar."></textarea></label>
+              </div><button class="bi-botao" type="submit">REGISTRAR AUSÊNCIA</button>
+            </form></div>
+          </div>
+          <div id="ausenciaViewConsulta" class="pm-tab-conteudo" hidden>
+            <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>CONSULTA GERAL DE AUSÊNCIAS</h3><small>Visível para todo o efetivo ativo</small></div><button class="bi-botao" id="atualizarAusencias" type="button">ATUALIZAR</button></div>
+              <div class="pm-table-wrap"><table class="pm-table"><thead><tr><th>POLICIAL</th><th>PERÍODO</th><th>MOTIVO</th><th>REGISTRO</th></tr></thead><tbody id="listaAusencias"><tr><td colspan="4">Carregando ausências...</td></tr></tbody></table></div>
+            </section>
+          </div>
         </section>
         <section id="paginaControleServico" data-page-view hidden>
           <div class="bi-breadcrumb">P1 · PESSOAL › CONTROLE DE SERVIÇO</div>
           <div class="bi-cabecalho"><div><h1 class="bi-titulo">CONTROLE DE SERVIÇO</h1><p class="bi-descricao">Bate-ponto, pausas, encerramento de jornada e histórico individual de horas de serviço.</p></div></div>
-          <section class="rp-painel" id="rePontoPainel">
-            <div class="rp-head"><div><h3>MEU REGISTRO DE PONTO</h3><p class="re-help" id="rpPolicialAtual">Localizando sua ficha funcional...</p></div><div class="rp-acoes"><button class="rp-btn destaque" id="rpBaterPonto" type="button">BATER PONTO</button><button class="rp-btn" id="rpEncerrarPonto" type="button" hidden>ENCERRAR PONTO</button></div></div>
-            <div class="rp-resumo"><div class="rp-stat"><small>Total acumulado</small><strong id="rpTotalGeral">0h 00min</strong></div><div class="rp-stat"><small>Jornadas no mês</small><strong id="rpTotalMes">0</strong></div><div class="rp-stat"><small>Horas no mês</small><strong id="rpHorasMes">0h 00min</strong></div><div class="rp-stat"><small>Status atual</small><strong id="rpStatusAtual">Sem ponto</strong></div></div>
-            <div id="rpRelatorioArea" class="rp-report" hidden></div>
-            <div class="rp-head" style="margin-top:20px"><h3>HISTÓRICO DAS JORNADAS</h3><span class="re-help">Clique em um registro para ver entrada, pausas e saída.</span></div>
-            <div id="rpLista" class="rp-lista"><div class="rp-vazio">Carregando histórico de ponto...</div></div>
-          </section>
-          <section class="ap-chart-card" id="rpPainelP1Relatorios" style="margin-top:18px" hidden>
-            <div class="ap-chart-head"><div><h3>RELATÓRIOS DE PONTO — P1</h3><small>Consulte a jornada de qualquer policial do efetivo.</small></div></div>
-            <div class="rp-p1-toolbar"><input class="re-search" id="rpBuscaPolicial" type="search" placeholder="Pesquisar policial pelo nome, patente ou RE..."><button class="bi-botao" id="rpGerarSemana" type="button">ÚLTIMOS 7 DIAS</button><button class="bi-botao" id="rpGerarMes" type="button">RELATÓRIO MENSAL</button></div>
-            <div id="rpBuscaResultados" class="rp-lista"></div>
-          </section>
+          <div class="pm-topnav pm-two-tabs" role="tablist" aria-label="Controle de serviço">
+            <button class="pm-nav-item ativo" id="rpTabMeuPonto" type="button" role="tab" aria-selected="true"><small>MEUS REGISTROS</small>Meu Registro de Ponto</button>
+            <button class="pm-nav-item" id="rpTabRelatorios" type="button" role="tab" aria-selected="false" hidden><small>P1 · CONSULTAS</small>Relatórios de Ponto</button>
+          </div>
+          <div id="rpViewMeuPonto" class="pm-tab-conteudo">
+            <section class="rp-painel" id="rePontoPainel">
+              <div class="rp-head"><div><h3>MEU REGISTRO DE PONTO</h3><p class="re-help" id="rpPolicialAtual">Localizando sua ficha funcional...</p></div><div class="rp-acoes"><button class="rp-btn destaque" id="rpBaterPonto" type="button">BATER PONTO</button><button class="rp-btn" id="rpEncerrarPonto" type="button" hidden>ENCERRAR PONTO</button></div></div>
+              <div class="rp-resumo"><div class="rp-stat"><small>Total acumulado</small><strong id="rpTotalGeral">0h 00min</strong></div><div class="rp-stat"><small>Jornadas no mês</small><strong id="rpTotalMes">0</strong></div><div class="rp-stat"><small>Horas no mês</small><strong id="rpHorasMes">0h 00min</strong></div><div class="rp-stat"><small>Status atual</small><strong id="rpStatusAtual">Sem ponto</strong></div></div>
+              <div id="rpLista" class="rp-lista"><div class="rp-vazio">Carregando histórico de ponto...</div></div>
+            </section>
+          </div>
+          <div id="rpViewRelatorios" class="pm-tab-conteudo" hidden>
+            <section class="ap-chart-card" id="rpPainelP1Relatorios">
+              <div class="ap-chart-head"><div><h3>RELATÓRIOS DE PONTO — P1</h3><small>Consulte a jornada de qualquer policial do efetivo.</small></div></div>
+              <div class="rp-p1-toolbar"><input class="re-search" id="rpBuscaPolicial" type="search" placeholder="Pesquisar policial pelo nome, patente ou RE..."><button class="bi-botao" id="rpGerarSemana" type="button">ÚLTIMOS 7 DIAS</button><button class="bi-botao" id="rpGerarMes" type="button">RELATÓRIO MENSAL</button></div>
+              <div id="rpBuscaResultados" class="rp-lista"></div>
+            </section>
+          </div>
         </section>
         <section id="paginaMapaForca" data-page-view hidden>
           <div class="bi-breadcrumb">P3 · PLANEJAMENTO › MAPA FORÇA</div><h1 class="bi-titulo">MAPA FORÇA</h1>
@@ -2152,6 +2169,18 @@ Comando de Policiamento de Choque
       finally{btn.disabled=false;btn.textContent="REGISTRAR AUSÊNCIA";}
     });
     document.getElementById("atualizarAusencias")?.addEventListener("click",carregarAusencias);
+    function ausenciaSelecionarAba(aba){
+      const registro=aba==="registro";
+      document.getElementById("ausenciaViewRegistro").hidden=!registro;
+      document.getElementById("ausenciaViewConsulta").hidden=registro;
+      document.getElementById("ausenciaTabRegistro").classList.toggle("ativo",registro);
+      document.getElementById("ausenciaTabConsulta").classList.toggle("ativo",!registro);
+      document.getElementById("ausenciaTabRegistro").setAttribute("aria-selected",String(registro));
+      document.getElementById("ausenciaTabConsulta").setAttribute("aria-selected",String(!registro));
+      if(!registro)carregarAusencias();
+    }
+    document.getElementById("ausenciaTabRegistro")?.addEventListener("click",()=>ausenciaSelecionarAba("registro"));
+    document.getElementById("ausenciaTabConsulta")?.addEventListener("click",()=>ausenciaSelecionarAba("consulta"));
 
     // P3 · Mapa Força: criação compartilhada com várias viaturas.
     function mapaAdicionarViatura(){
@@ -3020,8 +3049,9 @@ Comando de Policiamento de Choque
     const rpEhP1=()=>!!(usuarioDemo?.isAdmin||/\bP1\b/i.test(String(usuarioDemo?.secao||''))||/\bP1\b/i.test(String(usuarioDemo?.funcao||''))||/\bP1\b/i.test(String(usuarioDemo?.posto||'')));
     function rpEhDono(){const r=reSelecionado;return !!r&&(String(r.profile_id||'')===String(usuarioDemo?.id||'')||(usuarioDemo?.discordId&&String(r.discord_id||'')===String(usuarioDemo.discordId)));}
     async function rpAbrirControleServico(){
-      const ehP1=rpEhP1(),painelP1=document.getElementById("rpPainelP1Relatorios");
-      if(painelP1)painelP1.hidden=!ehP1;
+      const ehP1=rpEhP1(),tabRelatorios=document.getElementById("rpTabRelatorios");
+      if(tabRelatorios)tabRelatorios.hidden=!ehP1;
+      if(!ehP1)rpSelecionarAba("ponto");
       // O ponto individual usa o perfil autenticado; ficha do efetivo é opcional.
       if(ehP1){try{await reCarregar();}catch(e){console.warn("Lista do efetivo indisponível para relatórios P1:",e);}}
       if(!usuarioDemo?.id)throw new Error("Não foi possível identificar o perfil autenticado.");
@@ -3098,6 +3128,18 @@ Comando de Policiamento de Choque
       const max=Math.max(60,...dias.map(d=>d.minutos)),area=document.getElementById("rpRelatorioArea");area.hidden=false;
       area.innerHTML='<strong>'+(tipo==="semana"?"RELATÓRIO DOS ÚLTIMOS 7 DIAS":"RELATÓRIO MENSAL")+' — '+reEsc(reSelecionado.nome_completo)+'</strong><br>Jornadas encerradas: <b>'+itens.length+'</b><br>Total de horas líquidas: <b>'+rpDuracao(minutos)+'</b><div class="rp-grafico-dias">'+dias.map(d=>'<div class="rp-grafico-dia"><strong>'+rpDuracao(d.minutos)+'</strong><div class="rp-grafico-barra" style="height:'+Math.max(4,Math.round(d.minutos/max*100))+'px"></div><small>'+d.data.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+'</small></div>').join("")+'</div>';
     }
+    function rpSelecionarAba(aba){
+      const ponto=aba==="ponto";
+      document.getElementById("rpViewMeuPonto").hidden=!ponto;
+      document.getElementById("rpViewRelatorios").hidden=ponto;
+      document.getElementById("rpTabMeuPonto").classList.toggle("ativo",ponto);
+      document.getElementById("rpTabRelatorios").classList.toggle("ativo",!ponto);
+      document.getElementById("rpTabMeuPonto").setAttribute("aria-selected",String(ponto));
+      document.getElementById("rpTabRelatorios").setAttribute("aria-selected",String(!ponto));
+      if(!ponto)rpRenderBuscaP1(document.getElementById("rpBuscaPolicial")?.value||"");
+    }
+    document.getElementById("rpTabMeuPonto")?.addEventListener("click",()=>rpSelecionarAba("ponto"));
+    document.getElementById("rpTabRelatorios")?.addEventListener("click",()=>rpSelecionarAba("relatorios"));
     document.getElementById('rpBaterPonto')?.addEventListener('click',rpBaterPonto);
     document.getElementById("rpGerarSemana")?.addEventListener("click",()=>rpRelatorio("semana"));
     document.getElementById("rpGerarMes")?.addEventListener("click",()=>rpRelatorio("mes"));
