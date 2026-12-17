@@ -1548,7 +1548,6 @@
           <div id="rpViewMeuPonto" class="pm-tab-conteudo">
             <section class="rp-painel" id="rePontoPainel">
               <div class="rp-head"><div><h3>MEU REGISTRO DE PONTO</h3><p class="re-help" id="rpPolicialAtual">Localizando sua ficha funcional...</p></div><div class="rp-acoes"><button class="rp-btn destaque" id="rpBaterPonto" type="button">BATER PONTO</button><button class="rp-btn" id="rpEncerrarPonto" type="button" hidden>ENCERRAR PONTO</button></div></div>
-              <div id="rpConfirmarInicio" class="rp-confirmar-inicio" hidden><span>Deseja realmente iniciar seu ponto agora?</span><div class="rp-acoes"><button class="rp-btn destaque" id="rpConfirmarBater" type="button">CONFIRMAR INÍCIO</button><button class="rp-btn" id="rpCancelarBater" type="button">CANCELAR</button></div></div>
               <div class="rp-resumo"><div class="rp-stat"><small>Total acumulado</small><strong id="rpTotalGeral">0h 00min</strong></div><div class="rp-stat"><small>Jornadas no mês</small><strong id="rpTotalMes">0</strong></div><div class="rp-stat"><small>Horas no mês</small><strong id="rpHorasMes">0h 00min</strong></div><div class="rp-stat"><small>Status atual</small><strong id="rpStatusAtual">Sem ponto</strong></div></div>
               <div id="rpLista" class="rp-lista"><div class="rp-vazio">Carregando histórico de ponto...</div></div>
             </section>
@@ -1793,7 +1792,7 @@ Comando de Policiamento de Choque
   <div class="re-modal" id="reEventoModal" hidden><div class="re-modal-box" style="max-width:680px"><div class="re-modal-head"><h2>ADICIONAR AO HISTÓRICO</h2><button class="re-close" id="reFecharEvento" type="button">×</button></div>
     <form id="reEventoForm"><div class="re-form-grid"><label>Tipo de registro<select id="reEventoTipo"><option value="Promocao">Promoção</option><option value="Transferencia">Transferência</option><option value="Curso">Curso concluído</option><option value="Medalha">Medalha / condecoração</option><option value="Disciplina">Registro disciplinar</option><option value="Anotacao">Anotação</option></select></label><label>Data *<input id="reEventoData" type="date" required></label><label class="wide">Título / identificação *<input id="reEventoTitulo" required placeholder="Ex.: Promoção a 2º Sargento / Curso POP"></label><div id="reEventoTransferenciaCampos" class="wide" hidden><label>Origem<input id="reEventoOrigem" placeholder="Batalhão / cidade de origem"></label><label>Destino<input id="reEventoDestino" placeholder="Batalhão / cidade de destino"></label></div><label class="wide">Detalhes<textarea id="reEventoDetalhes" placeholder="Informações complementares, instituição, resultado, motivo..."></textarea></label></div><div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR NO HISTÓRICO</button></div></form></div></div>
 
-<div class="rp-modal" id="rpDetalheModal" hidden><div class="rp-modal-box"><div class="re-modal-head"><div><h3>REGISTRO DE PONTO</h3><p id="rpDetalheStatus" class="re-help">Detalhes da jornada</p></div><button class="re-close" id="rpFecharDetalhe" type="button">×</button></div><div class="rp-detail-grid" id="rpDetalheDados"></div><h4 style="color:#fff;margin:16px 0 8px">PAUSAS E INTERVALOS</h4><div id="rpDetalhePausas" class="rp-lista"></div><div class="rp-acoes" style="margin-top:14px"><button class="rp-btn destaque" id="rpPausaDetalhe" type="button" hidden>REGISTRAR PAUSA</button><button class="rp-btn destaque" id="rpEncerrarDetalhe" type="button" hidden>ENCERRAR PONTO</button><button class="rp-btn" id="rpCorrigirPonto" type="button" hidden>CORRIGIR REGISTRO (P1)</button></div></div></div>
+<div class="rp-modal" id="rpDetalheModal" hidden><div class="rp-modal-box"><div class="re-modal-head"><div><h3>REGISTRO DE PONTO</h3><p id="rpDetalheStatus" class="re-help">Detalhes da jornada</p></div><button class="re-close" id="rpFecharDetalhe" type="button">×</button></div><div class="rp-detail-grid" id="rpDetalheDados"></div><h4 style="color:#fff;margin:16px 0 8px">PAUSAS E INTERVALOS</h4><div id="rpDetalhePausas" class="rp-lista"></div><div class="rp-acoes" style="margin-top:14px"><button class="rp-btn destaque" id="rpPausaDetalhe" type="button" hidden>REGISTRAR PAUSA</button><button class="rp-btn" id="rpCancelarDetalhe" type="button" hidden>CANCELAR PONTO</button><button class="rp-btn destaque" id="rpEncerrarDetalhe" type="button" hidden>ENCERRAR PONTO</button><button class="rp-btn" id="rpCorrigirPonto" type="button" hidden>CORRIGIR REGISTRO (P1)</button></div></div></div>
 <div class="rp-modal" id="rpCorrecaoModal" hidden><div class="rp-modal-box"><div class="re-modal-head"><h3>CORREÇÃO DE PONTO — P1</h3><button class="re-close" id="rpFecharCorrecao" type="button">×</button></div><form id="rpCorrecaoForm"><div class="re-form-grid"><label>Início<input type="datetime-local" id="rpCorrInicio" required></label><label>Encerramento<input type="datetime-local" id="rpCorrFim"></label><label class="wide">Motivo da correção<textarea id="rpCorrMotivo" required placeholder="Informe por que o horário está sendo corrigido."></textarea></label></div><p class="re-help">A correção ficará identificada no histórico com o usuário responsável, data e justificativa.</p><div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR CORREÇÃO</button></div></form></div></div>
 
 <script>
@@ -3220,11 +3219,24 @@ Comando de Policiamento de Choque
         await rpCarregarPonto();const atual=rpRegistros.find(r=>r.status==='Aberto'&&r.profile_id===usuarioDemo.id);if(iniciou&&atual)rpAbrirDetalhe(atual.id);else if(rpSelecionado)rpAbrirDetalhe(rpSelecionado.id);
       }catch(e){alert('Não foi possível registrar o ponto: '+(e.message||e));}
     }
+    async function rpCancelarPonto(id){
+      const r=rpRegistros.find(x=>x.id===id);
+      if(!r||r.status!=='Aberto'||r.profile_id!==usuarioDemo?.id){alert('Só é possível cancelar uma jornada aberta do seu próprio usuário.');return;}
+      if(!confirm('Deseja cancelar este ponto? A jornada aberta e suas pausas serão excluídas e não entrarão no relatório de horas.'))return;
+      try{
+        const {error:pausasErro}=await supabaseClient.from('registro_ponto_pausas').delete().eq('ponto_id',id);
+        if(pausasErro)throw pausasErro;
+        const {error:pontoErro}=await supabaseClient.from('registro_ponto').delete().eq('id',id).eq('profile_id',usuarioDemo.id).eq('status','Aberto');
+        if(pontoErro)throw pontoErro;
+        document.getElementById('rpDetalheModal').hidden=true;
+        await rpCarregarPonto();
+      }catch(e){alert('Não foi possível cancelar o ponto: '+(e.message||e));}
+    }
     async function rpEncerrar(id){const r=rpRegistros.find(x=>x.id===id);if(!r||r.profile_id!==usuarioDemo?.id)return;if(!confirm('Deseja encerrar seu ponto agora?'))return;try{const aberta=rpPausasDo(id).find(p=>!p.fim_at);if(aberta){const {error:pe}=await supabaseClient.from('registro_ponto_pausas').update({fim_at:new Date().toISOString()}).eq('id',aberta.id);if(pe)throw pe;}const {error}=await supabaseClient.from('registro_ponto').update({fim_at:new Date().toISOString(),status:'Encerrado'}).eq('id',id);if(error)throw error;document.getElementById('rpDetalheModal').hidden=true;await rpCarregarPonto();}catch(e){alert('Não foi possível encerrar o ponto: '+(e.message||e));}}
     function rpAbrirDetalhe(id){rpSelecionado=rpRegistros.find(x=>x.id===id);if(!rpSelecionado)return;const r=rpSelecionado;const pausas=rpPausasDo(id);const dur=r.status==='Encerrado'?rpDuracao(rpCalcular(r)):rpDuracao(rpMinutos(r.inicio_at,null)-pausas.reduce((n,p)=>n+rpMinutos(p.inicio_at,p.fim_at),0));
       document.getElementById('rpDetalheDados').innerHTML=[['Policial',r.nome_snapshot],['Patente',r.patente_snapshot],['Início',rpDataHora(r.inicio_at)],['Encerramento',rpDataHora(r.fim_at)],['Duração líquida',dur],['Registrado em',rpDataHora(r.created_at)],['Situação',r.status],['Correção',r.motivo_correcao||'Sem correção'],['Corrigido por',r.corrigido_por||'—'],['Data da correção',rpDataHora(r.corrigido_em)]].map(([k,v])=>`<div><small>${k.toUpperCase()}</small><strong>${reEsc(v||'—')}</strong></div>`).join('');
       document.getElementById('rpDetalhePausas').innerHTML=pausas.length?pausas.map((p,i)=>`<div class="rp-item"><div><strong>Intervalo ${i+1}</strong><small>Início: ${rpDataHora(p.inicio_at)} · Retorno: ${rpDataHora(p.fim_at)}</small></div><span class="rp-tag">${rpDuracao(rpMinutos(p.inicio_at,p.fim_at))}</span></div>`).join(''):'<div class="rp-vazio">Nenhum intervalo registrado.</div>';
-      const b=document.getElementById('rpCorrigirPonto');const donoAberto=r.status==='Aberto'&&r.profile_id===usuarioDemo?.id;const pausaAberta=pausas.some(p=>!p.fim_at);document.getElementById('rpDetalheStatus').textContent=donoAberto?'PONTO BATIDO — JORNADA EM ANDAMENTO':'Detalhamento da jornada registrada';const bp=document.getElementById('rpPausaDetalhe');bp.hidden=!donoAberto;bp.textContent=pausaAberta?'RETORNAR DA PAUSA':'REGISTRAR PAUSA';bp.onclick=()=>rpBaterPonto();const be=document.getElementById('rpEncerrarDetalhe');be.hidden=!donoAberto;be.onclick=()=>rpEncerrar(r.id);b.hidden=!rpEhP1();b.textContent='CORRIGIR REGISTRO (P1)';b.onclick=rpAbrirCorrecao;document.getElementById('rpDetalheModal').hidden=false;
+      const b=document.getElementById('rpCorrigirPonto');const donoAberto=r.status==='Aberto'&&r.profile_id===usuarioDemo?.id;const pausaAberta=pausas.some(p=>!p.fim_at);document.getElementById('rpDetalheStatus').textContent=donoAberto?'PONTO BATIDO — JORNADA EM ANDAMENTO':'Detalhamento da jornada registrada';const bp=document.getElementById('rpPausaDetalhe');bp.hidden=!donoAberto;bp.textContent=pausaAberta?'RETORNAR DA PAUSA':'REGISTRAR PAUSA';bp.onclick=()=>rpBaterPonto();const bc=document.getElementById('rpCancelarDetalhe');bc.hidden=!donoAberto;bc.onclick=()=>rpCancelarPonto(r.id);const be=document.getElementById('rpEncerrarDetalhe');be.hidden=!donoAberto;be.onclick=()=>rpEncerrar(r.id);b.hidden=!rpEhP1();b.textContent='CORRIGIR REGISTRO (P1)';b.onclick=rpAbrirCorrecao;document.getElementById('rpDetalheModal').hidden=false;
     }
     function rpParaInput(v){if(!v)return '';const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
     function rpAbrirCorrecao(){if(!rpEhP1()||!rpSelecionado)return;document.getElementById('rpCorrInicio').value=rpParaInput(rpSelecionado.inicio_at);document.getElementById('rpCorrFim').value=rpParaInput(rpSelecionado.fim_at);document.getElementById('rpCorrMotivo').value='';document.getElementById('rpCorrecaoModal').hidden=false;}
@@ -3260,18 +3272,7 @@ Comando de Policiamento de Choque
     }
     document.getElementById("rpTabMeuPonto")?.addEventListener("click",()=>rpSelecionarAba("ponto"));
     document.getElementById("rpTabRelatorios")?.addEventListener("click",()=>rpSelecionarAba("relatorios"));
-    document.getElementById('rpBaterPonto')?.addEventListener('click',()=>{
-      const acao=document.getElementById('rpBaterPonto').dataset.acao||'iniciar';
-      if(acao==='iniciar'){document.getElementById('rpConfirmarInicio').hidden=false;return;}
-      rpBaterPonto();
-    });
-    document.getElementById('rpConfirmarBater')?.addEventListener('click',async()=>{
-      document.getElementById('rpConfirmarInicio').hidden=true;
-      await rpBaterPonto();
-    });
-    document.getElementById('rpCancelarBater')?.addEventListener('click',()=>{
-      document.getElementById('rpConfirmarInicio').hidden=true;
-    });
+    document.getElementById('rpBaterPonto')?.addEventListener('click',rpBaterPonto);
     document.getElementById("rpGerarSemana")?.addEventListener("click",()=>rpRelatorio("semana"));
     document.getElementById("rpGerarMes")?.addEventListener("click",()=>rpRelatorio("mes"));
     document.getElementById("rpBuscaPolicial")?.addEventListener("input",e=>rpRenderBuscaP1(e.target.value));
