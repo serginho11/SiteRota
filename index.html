@@ -969,6 +969,7 @@
 
     /* Registro de Ponto */
     .rp-painel{margin:18px 0;padding:16px;border:1px solid #38383e;background:#141416}
+    .rp-p1-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:14px 0}.rp-p1-toolbar .re-search{flex:1;min-width:220px}.rp-grafico-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;margin-top:14px}.rp-grafico-dia{display:flex;flex-direction:column;justify-content:end;gap:6px;text-align:center;min-width:0}.rp-grafico-barra{min-height:4px;background:linear-gradient(180deg,#e0444d,#7e1821);border-radius:4px 4px 0 0}.rp-grafico-dia small{font-size:9px;color:#aaa}.rp-grafico-dia strong{font-size:10px;color:#eee}.rp-policial-opcao{padding:11px;border:1px solid #35353a;background:#19191c;margin:6px 0;cursor:pointer}.rp-policial-opcao:hover{border-color:#9e2932}
     .rp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
     .rp-head h3{margin:0;color:#fff;font-size:15px}
     .rp-resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:13px 0}
@@ -1213,6 +1214,7 @@
             <button class="menu-subitem" type="button" data-pagina="registro-efetivo">Registro de Efetivo</button>
             <button class="menu-subitem" type="button" data-pagina="transferencia">Transferência</button>
             <button class="menu-subitem" type="button" data-pagina="ausencia">Ausência</button>
+             <button class="menu-subitem" type="button" data-pagina="controle-servico">Controle de Serviço</button>
           </div>
         </div>
 
@@ -1489,6 +1491,22 @@
             <div class="pm-table-wrap"><table class="pm-table"><thead><tr><th>POLICIAL</th><th>PERÍODO</th><th>MOTIVO</th><th>REGISTRO</th></tr></thead><tbody id="listaAusencias"><tr><td colspan="4">Carregando ausências...</td></tr></tbody></table></div>
           </section>
         </section>
+        <section id="paginaControleServico" data-page-view hidden>
+          <div class="bi-breadcrumb">P1 · PESSOAL › CONTROLE DE SERVIÇO</div>
+          <div class="bi-cabecalho"><div><h1 class="bi-titulo">CONTROLE DE SERVIÇO</h1><p class="bi-descricao">Bate-ponto, pausas, encerramento de jornada e histórico individual de horas de serviço.</p></div></div>
+          <section class="rp-painel" id="rePontoPainel">
+            <div class="rp-head"><div><h3>MEU REGISTRO DE PONTO</h3><p class="re-help" id="rpPolicialAtual">Localizando sua ficha funcional...</p></div><div class="rp-acoes"><button class="rp-btn destaque" id="rpBaterPonto" type="button">BATER PONTO</button><button class="rp-btn" id="rpEncerrarPonto" type="button" hidden>ENCERRAR PONTO</button></div></div>
+            <div class="rp-resumo"><div class="rp-stat"><small>Total acumulado</small><strong id="rpTotalGeral">0h 00min</strong></div><div class="rp-stat"><small>Jornadas no mês</small><strong id="rpTotalMes">0</strong></div><div class="rp-stat"><small>Horas no mês</small><strong id="rpHorasMes">0h 00min</strong></div><div class="rp-stat"><small>Status atual</small><strong id="rpStatusAtual">Sem ponto</strong></div></div>
+            <div id="rpRelatorioArea" class="rp-report" hidden></div>
+            <div class="rp-head" style="margin-top:20px"><h3>HISTÓRICO DAS JORNADAS</h3><span class="re-help">Clique em um registro para ver entrada, pausas e saída.</span></div>
+            <div id="rpLista" class="rp-lista"><div class="rp-vazio">Carregando histórico de ponto...</div></div>
+          </section>
+          <section class="ap-chart-card" id="rpPainelP1Relatorios" style="margin-top:18px" hidden>
+            <div class="ap-chart-head"><div><h3>RELATÓRIOS DE PONTO — P1</h3><small>Consulte a jornada de qualquer policial do efetivo.</small></div></div>
+            <div class="rp-p1-toolbar"><input class="re-search" id="rpBuscaPolicial" type="search" placeholder="Pesquisar policial pelo nome, patente ou RE..."><button class="bi-botao" id="rpGerarSemana" type="button">ÚLTIMOS 7 DIAS</button><button class="bi-botao" id="rpGerarMes" type="button">RELATÓRIO MENSAL</button></div>
+            <div id="rpBuscaResultados" class="rp-lista"></div>
+          </section>
+        </section>
         <section id="paginaMapaForca" data-page-view hidden>
           <div class="bi-breadcrumb">P3 · PLANEJAMENTO › MAPA FORÇA</div><h1 class="bi-titulo">MAPA FORÇA</h1>
           <p class="bi-descricao">Consulte os mapas de força registrados e abra o formulário somente quando precisar cadastrar um novo.</p>
@@ -1715,7 +1733,7 @@ Comando de Policiamento de Choque
     </div><p class="re-help">O RE será gerado automaticamente pelo banco no formato 00000-1 e não poderá se repetir.</p><div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR FICHA</button></div></form></div></div>
   <div class="re-modal" id="reFichaModal" hidden><div class="re-modal-box"><div class="re-modal-head"><div><h2 id="reFichaNome">FICHA INDIVIDUAL</h2><p id="reFichaSub" class="re-help"></p></div><button class="re-close" id="reFecharFicha" type="button">×</button></div>
     <div class="pm-detail-grid" id="reFichaDados"></div><div class="re-detail-actions"><button class="bi-botao" id="reEditarFicha" type="button">EDITAR FICHA</button><button class="bi-botao" id="reAdicionarHistorico" type="button">＋ ADICIONAR HISTÓRICO</button><button class="bi-botao" id="reExcluirFicha" type="button" hidden style="background:#7b2028">EXCLUIR FICHA</button></div>
-    <section class="rp-painel" id="rePontoPainel"><div class="rp-head"><h3>REGISTRO DE PONTO / HORAS PATRULHADAS</h3><div class="rp-acoes"><button class="rp-btn destaque" id="rpBaterPonto" type="button">BATER PONTO</button><button class="rp-btn" id="rpEncerrarPonto" type="button" hidden>ENCERRAR PONTO</button><button class="rp-btn" id="rpRelatorioSemana" type="button">RELATÓRIO SEMANAL</button><button class="rp-btn" id="rpRelatorioSemestre" type="button">RELATÓRIO SEMESTRAL</button></div></div><div class="rp-resumo"><div class="rp-stat"><small>Total acumulado</small><strong id="rpTotalGeral">0h 00min</strong></div><div class="rp-stat"><small>Jornadas no mês</small><strong id="rpTotalMes">0</strong></div><div class="rp-stat"><small>Horas no mês</small><strong id="rpHorasMes">0h 00min</strong></div><div class="rp-stat"><small>Status atual</small><strong id="rpStatusAtual">Sem ponto</strong></div></div><div id="rpRelatorioArea" class="rp-report" hidden></div><div id="rpLista" class="rp-lista"><div class="rp-vazio">Carregando histórico de ponto...</div></div></section>
+    
     <h3 style="margin:18px 0 8px">HISTÓRICO FUNCIONAL</h3><div class="re-tabs" id="reHistoricoAbas"></div><div id="reHistoricoLista"></div></div></div>
   <div class="re-modal" id="reEventoModal" hidden><div class="re-modal-box" style="max-width:680px"><div class="re-modal-head"><h2>ADICIONAR AO HISTÓRICO</h2><button class="re-close" id="reFecharEvento" type="button">×</button></div>
     <form id="reEventoForm"><div class="re-form-grid"><label>Tipo de registro<select id="reEventoTipo"><option value="Promocao">Promoção</option><option value="Transferencia">Transferência</option><option value="Curso">Curso concluído</option><option value="Medalha">Medalha / condecoração</option><option value="Disciplina">Registro disciplinar</option><option value="Anotacao">Anotação</option></select></label><label>Data *<input id="reEventoData" type="date" required></label><label class="wide">Título / identificação *<input id="reEventoTitulo" required placeholder="Ex.: Promoção a 2º Sargento / Curso POP"></label><div id="reEventoTransferenciaCampos" class="wide" hidden><label>Origem<input id="reEventoOrigem" placeholder="Batalhão / cidade de origem"></label><label>Destino<input id="reEventoDestino" placeholder="Batalhão / cidade de destino"></label></div><label class="wide">Detalhes<textarea id="reEventoDetalhes" placeholder="Informações complementares, instituição, resultado, motivo..."></textarea></label></div><div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR NO HISTÓRICO</button></div></form></div></div>
@@ -2467,6 +2485,7 @@ Comando de Policiamento de Choque
       if (id === "paginaHierarquia") carregarHierarquia();
       if (id === "paginaRegistroEfetivo") reCarregar().catch(reErro);
       if (id === "paginaAusencia") carregarAusencias();
+       if (id === "paginaControleServico") rpAbrirControleServico().catch(error=>{console.error("Controle de Serviço:",error);document.getElementById("rpLista").innerHTML='<div class="rp-vazio">Não foi possível carregar o controle de serviço: '+reEsc(error?.message||"erro desconhecido")+'</div>';});
       if (id === "paginaMapaForca") { document.getElementById("mapaData").value=pmHojeISO(); carregarMapasForca(); }
     }
 
@@ -2483,6 +2502,7 @@ Comando de Policiamento de Choque
       "registro-efetivo":"paginaRegistroEfetivo",
       "transferencia":"paginaTransferencia",
       "ausencia":"paginaAusencia",
+      "controle-servico":"paginaControleServico",
       "mapa-forca":"paginaMapaForca",
       "rso":"paginaRSO",
       "estatisticas":"paginaEstatisticas",
@@ -2965,6 +2985,21 @@ Comando de Policiamento de Choque
     const rpMinutos=(inicio,fim)=>{if(!inicio)return 0;return Math.max(0,Math.floor(((fim?new Date(fim):new Date())-new Date(inicio))/60000));};
     const rpEhP1=()=>!!(usuarioDemo?.isAdmin||/\bP1\b/i.test(String(usuarioDemo?.secao||''))||/\bP1\b/i.test(String(usuarioDemo?.funcao||''))||/\bP1\b/i.test(String(usuarioDemo?.posto||'')));
     function rpEhDono(){const r=reSelecionado;return !!r&&(String(r.profile_id||'')===String(usuarioDemo?.id||'')||(usuarioDemo?.discordId&&String(r.discord_id||'')===String(usuarioDemo.discordId)));}
+    async function rpAbrirControleServico(){
+      const painelP1=document.getElementById("rpPainelP1Relatorios");if(painelP1)painelP1.hidden=!rpEhP1();
+      await reCarregar();
+      let ficha=reRegistros.find(r=>String(r.profile_id||"")===String(usuarioDemo?.id||""));
+      if(!ficha&&usuarioDemo?.discordId)ficha=reRegistros.find(r=>String(r.discord_id||"")===String(usuarioDemo.discordId));
+      if(!ficha){document.getElementById("rpPolicialAtual").textContent="Sua ficha funcional ainda não está vinculada ao seu perfil.";document.getElementById("rpLista").innerHTML='<div class="rp-vazio">A P1 precisa vincular seu perfil à ficha do efetivo antes do primeiro ponto.</div>';document.getElementById("rpBaterPonto").disabled=true;}
+      else{reSelecionado=ficha;document.getElementById("rpPolicialAtual").textContent=(ficha.patente?ficha.patente+" · ":"")+ficha.nome_completo;document.getElementById("rpBaterPonto").disabled=false;await rpCarregarPonto();}
+      if(rpEhP1())rpRenderBuscaP1("");
+    }
+    function rpRenderBuscaP1(termo){
+      const alvo=document.getElementById("rpBuscaResultados");if(!alvo)return;const q=String(termo||"").trim().toLocaleLowerCase("pt-BR");
+      const itens=reRegistros.filter(r=>!q||[r.nome_completo,r.patente,r.re,r.discord_id].some(v=>String(v||"").toLocaleLowerCase("pt-BR").includes(q))).slice(0,30);
+      alvo.innerHTML=itens.length?itens.map(r=>'<div class="rp-policial-opcao" data-rp-policial="'+reEsc(r.id)+'"><strong>'+reEsc(r.nome_completo)+'</strong><small> · '+reEsc(r.patente||"Patente não informada")+' · RE '+reEsc(r.re||"—")+'</small></div>').join(""):'<div class="rp-vazio">Nenhum policial encontrado.</div>';
+      alvo.querySelectorAll("[data-rp-policial]").forEach(el=>el.addEventListener("click",async()=>{const ficha=reRegistros.find(r=>String(r.id)===String(el.dataset.rpPolicial));if(!ficha)return;reSelecionado=ficha;document.getElementById("rpPolicialAtual").textContent=(ficha.patente?ficha.patente+" · ":"")+ficha.nome_completo;document.getElementById("rpBaterPonto").disabled=String(ficha.profile_id||"")!==String(usuarioDemo?.id||"");await rpCarregarPonto();document.getElementById("rpRelatorioArea").hidden=true;}));
+    }
     async function rpCarregarPonto(){
       if(!reSelecionado)return;
       if(usuarioDemo?.id&&!usuarioDemo.discordId){try{const {data:perfil}=await supabaseClient.from('profiles').select('discord_user_id').eq('id',usuarioDemo.id).maybeSingle();usuarioDemo.discordId=perfil?.discord_user_id||'';}catch(_){}}
@@ -3013,10 +3048,18 @@ Comando de Policiamento de Choque
     function rpParaInput(v){if(!v)return '';const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
     function rpAbrirCorrecao(){if(!rpEhP1()||!rpSelecionado)return;document.getElementById('rpCorrInicio').value=rpParaInput(rpSelecionado.inicio_at);document.getElementById('rpCorrFim').value=rpParaInput(rpSelecionado.fim_at);document.getElementById('rpCorrMotivo').value='';document.getElementById('rpCorrecaoModal').hidden=false;}
     async function rpSalvarCorrecao(e){e.preventDefault();if(!rpEhP1()||!rpSelecionado)return;const inicio=document.getElementById('rpCorrInicio').value,fim=document.getElementById('rpCorrFim').value,motivo=document.getElementById('rpCorrMotivo').value.trim();if(!motivo){alert('Informe o motivo da correção.');return;}if(fim&&new Date(fim)<=new Date(inicio)){alert('O encerramento deve ser posterior ao início.');return;}try{const {error}=await supabaseClient.from('registro_ponto').update({inicio_at:new Date(inicio).toISOString(),fim_at:fim?new Date(fim).toISOString():null,status:fim?'Encerrado':'Aberto',motivo_correcao:motivo,corrigido_por:usuarioDemo.id,corrigido_em:new Date().toISOString()}).eq('id',rpSelecionado.id);if(error)throw error;document.getElementById('rpCorrecaoModal').hidden=true;document.getElementById('rpDetalheModal').hidden=true;await rpCarregarPonto();}catch(e2){alert('Não foi possível corrigir o ponto: '+(e2.message||e2));}}
-    function rpRelatorio(tipo){rpRelatorioTipo=tipo;const agora=new Date();let inicio=new Date(agora);if(tipo==='semana'){const dia=(agora.getDay()+6)%7;inicio.setDate(agora.getDate()-dia);inicio.setHours(0,0,0,0);}else{inicio.setMonth(agora.getMonth()-6);inicio.setHours(0,0,0,0);}const itens=rpRegistros.filter(r=>new Date(r.inicio_at)>=inicio&&r.status==='Encerrado');const minutos=itens.reduce((n,r)=>n+rpCalcular(r),0);const mes=rpRegistros.filter(r=>{const d=new Date(r.inicio_at);return d.getMonth()===agora.getMonth()&&d.getFullYear()===agora.getFullYear()&&r.status==='Encerrado';}).length;const area=document.getElementById('rpRelatorioArea');area.hidden=false;area.innerHTML=`<strong>${tipo==='semana'?'RELATÓRIO SEMANAL':'RELATÓRIO SEMESTRAL'} — ${reEsc(reSelecionado.nome_completo)}</strong><br>Período inicial: ${rpDataHora(inicio.toISOString())}<br>Jornadas encerradas no período: <b>${itens.length}</b><br>Total de horas líquidas: <b>${rpDuracao(minutos)}</b><br>Jornadas no mês atual: <b>${mes}</b>`;}
+    function rpRelatorio(tipo){
+      if(!reSelecionado)return;const agora=new Date(),inicio=new Date(agora);if(tipo==="semana")inicio.setDate(agora.getDate()-6);else inicio.setDate(1);inicio.setHours(0,0,0,0);
+      const fim=new Date(agora);fim.setHours(23,59,59,999);const itens=rpRegistros.filter(r=>{const d=new Date(r.inicio_at);return d>=inicio&&d<=fim&&r.status==="Encerrado";});
+      const minutos=itens.reduce((n,r)=>n+rpCalcular(r),0),dias=[],quantidade=tipo==="semana"?7:agora.getDate();
+      for(let i=0;i<quantidade;i++){const d=new Date(inicio);d.setDate(inicio.getDate()+i);const rs=itens.filter(r=>new Date(r.inicio_at).toDateString()===d.toDateString());dias.push({data:d,minutos:rs.reduce((n,r)=>n+rpCalcular(r),0)});}
+      const max=Math.max(60,...dias.map(d=>d.minutos)),area=document.getElementById("rpRelatorioArea");area.hidden=false;
+      area.innerHTML='<strong>'+(tipo==="semana"?"RELATÓRIO DOS ÚLTIMOS 7 DIAS":"RELATÓRIO MENSAL")+' — '+reEsc(reSelecionado.nome_completo)+'</strong><br>Jornadas encerradas: <b>'+itens.length+'</b><br>Total de horas líquidas: <b>'+rpDuracao(minutos)+'</b><div class="rp-grafico-dias">'+dias.map(d=>'<div class="rp-grafico-dia"><strong>'+rpDuracao(d.minutos)+'</strong><div class="rp-grafico-barra" style="height:'+Math.max(4,Math.round(d.minutos/max*100))+'px"></div><small>'+d.data.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+'</small></div>').join("")+'</div>';
+    }
     document.getElementById('rpBaterPonto')?.addEventListener('click',rpBaterPonto);
-    document.getElementById('rpRelatorioSemana')?.addEventListener('click',()=>rpRelatorio('semana'));
-    document.getElementById('rpRelatorioSemestre')?.addEventListener('click',()=>rpRelatorio('semestre'));
+    document.getElementById("rpGerarSemana")?.addEventListener("click",()=>rpRelatorio("semana"));
+    document.getElementById("rpGerarMes")?.addEventListener("click",()=>rpRelatorio("mes"));
+    document.getElementById("rpBuscaPolicial")?.addEventListener("input",e=>rpRenderBuscaP1(e.target.value));
     document.getElementById('rpFecharDetalhe')?.addEventListener('click',()=>document.getElementById('rpDetalheModal').hidden=true);
     document.getElementById('rpFecharCorrecao')?.addEventListener('click',()=>document.getElementById('rpCorrecaoModal').hidden=true);
     document.getElementById('rpCorrecaoForm')?.addEventListener('submit',rpSalvarCorrecao);
