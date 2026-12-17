@@ -3009,7 +3009,8 @@ Comando de Policiamento de Choque
       if(!reSelecionado)return;
       if(usuarioDemo?.id&&!usuarioDemo.discordId){try{const {data:perfil}=await supabaseClient.from('profiles').select('discord_user_id').eq('id',usuarioDemo.id).maybeSingle();usuarioDemo.discordId=perfil?.discord_user_id||'';}catch(_){}}
       if(reSelecionado.discord_id&&usuarioDemo?.discordId&&String(reSelecionado.discord_id)===String(usuarioDemo.discordId)&&!reSelecionado.profile_id){const {error:linkError}=await supabaseClient.from('registro_efetivo').update({profile_id:usuarioDemo.id}).eq('id',reSelecionado.id);if(!linkError)reSelecionado.profile_id=usuarioDemo.id;}
-      const {data,error}=await supabaseClient.from('registro_ponto').select('*').eq('profile_id',usuarioDemo.id).order('inicio_at',{ascending:false});
+      const perfilConsulta=(rpEhP1()&&reSelecionado.profile_id)?reSelecionado.profile_id:usuarioDemo.id;
+      const {data,error}=await supabaseClient.from('registro_ponto').select('*').eq('profile_id',perfilConsulta).order('inicio_at',{ascending:false});
       if(error){console.error('Ponto:',error);document.getElementById('rpLista').innerHTML='<div class="rp-vazio">Não foi possível carregar o ponto. A migration de Registro de Ponto ainda precisa ser executada no Supabase.</div>';return;}
       rpRegistros=data||[];const ids=rpRegistros.map(x=>x.id);
       if(ids.length){const {data:p,error:pe}=await supabaseClient.from('registro_ponto_pausas').select('*').in('ponto_id',ids).order('inicio_at',{ascending:true});if(pe)throw pe;rpPausas=p||[];}else rpPausas=[];
