@@ -2986,13 +2986,18 @@ Comando de Policiamento de Choque
     const rpEhP1=()=>!!(usuarioDemo?.isAdmin||/\bP1\b/i.test(String(usuarioDemo?.secao||''))||/\bP1\b/i.test(String(usuarioDemo?.funcao||''))||/\bP1\b/i.test(String(usuarioDemo?.posto||'')));
     function rpEhDono(){const r=reSelecionado;return !!r&&(String(r.profile_id||'')===String(usuarioDemo?.id||'')||(usuarioDemo?.discordId&&String(r.discord_id||'')===String(usuarioDemo.discordId)));}
     async function rpAbrirControleServico(){
-      const painelP1=document.getElementById("rpPainelP1Relatorios");if(painelP1)painelP1.hidden=!rpEhP1();
-      await reCarregar();
-      let ficha=reRegistros.find(r=>String(r.profile_id||"")===String(usuarioDemo?.id||""));
-      if(!ficha&&usuarioDemo?.discordId)ficha=reRegistros.find(r=>String(r.discord_id||"")===String(usuarioDemo.discordId));
-      if(!ficha){document.getElementById("rpPolicialAtual").textContent="Sua ficha funcional ainda não está vinculada ao seu perfil.";document.getElementById("rpLista").innerHTML='<div class="rp-vazio">A P1 precisa vincular seu perfil à ficha do efetivo antes do primeiro ponto.</div>';document.getElementById("rpBaterPonto").disabled=true;}
-      else{reSelecionado=ficha;document.getElementById("rpPolicialAtual").textContent=(ficha.patente?ficha.patente+" · ":"")+ficha.nome_completo;document.getElementById("rpBaterPonto").disabled=false;await rpCarregarPonto();}
-      if(rpEhP1())rpRenderBuscaP1("");
+      const ehP1=rpEhP1(),painelP1=document.getElementById("rpPainelP1Relatorios");
+      if(painelP1)painelP1.hidden=!ehP1;
+      // O ponto individual usa o perfil autenticado; ficha do efetivo é opcional.
+      if(ehP1){try{await reCarregar();}catch(e){console.warn("Lista do efetivo indisponível para relatórios P1:",e);}}
+      if(!usuarioDemo?.id)throw new Error("Não foi possível identificar o perfil autenticado.");
+      const ficha=reRegistros.find(r=>String(r.profile_id||"")===String(usuarioDemo.id))
+        || {id:null,profile_id:usuarioDemo.id,nome_completo:usuarioDemo.nome||"Policial",patente:usuarioDemo.patente||"",discord_id:usuarioDemo.discordId||""};
+      reSelecionado=ficha;
+      document.getElementById("rpPolicialAtual").textContent=(ficha.patente?ficha.patente+" · ":"")+ficha.nome_completo;
+      document.getElementById("rpBaterPonto").disabled=false;
+      await rpCarregarPonto();
+      if(ehP1)rpRenderBuscaP1("");
     }
     function rpRenderBuscaP1(termo){
       const alvo=document.getElementById("rpBuscaResultados");if(!alvo)return;const q=String(termo||"").trim().toLocaleLowerCase("pt-BR");
@@ -3004,7 +3009,7 @@ Comando de Policiamento de Choque
       if(!reSelecionado)return;
       if(usuarioDemo?.id&&!usuarioDemo.discordId){try{const {data:perfil}=await supabaseClient.from('profiles').select('discord_user_id').eq('id',usuarioDemo.id).maybeSingle();usuarioDemo.discordId=perfil?.discord_user_id||'';}catch(_){}}
       if(reSelecionado.discord_id&&usuarioDemo?.discordId&&String(reSelecionado.discord_id)===String(usuarioDemo.discordId)&&!reSelecionado.profile_id){const {error:linkError}=await supabaseClient.from('registro_efetivo').update({profile_id:usuarioDemo.id}).eq('id',reSelecionado.id);if(!linkError)reSelecionado.profile_id=usuarioDemo.id;}
-      const {data,error}=await supabaseClient.from('registro_ponto').select('*').eq('registro_id',reSelecionado.id).order('inicio_at',{ascending:false});
+      const {data,error}=await supabaseClient.from('registro_ponto').select('*').eq('profile_id',usuarioDemo.id).order('inicio_at',{ascending:false});
       if(error){console.error('Ponto:',error);document.getElementById('rpLista').innerHTML='<div class="rp-vazio">Não foi possível carregar o ponto. A migration de Registro de Ponto ainda precisa ser executada no Supabase.</div>';return;}
       rpRegistros=data||[];const ids=rpRegistros.map(x=>x.id);
       if(ids.length){const {data:p,error:pe}=await supabaseClient.from('registro_ponto_pausas').select('*').in('ponto_id',ids).order('inicio_at',{ascending:true});if(pe)throw pe;rpPausas=p||[];}else rpPausas=[];
@@ -3036,7 +3041,7 @@ Comando de Policiamento de Choque
       const aberto=rpRegistros.find(r=>r.status==='Aberto');
       try{
         const iniciou=!aberto;
-        if(!aberto){const row={registro_id:reSelecionado.id,profile_id:usuarioDemo.id,nome_snapshot:reSelecionado.nome_completo,patente_snapshot:reSelecionado.patente||null,inicio_at:new Date().toISOString(),status:'Aberto'};const {error}=await supabaseClient.from('registro_ponto').insert(row);if(error)throw error;}
+        if(!aberto){const row={registro_id:reSelecionado.id||null,profile_id:usuarioDemo.id,nome_snapshot:usuarioDemo.nome||reSelecionado.nome_completo,patente_snapshot:usuarioDemo.patente||reSelecionado.patente||null,inicio_at:new Date().toISOString(),status:'Aberto'};const {error}=await supabaseClient.from('registro_ponto').insert(row);if(error)throw error;}
         else if(aberto.profile_id===usuarioDemo.id){const pausa=rpPausasDo(aberto.id).find(p=>!p.fim_at);if(pausa){const {error}=await supabaseClient.from('registro_ponto_pausas').update({fim_at:new Date().toISOString()}).eq('id',pausa.id);if(error)throw error;}else{const {error}=await supabaseClient.from('registro_ponto_pausas').insert({ponto_id:aberto.id,inicio_at:new Date().toISOString()});if(error)throw error;}}
         await rpCarregarPonto();const atual=rpRegistros.find(r=>r.status==='Aberto'&&r.profile_id===usuarioDemo.id);if(iniciou&&atual)rpAbrirDetalhe(atual.id);else if(rpSelecionado)rpAbrirDetalhe(rpSelecionado.id);
       }catch(e){alert('Não foi possível registrar o ponto: '+(e.message||e));}
