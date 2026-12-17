@@ -384,6 +384,19 @@
     .pm-nav-item.ativo,.pm-nav-item:hover { background:var(--vermelho); color:#fff; }
     .pm-nav-item.ativo small,.pm-nav-item:hover small { color:#f3dfe1; }
     .pm-topnav.pm-two-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .pm-meu-perfil { background:#202022;border:1px solid #303034;border-top:4px solid var(--vermelho);border-radius:13px;padding:22px 24px;margin:8px 0 22px; }
+    .pm-perfil-identidade { display:flex;align-items:center;gap:18px;min-width:0; }
+    .pm-perfil-avatar { width:82px;height:82px;flex:0 0 82px;border-radius:50%;background:var(--vermelho);color:#fff;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:900;overflow:hidden; }
+    .pm-perfil-avatar img { width:100%;height:100%;object-fit:cover; }
+    .pm-perfil-nome { font-size:23px;font-weight:900;color:#fff;margin:0 0 5px; }
+    .pm-perfil-patente { color:#ff6268;font-weight:700;margin-bottom:9px; }
+    .pm-perfil-meta { display:flex;flex-wrap:wrap;gap:8px 22px;color:#b9b9bf;font-size:13px; }
+    .pm-meu-indicadores { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0 0 22px; }
+    .pm-meu-indicador { min-height:104px;background:#202022;border:1px solid #303034;border-radius:12px;padding:18px 20px; }
+    .pm-meu-indicador small { display:block;color:#898990;font-size:10px;letter-spacing:1px;text-transform:uppercase;line-height:1.5;margin-bottom:12px; }
+    .pm-meu-indicador strong { display:block;color:#fff;font-size:24px;font-weight:900; }
+    @media(max-width:850px){.pm-meu-indicadores{grid-template-columns:repeat(2,minmax(0,1fr));}.pm-perfil-nome{font-size:19px;}}
+    @media(max-width:520px){.pm-meu-perfil{padding:16px}.pm-perfil-avatar{width:62px;height:62px;flex-basis:62px}.pm-perfil-meta{gap:6px 12px}.pm-meu-indicadores{gap:8px}.pm-meu-indicador{padding:13px;min-height:90px}}
     .pm-topnav.pm-two-tabs .pm-nav-item:last-child { border-right:0; }
     .pm-tab-conteudo[hidden] { display:none !important; }
     .pm-page-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; margin:12px 0 16px; }
@@ -1342,6 +1355,26 @@
           </nav>
 
           <div id="pmViewSituacao" data-pm-view>
+            <section class="pm-meu-perfil" aria-label="Meu perfil funcional">
+              <div class="pm-perfil-identidade">
+                <div class="pm-perfil-avatar" id="pmMeuAvatar">RE</div>
+                <div style="min-width:0">
+                  <h2 class="pm-perfil-nome" id="pmMeuNome">Carregando perfil...</h2>
+                  <div class="pm-perfil-patente" id="pmMinhaPatente">Patente não informada</div>
+                  <div class="pm-perfil-meta">
+                    <span id="pmMinhaMatricula">Matrícula: —</span>
+                    <span id="pmMinhaCompanhia">CIA: —</span>
+                    <span id="pmMeuPelotao">Pelotão: —</span>
+                    <span id="pmMeuIngresso">Ingresso: —</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section class="pm-meu-indicadores" aria-label="Meus indicadores operacionais">
+              <div class="pm-meu-indicador"><small>Horas patrulhadas</small><strong id="pmMinhasHoras">0h 00min</strong></div>
+              <div class="pm-meu-indicador"><small>RSOs realizados</small><strong id="pmMeusRsos">0</strong></div>
+              <div class="pm-meu-indicador"><small>Apreensões registradas</small><strong id="pmMinhasApreensoes">0</strong></div>
+            </section>
             <div class="pm-layout">
               <div>
                 <h3 class="pm-section-title">PENDÊNCIAS DA UNIDADE</h3>
@@ -2407,6 +2440,57 @@ Comando de Policiamento de Choque
       document.getElementById("pmRsoLista").hidden = false;
       pmRenderRsos();
     }
+    async function pmCarregarMeuResumo(){
+      const nomeEl=document.getElementById("pmMeuNome");if(!nomeEl)return;
+      nomeEl.textContent=usuarioDemo.nome||"Policial";
+      document.getElementById("pmMinhaPatente").textContent=usuarioDemo.patente||"Patente não informada";
+      document.getElementById("pmMinhaMatricula").textContent="Matrícula: "+(usuarioDemo.matricula||"—");
+      let ficha=null,avatarUrl="";
+      try{
+        const [{data:efetivo,error:efetivoErro},{data:authData}]=await Promise.all([
+          supabaseClient.from("registro_efetivo").select("id,re,profile_id,nome_completo,patente,companhia,pelotao,data_ingresso,discord_id").eq("profile_id",usuarioDemo.id).maybeSingle(),
+          supabaseClient.auth.getUser()
+        ]);
+        if(efetivoErro)throw efetivoErro;
+        ficha=efetivo;
+        const meta=authData?.user?.user_metadata||{};
+        avatarUrl=meta.avatar_url||meta.picture||"";
+        if(!avatarUrl&&meta.avatar&&usuarioDemo.discordId)avatarUrl="https://cdn.discordapp.com/avatars/"+encodeURIComponent(usuarioDemo.discordId)+"/"+encodeURIComponent(meta.avatar)+".png?size=128";
+      }catch(e){console.warn("Dados complementares do prontuário indisponíveis:",e);}
+      if(!ficha&&usuarioDemo.discordId){
+        try{const {data}=await supabaseClient.from("registro_efetivo").select("id,re,profile_id,nome_completo,patente,companhia,pelotao,data_ingresso,discord_id").eq("discord_id",usuarioDemo.discordId).maybeSingle();ficha=data;}catch(e){console.warn(e);}
+      }
+      if(ficha){
+        document.getElementById("pmMeuNome").textContent=ficha.nome_completo||usuarioDemo.nome||"Policial";
+        document.getElementById("pmMinhaPatente").textContent=ficha.patente||usuarioDemo.patente||"Patente não informada";
+        document.getElementById("pmMinhaMatricula").textContent="Matrícula: "+(ficha.re||usuarioDemo.matricula||"—");
+        document.getElementById("pmMinhaCompanhia").textContent="CIA: "+(ficha.companhia||"—");
+        document.getElementById("pmMeuPelotao").textContent="Pelotão: "+(ficha.pelotao||"—");
+        document.getElementById("pmMeuIngresso").textContent="Ingresso: "+(ficha.data_ingresso?new Date(ficha.data_ingresso+"T12:00:00").toLocaleDateString("pt-BR"):"N/A");
+      }else{
+        document.getElementById("pmMinhaCompanhia").textContent="CIA: —";
+        document.getElementById("pmMeuPelotao").textContent="Pelotão: —";
+        document.getElementById("pmMeuIngresso").textContent="Ingresso: N/A";
+      }
+      const avatar=document.getElementById("pmMeuAvatar");
+      if(avatarUrl){avatar.innerHTML='<img src="'+escapeHTML(avatarUrl)+'" alt="Foto do policial">';}
+      else avatar.textContent=(usuarioDemo.nome||"RE").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
+      const [{data:pontos,error:pontoErro},{data:rsos,error:rsoErro}]=await Promise.all([
+        supabaseClient.from("registro_ponto").select("id,inicio_at,fim_at,status").eq("profile_id",usuarioDemo.id),
+        supabaseClient.from("rsos").select("id,apreensoes_texto,registrado_por").eq("registrado_por",usuarioDemo.id)
+      ]);
+      if(pontoErro)throw pontoErro;if(rsoErro)throw rsoErro;
+      const ids=(pontos||[]).map(p=>p.id);
+      let pausas=[];
+      if(ids.length){const {data,error}=await supabaseClient.from("registro_ponto_pausas").select("ponto_id,inicio_at,fim_at").in("ponto_id",ids);if(error)throw error;pausas=data||[];}
+      const pausaMin=(pontoId)=>pausas.filter(p=>p.ponto_id===pontoId).reduce((n,p)=>n+rpMinutos(p.inicio_at,p.fim_at),0);
+      const minutos=(pontos||[]).filter(p=>p.status==="Encerrado").reduce((n,p)=>n+Math.max(0,rpMinutos(p.inicio_at,p.fim_at)-pausaMin(p.id)),0);
+      const totalApreensoes=(rsos||[]).reduce((n,r)=>n+apIdentificarItens(r.apreensoes_texto||"").reduce((s,i)=>s+(Number(i.quantidade)||0),0),0);
+      document.getElementById("pmMinhasHoras").textContent=rpDuracao(minutos);
+      document.getElementById("pmMeusRsos").textContent=String((rsos||[]).length);
+      document.getElementById("pmMinhasApreensoes").textContent=String(totalApreensoes);
+    }
+
     function pmSelecionarTab(tab) {
       document.querySelectorAll("[data-pm-view]").forEach(v=>v.hidden=true);
       document.querySelectorAll("[data-pm-tab]").forEach(b=>b.classList.toggle("ativo",b.dataset.pmTab===tab));
@@ -2505,7 +2589,7 @@ Comando de Policiamento de Choque
       if (id === "paginaBOPM") bopmCarregar().catch(error=>{console.error("Erro ao carregar BOPMs:",error);document.getElementById("bopmLista").innerHTML='<div class="bi-vazio">Não foi possível consultar os BOPMs. Verifique se a migration do módulo foi executada no Supabase.</div>';});
       if (id === "paginaOficios") oficioCarregar().catch(error=>{console.error("Erro ao carregar Ofícios:",error);document.getElementById("oficioLista").innerHTML='<div class="bi-vazio">Não foi possível consultar os Ofícios. Execute a migration do módulo no Supabase.</div>';});
       if (id === "paginaRelatorioPatrulha") rpCarregar().catch(error=>{console.error("Erro ao carregar relatórios de patrulha:",error);document.getElementById("listaRelatoriosPatrulha").innerHTML='<div class="bi-vazio">Não foi possível consultar os relatórios no banco de dados.</div>';});
-      if (id === "paginaPainelPM") pmSelecionarTab("situacao");
+      if (id === "paginaPainelPM") { pmSelecionarTab("situacao"); pmCarregarMeuResumo().catch(e=>console.error("Meu resumo no Painel PM:",e)); }
       if (id === "paginaRSO") { document.getElementById("pmRsoFormView").hidden=true; document.getElementById("pmRsoLista").hidden=false; pmCarregarRsos().catch(error=>{console.error("Falha ao carregar RSOs:",error);const alvo=document.getElementById("pmListaRsos");if(alvo)alvo.innerHTML='<tr><td colspan="6">Falha ao carregar os RSOs: '+escapeHTML(error?.message||"erro desconhecido")+'</td></tr>';}); }
       if (id === "painelInicio" || id === "paginaApreensoes" || id === "paginaPainelPM") {
         pmCarregarRsos().catch(error=>{
@@ -3068,7 +3152,16 @@ Comando de Policiamento de Choque
       const alvo=document.getElementById("rpBuscaResultados");if(!alvo)return;const q=String(termo||"").trim().toLocaleLowerCase("pt-BR");
       const itens=reRegistros.filter(r=>!q||[r.nome_completo,r.patente,r.re,r.discord_id].some(v=>String(v||"").toLocaleLowerCase("pt-BR").includes(q))).slice(0,30);
       alvo.innerHTML=itens.length?itens.map(r=>'<div class="rp-policial-opcao" data-rp-policial="'+reEsc(r.id)+'"><strong>'+reEsc(r.nome_completo)+'</strong><small> · '+reEsc(r.patente||"Patente não informada")+' · RE '+reEsc(r.re||"—")+'</small></div>').join(""):'<div class="rp-vazio">Nenhum policial encontrado.</div>';
-      alvo.querySelectorAll("[data-rp-policial]").forEach(el=>el.addEventListener("click",async()=>{const ficha=reRegistros.find(r=>String(r.id)===String(el.dataset.rpPolicial));if(!ficha)return;reSelecionado=ficha;document.getElementById("rpPolicialAtual").textContent=(ficha.patente?ficha.patente+" · ":"")+ficha.nome_completo;document.getElementById("rpBaterPonto").disabled=String(ficha.profile_id||"")!==String(usuarioDemo?.id||"");await rpCarregarPonto();document.getElementById("rpRelatorioArea").hidden=true;}));
+      alvo.querySelectorAll("[data-rp-policial]").forEach(el=>el.addEventListener("click",async()=>{const ficha=reRegistros.find(r=>String(r.id)===String(el.dataset.rpPolicial));if(!ficha)return;reSelecionado=ficha;document.getElementById("rpPolicialAtual").textContent=(ficha.patente?ficha.patente+" · ":"")+ficha.nome_completo;document.getElementById("rpBaterPonto").disabled=true;await rpCarregarHistoricoRelatorio(ficha);rpRelatorio("semana");}));
+    async function rpCarregarHistoricoRelatorio(ficha){
+      const area=document.getElementById("rpRelatorioArea");area.hidden=false;area.innerHTML='<div class="rp-vazio">Carregando histórico de ponto de '+reEsc(ficha.nome_completo)+'...</div>';
+      if(!ficha.profile_id){area.innerHTML='<div class="rp-vazio">Este prontuário ainda não está vinculado a um perfil do sistema. A P1 precisa vincular o perfil para consultar os pontos.</div>';return;}
+      const {data,error}=await supabaseClient.from("registro_ponto").select("*").eq("profile_id",ficha.profile_id).order("inicio_at",{ascending:false});
+      if(error)throw error;
+      rpRegistros=data||[];const ids=rpRegistros.map(x=>x.id);
+      if(ids.length){const {data:p,error:pe}=await supabaseClient.from("registro_ponto_pausas").select("*").in("ponto_id",ids).order("inicio_at",{ascending:true});if(pe)throw pe;rpPausas=p||[];}else rpPausas=[];
+      area.innerHTML='<div class="rp-vazio">Histórico carregado. Selecione o período para visualizar o relatório.</div>';
+    }
     }
     async function rpCarregarPonto(){
       if(!reSelecionado)return;
@@ -3122,12 +3215,17 @@ Comando de Policiamento de Choque
     function rpAbrirCorrecao(){if(!rpEhP1()||!rpSelecionado)return;document.getElementById('rpCorrInicio').value=rpParaInput(rpSelecionado.inicio_at);document.getElementById('rpCorrFim').value=rpParaInput(rpSelecionado.fim_at);document.getElementById('rpCorrMotivo').value='';document.getElementById('rpCorrecaoModal').hidden=false;}
     async function rpSalvarCorrecao(e){e.preventDefault();if(!rpEhP1()||!rpSelecionado)return;const inicio=document.getElementById('rpCorrInicio').value,fim=document.getElementById('rpCorrFim').value,motivo=document.getElementById('rpCorrMotivo').value.trim();if(!motivo){alert('Informe o motivo da correção.');return;}if(fim&&new Date(fim)<=new Date(inicio)){alert('O encerramento deve ser posterior ao início.');return;}try{const {error}=await supabaseClient.from('registro_ponto').update({inicio_at:new Date(inicio).toISOString(),fim_at:fim?new Date(fim).toISOString():null,status:fim?'Encerrado':'Aberto',motivo_correcao:motivo,corrigido_por:usuarioDemo.id,corrigido_em:new Date().toISOString()}).eq('id',rpSelecionado.id);if(error)throw error;document.getElementById('rpCorrecaoModal').hidden=true;document.getElementById('rpDetalheModal').hidden=true;await rpCarregarPonto();}catch(e2){alert('Não foi possível corrigir o ponto: '+(e2.message||e2));}}
     function rpRelatorio(tipo){
-      if(!reSelecionado)return;const agora=new Date(),inicio=new Date(agora);if(tipo==="semana")inicio.setDate(agora.getDate()-6);else inicio.setDate(1);inicio.setHours(0,0,0,0);
-      const fim=new Date(agora);fim.setHours(23,59,59,999);const itens=rpRegistros.filter(r=>{const d=new Date(r.inicio_at);return d>=inicio&&d<=fim&&r.status==="Encerrado";});
+      if(!reSelecionado)return;
+      const agora=new Date(),inicio=new Date(agora);
+      if(tipo==="semana")inicio.setDate(agora.getDate()-6);else inicio.setDate(1);
+      inicio.setHours(0,0,0,0);
+      const fim=new Date(agora);fim.setHours(23,59,59,999);
+      const itens=rpRegistros.filter(r=>{const d=new Date(r.inicio_at);return d>=inicio&&d<=fim&&r.status==="Encerrado";});
       const minutos=itens.reduce((n,r)=>n+rpCalcular(r),0),dias=[],quantidade=tipo==="semana"?7:agora.getDate();
-      for(let i=0;i<quantidade;i++){const d=new Date(inicio);d.setDate(inicio.getDate()+i);const rs=itens.filter(r=>new Date(r.inicio_at).toDateString()===d.toDateString());dias.push({data:d,minutos:rs.reduce((n,r)=>n+rpCalcular(r),0)});}
+      for(let i=0;i<quantidade;i++){const d=new Date(inicio);d.setDate(inicio.getDate()+i);const rs=itens.filter(r=>new Date(r.inicio_at).toDateString()===d.toDateString());dias.push({data:d,minutos:rs.reduce((n,r)=>n+rpCalcular(r),0),registros:rs});}
       const max=Math.max(60,...dias.map(d=>d.minutos)),area=document.getElementById("rpRelatorioArea");area.hidden=false;
-      area.innerHTML='<strong>'+(tipo==="semana"?"RELATÓRIO DOS ÚLTIMOS 7 DIAS":"RELATÓRIO MENSAL")+' — '+reEsc(reSelecionado.nome_completo)+'</strong><br>Jornadas encerradas: <b>'+itens.length+'</b><br>Total de horas líquidas: <b>'+rpDuracao(minutos)+'</b><div class="rp-grafico-dias">'+dias.map(d=>'<div class="rp-grafico-dia"><strong>'+rpDuracao(d.minutos)+'</strong><div class="rp-grafico-barra" style="height:'+Math.max(4,Math.round(d.minutos/max*100))+'px"></div><small>'+d.data.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+'</small></div>').join("")+'</div>';
+      const linhas=itens.map(r=>'<article class="rp-item"><div><strong>'+rpDataHora(r.inicio_at)+' → '+rpDataHora(r.fim_at)+'</strong><small>'+rpPausasDo(r.id).length+' pausa(s) · '+rpDuracao(rpCalcular(r))+' líquidas</small></div><span class="rp-tag">ENCERRADO</span></article>').join("");
+      area.innerHTML='<strong>'+(tipo==="semana"?"RELATÓRIO DOS ÚLTIMOS 7 DIAS":"RELATÓRIO MENSAL")+' — '+reEsc(reSelecionado.nome_completo)+'</strong><div style="display:flex;flex-wrap:wrap;gap:18px;margin:12px 0"><span>Jornadas encerradas: <b>'+itens.length+'</b></span><span>Total de horas líquidas: <b>'+rpDuracao(minutos)+'</b></span><span>Dias com ponto: <b>'+dias.filter(d=>d.registros.length).length+'</b></span></div><div class="rp-grafico-dias">'+dias.map(d=>'<div class="rp-grafico-dia"><strong>'+rpDuracao(d.minutos)+'</strong><div class="rp-grafico-barra" style="height:'+Math.max(4,Math.round(d.minutos/max*100))+'px"></div><small>'+d.data.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+'</small></div>').join("")+'</div><h4 style="margin:18px 0 8px">DETALHAMENTO DAS JORNADAS</h4>'+(linhas||'<div class="rp-vazio">Nenhum ponto encerrado neste período.</div>');
     }
     function rpSelecionarAba(aba){
       const ponto=aba==="ponto";
