@@ -3016,8 +3016,10 @@ Comando de Policiamento de Choque
       const lista=document.getElementById('rpLista');if(!lista)return;
       const total=rpRegistros.reduce((n,r)=>n+(r.status==='Encerrado'?rpCalcular(r):0),0);
       const agora=new Date(),mes=rpRegistros.filter(r=>{const d=new Date(r.inicio_at);return d.getMonth()===agora.getMonth()&&d.getFullYear()===agora.getFullYear();});
+      const horasMes=mes.reduce((n,r)=>n+(r.status==='Encerrado'?rpCalcular(r):0),0);
       document.getElementById('rpTotalGeral').textContent=rpDuracao(total);
       document.getElementById('rpTotalMes').textContent=String(mes.length);
+      document.getElementById('rpHorasMes').textContent=rpDuracao(horasMes);
       const aberto=rpRegistros.find(r=>r.status==='Aberto');
       const pausado=aberto&&rpPausasDo(aberto.id).some(p=>!p.fim_at);
       document.getElementById('rpStatusAtual').textContent=aberto?(pausado?'Em pausa':'Em serviço'):'Sem ponto';
