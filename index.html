@@ -2439,7 +2439,12 @@ Comando de Policiamento de Choque
         const membros = membrosResp.data || [];
         const cargos = (cargosResp.data || []).sort((a,b)=>(hierarquiaOrdem[b.mapped_value]||0)-(hierarquiaOrdem[a.mapped_value]||0));
         const comPatente = membros.filter(m=>cargos.some(c=>(m.role_ids||[]).includes(c.role_id)));
-        resumoEl.textContent = comPatente.length + " policial(is) com patente configurada · " + membros.length + " membro(s) no servidor";
+        let syncResumo="";
+        if(usuarioDemo?.isAdmin){
+          try{const sync=await reSincronizarHierarquiaEfetivo(membros,cargos);syncResumo=sync.criados?" · "+sync.criados+" ficha(s) criada(s) no Registro de Efetivo":"";}
+          catch(syncError){console.warn("Sincronização da hierarquia para o efetivo falhou:",syncError);syncResumo=" · sincronização pendente: verifique as permissões do Registro de Efetivo";}
+        }
+        resumoEl.textContent = comPatente.length + " policial(is) com patente configurada · " + membros.length + " membro(s) no servidor" + syncResumo;
         if (!comPatente.length) {
           listaEl.innerHTML = '<div class="modulo-placeholder">Nenhum membro com patente configurada foi encontrado. Confira os cargos vinculados no painel de integração Discord.</div>';
           return;
@@ -2912,7 +2917,36 @@ Comando de Policiamento de Choque
     const reEsc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const reData = v => v ? new Date(v+"T12:00:00").toLocaleDateString("pt-BR") : "—";
     function reErro(e){console.error("Registro de Efetivo:",e);const el=document.getElementById("reLista");if(el)el.innerHTML='<div class="re-empty">Não foi possível carregar/salvar os registros. Confirme se o SQL de implantação foi executado no Supabase. '+reEsc(e?.message||"")+'</div>';}
+    async function reSincronizarHierarquiaEfetivo(membrosInformados=null,cargosInformados=null){
+      // Cria somente fichas ausentes; dados preenchidos pela P1 nunca são sobrescritos.
+      if(!usuarioDemo?.isAdmin)return {criados:0,ignorados:0};
+      let membros=membrosInformados,cargos=cargosInformados;
+      if(!membros||!cargos){
+        const [mr,cr]=await Promise.all([
+          supabaseClient.from("discord_members").select("discord_user_id,username,global_name,nickname,role_ids").eq("is_in_guild",true),
+          supabaseClient.from("discord_role_mappings").select("role_id,role_name,mapped_value").eq("enabled",true).eq("role_kind","patente")
+        ]);
+        if(mr.error)throw mr.error;if(cr.error)throw cr.error;membros=mr.data||[];cargos=cr.data||[];
+      }
+      const policiais=membros.map(m=>{
+        const cargo=(cargos||[]).filter(x=>(m.role_ids||[]).includes(x.role_id)).sort((a,b)=>(hierarquiaOrdem[b.mapped_value]||0)-(hierarquiaOrdem[a.mapped_value]||0))[0];
+        if(!cargo)return null;
+        return {discord_id:String(m.discord_user_id),nome_completo:String(m.nickname||m.global_name||m.username||"Policial Discord").trim(),patente:cargo.mapped_value||cargo.role_name||null,status:"Ativo"};
+      }).filter(Boolean);
+      if(!policiais.length)return {criados:0,ignorados:0};
+      const {data:existentes,error:leituraErro}=await supabaseClient.from("registro_efetivo").select("discord_id");
+      if(leituraErro)throw leituraErro;
+      const ids=new Set((existentes||[]).map(x=>String(x.discord_id||"")).filter(Boolean));
+      const novos=policiais.filter(p=>!ids.has(p.discord_id));
+      if(!novos.length)return {criados:0,ignorados:policiais.length};
+      const {error:insertErro}=await supabaseClient.from("registro_efetivo").insert(novos);
+      if(insertErro)throw insertErro;
+      return {criados:novos.length,ignorados:policiais.length-novos.length};
+    }
     async function reCarregar(){
+      if(usuarioDemo?.isAdmin){
+        try{await reSincronizarHierarquiaEfetivo();}catch(e){console.warn("Sincronização automática do Discord não concluída:",e);}
+      }
       const {data,error}=await supabaseClient.from("registro_efetivo").select("*").order("nome_completo",{ascending:true});
       if(error)throw error; reRegistros=data||[]; reRenderLista();
     }
