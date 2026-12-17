@@ -2463,7 +2463,7 @@ Comando de Policiamento de Choque
       if(ficha){
         document.getElementById("pmMeuNome").textContent=ficha.nome_completo||usuarioDemo.nome||"Policial";
         document.getElementById("pmMinhaPatente").textContent=ficha.patente||usuarioDemo.patente||"Patente não informada";
-        document.getElementById("pmMinhaMatricula").textContent="Matrícula: "+(ficha.re||usuarioDemo.matricula||"—");
+        document.getElementById("pmMinhaMatricula").textContent="Matrícula: "+(usuarioDemo.matricula||ficha.re||"—");
         document.getElementById("pmMinhaCompanhia").textContent="CIA: "+(ficha.companhia||"—");
         document.getElementById("pmMeuPelotao").textContent="Pelotão: "+(ficha.pelotao||"—");
         document.getElementById("pmMeuIngresso").textContent="Ingresso: "+(ficha.data_ingresso?new Date(ficha.data_ingresso+"T12:00:00").toLocaleDateString("pt-BR"):"N/A");
@@ -3236,6 +3236,12 @@ Comando de Policiamento de Choque
       document.getElementById("rpTabMeuPonto").setAttribute("aria-selected",String(ponto));
       document.getElementById("rpTabRelatorios").setAttribute("aria-selected",String(!ponto));
       if(!ponto)rpRenderBuscaP1(document.getElementById("rpBuscaPolicial")?.value||"");
+      else{
+        const propria=reRegistros.find(r=>String(r.profile_id||"")===String(usuarioDemo?.id||""))||{id:null,profile_id:usuarioDemo.id,nome_completo:usuarioDemo.nome||"Policial",patente:usuarioDemo.patente||"",discord_id:usuarioDemo.discordId||""};
+        reSelecionado=propria;
+        document.getElementById("rpPolicialAtual").textContent=(propria.patente?propria.patente+" · ":"")+propria.nome_completo;
+        rpCarregarPonto().catch(e=>console.error("Não foi possível restaurar meu histórico de ponto:",e));
+      }
     }
     document.getElementById("rpTabMeuPonto")?.addEventListener("click",()=>rpSelecionarAba("ponto"));
     document.getElementById("rpTabRelatorios")?.addEventListener("click",()=>rpSelecionarAba("relatorios"));
