@@ -3214,7 +3214,7 @@ Comando de Policiamento de Choque
       const aberto=rpRegistros.find(r=>r.status==='Aberto');
       try{
         const iniciou=!aberto;
-        if(!aberto){const row={registro_id:reSelecionado.id||null,profile_id:usuarioDemo.id,nome_snapshot:usuarioDemo.nome||reSelecionado.nome_completo,patente_snapshot:usuarioDemo.patente||reSelecionado.patente||null,inicio_at:new Date().toISOString(),status:'Aberto'};const {error}=await supabaseClient.from('registro_ponto').insert(row);if(error)throw error;document.getElementById('rpConfirmarInicio').hidden=true;}
+        if(!aberto){const row={registro_id:reSelecionado.id||null,profile_id:usuarioDemo.id,nome_snapshot:usuarioDemo.nome||reSelecionado.nome_completo,patente_snapshot:usuarioDemo.patente||reSelecionado.patente||null,inicio_at:new Date().toISOString(),status:'Aberto'};const {error}=await supabaseClient.from('registro_ponto').insert(row);if(error)throw error;}
         else if(aberto.profile_id===usuarioDemo.id){const pausa=rpPausasDo(aberto.id).find(p=>!p.fim_at);if(pausa){const {error}=await supabaseClient.from('registro_ponto_pausas').update({fim_at:new Date().toISOString()}).eq('id',pausa.id);if(error)throw error;}else{const {error}=await supabaseClient.from('registro_ponto_pausas').insert({ponto_id:aberto.id,inicio_at:new Date().toISOString()});if(error)throw error;}}
         await rpCarregarPonto();const atual=rpRegistros.find(r=>r.status==='Aberto'&&r.profile_id===usuarioDemo.id);if(iniciou&&atual)rpAbrirDetalhe(atual.id);else if(rpSelecionado)rpAbrirDetalhe(rpSelecionado.id);
       }catch(e){alert('Não foi possível registrar o ponto: '+(e.message||e));}
