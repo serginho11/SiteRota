@@ -1352,12 +1352,12 @@
         </section>
         <section id="paginaPainelPM" data-page-view hidden>
           <nav class="pm-topnav pm-six-tabs" aria-label="Navegação do Painel PM">
-            <button class="pm-nav-item ativo" type="button" data-pm-tab="situacao"><small>Geral</small>▦<br>Situação</button>
-            <button class="pm-nav-item" type="button" data-pm-tab="rso"><small>Meus registros</small>▤<br>RSO</button>
-            <button class="pm-nav-item" type="button" data-pm-tab="relatorios-patrulha"><small>Meus registros</small>▤<br>Relatório de Patrulha</button>
-            <button class="pm-nav-item" type="button" data-pm-tab="p4"><small>Seções</small>◇<br>P4 Apreensões</button>
-            <button class="pm-nav-item" type="button" data-pm-tab="medalhas"><small>Seções</small>♜<br>Sugestões de medalha</button>
-            <button class="pm-nav-item" type="button" data-pm-tab="meu-ponto"><small>Atalho</small>◷<br>Meu Ponto</button>
+            <button class="pm-nav-item ativo" type="button" data-pm-tab="situacao">▦<br>Situação</button>
+            <button class="pm-nav-item" type="button" data-pm-tab="rso">▤<br>RSO</button>
+            <button class="pm-nav-item" type="button" data-pm-tab="relatorios-patrulha">▤<br>Relatório de Patrulha</button>
+            <button class="pm-nav-item" type="button" data-pm-tab="p4">◇<br>P4 Apreensões</button>
+            <button class="pm-nav-item" type="button" data-pm-tab="oficios">▧<br>Ofícios</button>
+            <button class="pm-nav-item" type="button" data-pm-tab="meu-ponto">◷<br>Meu Ponto</button>
           </nav>
 
           <div id="pmViewSituacao" data-pm-view>
@@ -2503,6 +2503,10 @@ Comando de Policiamento de Choque
       if(tab==="meu-ponto"){
         rpSelecionarAba("ponto");
         mostrarPagina("paginaControleServico");
+        return;
+      }
+      if(tab==="oficios"){
+        mostrarPagina("paginaOficios");
         return;
       }
       if (tab==="situacao") document.getElementById("pmViewSituacao").hidden=false;
