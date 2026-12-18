@@ -991,6 +991,8 @@
     /* Registro de Ponto */
     .rp-painel{margin:18px 0;padding:16px;border:1px solid #38383e;background:#141416}
     .rp-p1-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:14px 0}.rp-p1-toolbar .re-search{flex:1;min-width:220px}.rp-grafico-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;margin-top:14px}.rp-grafico-dia{display:flex;flex-direction:column;justify-content:end;gap:6px;text-align:center;min-width:0}.rp-grafico-barra{min-height:4px;background:linear-gradient(180deg,#e0444d,#7e1821);border-radius:4px 4px 0 0}.rp-grafico-dia small{font-size:9px;color:#aaa}.rp-grafico-dia strong{font-size:10px;color:#eee}.rp-policial-opcao{padding:11px;border:1px solid #35353a;background:#19191c;margin:6px 0;cursor:pointer}.rp-policial-opcao:hover{border-color:#9e2932}
+    .rota-efetivo-select,#oficioAoSelect{width:100%;min-height:40px;padding:9px 10px;border:1px solid #414147;border-radius:6px;background:#171719;color:#f4f4f4;font:inherit;cursor:pointer}
+    .rota-efetivo-select:focus,#oficioAoSelect:focus{outline:2px solid #9e2932;outline-offset:1px}
     .rp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
     .rp-head h3{margin:0;color:#fff;font-size:15px}
     .rp-resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:13px 0}
@@ -1309,13 +1311,12 @@
           
                           <div class="pm-form-section">Guarnição</div>
                           <div class="pm-crew">
-                            <label class="pm-field required">ENC<input name="enc" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite" required></label>
-                            <label class="pm-field">MOT<input name="mot" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite"></label>
-                            <label class="pm-field">1º AUX<input name="aux1" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite"></label>
-                            <label class="pm-field">2º AUX<input name="aux2" list="pmEfetivoLista" placeholder="Busque no efetivo ou digite"></label>
+                            <label class="pm-field required">ENC<select name="enc" class="rota-efetivo-select" required><option value="">Selecione o encarregado</option></select></label>
+                            <label class="pm-field">MOT<select name="mot" class="rota-efetivo-select"><option value="">Selecione o motorista</option></select></label>
+                            <label class="pm-field">1º AUX<select name="aux1" class="rota-efetivo-select"><option value="">Selecione o 1º auxiliar</option></select></label>
+                            <label class="pm-field">2º AUX<select name="aux2" class="rota-efetivo-select"><option value="">Selecione o 2º auxiliar</option></select></label>
                           </div>
-                          <datalist id="pmEfetivoLista"><option value="Capitão PM Renan Soares"><option value="Subtenente PM Rafael Pinho"><option value="Cabo PM Enzo Tavares"><option value="Soldado PM Bordon Silva"></datalist>
-                          <p class="pm-muted">A lista de efetivo é ilustrativa. Os nomes podem ser digitados livremente.</p>
+                          <p class="pm-muted">Selecione os integrantes diretamente da lista do efetivo ativo para manter os nomes padronizados.</p>
           
                           <div class="pm-form-section">Produtividade</div>
                           <div class="pm-form-grid">
@@ -1728,10 +1729,10 @@ Comando de Policiamento de Choque
         <div class="bopm-form-grid">
           <div class="bopm-subtitulo">IDENTIFICAÇÃO DA EQUIPE</div>
           <label class="bopm-field">Unidade / VTR<input name="unidade" required placeholder="Ex.: 91113 Comando 10"></label>
-          <label class="bopm-field">Encarregado<input name="encarregado" required></label>
-          <label class="bopm-field">Motorista<input name="motorista" required></label>
-          <label class="bopm-field">1º Auxiliar<input name="auxiliar1"></label>
-          <label class="bopm-field">2º Auxiliar<input name="auxiliar2"></label>
+          <label class="bopm-field">Encarregado<select name="encarregado" class="rota-efetivo-select" required><option value="">Selecione o encarregado</option></select></label>
+          <label class="bopm-field">Motorista<select name="motorista" class="rota-efetivo-select" required><option value="">Selecione o motorista</option></select></label>
+          <label class="bopm-field">1º Auxiliar<select name="auxiliar1" class="rota-efetivo-select"><option value="">Selecione o 1º auxiliar</option></select></label>
+          <label class="bopm-field">2º Auxiliar<select name="auxiliar2" class="rota-efetivo-select"><option value="">Selecione o 2º auxiliar</option></select></label>
           <div class="bopm-subtitulo">DADOS DA OCORRÊNCIA</div>
           <label class="bopm-field">Data dos fatos<input name="data_fatos" type="date" required></label>
           <label class="bopm-field">Natureza da ocorrência<input name="natureza" required></label>
@@ -1767,7 +1768,7 @@ Comando de Policiamento de Choque
         <div class="bopm-subtitulo">IDENTIFICAÇÃO DO OFÍCIO</div>
         <label class="bopm-field">Numeração<input value="Gerada automaticamente ao salvar" disabled></label>
         <label class="bopm-field">Do<input id="oficioDo" disabled></label>
-        <label class="bopm-field">Ao<input name="ao" required placeholder="Destinatário do ofício"></label>
+        <label class="bopm-field">Ao<select id="oficioAoSelect" required><option value="">Selecione o policial destinatário</option></select><input name="ao" id="oficioAoTexto" required placeholder="Selecione um policial na lista" readonly style="margin-top:7px"></label>
         <label class="bopm-field">Assunto<input name="assunto" required placeholder="Assunto"></label>
         <label class="bopm-field full">Anexo (quando houver)<input name="anexo" placeholder="Informe o anexo, se houver"></label>
         <div class="bopm-subtitulo">TEXTO DO OFÍCIO</div>
@@ -2115,9 +2116,14 @@ Comando de Policiamento de Choque
     const oficioUltimoNumero=()=>oficioRegistros.reduce((m,r)=>Math.max(m,Number(r.numero)||0),0);
     async function oficioCarregar(){const {data,error}=await supabaseClient.from("oficios").select("*").order("numero",{ascending:false});if(error)throw error;oficioRegistros=data||[];oficioRender();}
     function oficioRender(){const lista=document.getElementById("oficioLista"),total=document.getElementById("oficioTotal"),termo=(document.getElementById("oficioBusca")?.value||"").trim();if(total)total.textContent=String(oficioRegistros.length);const itens=oficioRegistros.filter(r=>!termo||String(r.numero).includes(termo));if(!itens.length){lista.innerHTML=`<div class="bi-vazio">${termo?"Nenhum Ofício encontrado com esse número.":"Nenhum Ofício registrado até o momento."}</div>`;return;}lista.innerHTML=itens.map(r=>`<article class="bopm-card" role="button" tabindex="0" data-oficio-id="${escapeHTML(r.id)}"><div class="bopm-card-top"><strong class="bopm-numero">Ofício Nº ${escapeHTML(r.numero)}</strong><span class="bopm-meta">Registrado em ${escapeHTML(bopmDataHora(r.created_at))}</span></div><p><strong>Registrado por:</strong> ${escapeHTML(r.registrado_por_nome||"Policial")}<br><strong>Ao:</strong> ${escapeHTML(r.ao||"—")}<br><strong>Assunto:</strong> ${escapeHTML(r.assunto||"—")}</p></article>`).join("");lista.querySelectorAll("[data-oficio-id]").forEach(card=>{const abrir=()=>oficioVisualizar(card.dataset.oficioId);card.addEventListener("click",abrir);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();abrir();}});});}
-    function oficioAbrirNovo(){oficioSelecionado=null;oficioForm.reset();document.getElementById("oficioDo").value=oficioNomeCompleto();document.getElementById("oficioDataPreview").textContent=oficioDataCompleta();document.getElementById("oficioAssinaturaPreview").textContent=[oficioNomeCompleto(),oficioFuncaoUsuario()].filter(Boolean).join(" · ");document.getElementById("oficioFormTitulo").textContent="CRIAR OFÍCIO";document.getElementById("oficioSalvar").textContent="REGISTRAR OFÍCIO";oficioFormModal.classList.add("aberto");}
-    function oficioAbrirEdicao(r){oficioSelecionado=r;oficioForm.reset();["ao","assunto","anexo","texto"].forEach(k=>oficioForm.elements[k].value=r[k]||"");document.getElementById("oficioDo").value=r.do_texto||r.registrado_por_nome||"";document.getElementById("oficioDataPreview").textContent=`São Paulo, ${oficioDataBR(r.data_documento)}.`;document.getElementById("oficioAssinaturaPreview").textContent=[r.assinatura||r.registrado_por_nome,r.posto_assinante].filter(Boolean).join(" · ");document.getElementById("oficioFormTitulo").textContent=`EDITAR OFÍCIO Nº ${r.numero}`;document.getElementById("oficioSalvar").textContent="SALVAR ALTERAÇÕES";oficioVisualizarModal.classList.remove("aberto");oficioFormModal.classList.add("aberto");}
+    function oficioAbrirNovo(){oficioSelecionado=null;oficioForm.reset();rotaPrepararSeletores(oficioForm);document.getElementById("oficioAoSelect").value="";document.getElementById("oficioAoTexto").value="";document.getElementById("oficioAoTexto").readOnly=true;document.getElementById("oficioAoTexto").placeholder="Selecione um policial na lista";document.getElementById("oficioDo").value=oficioNomeCompleto();document.getElementById("oficioDataPreview").textContent=oficioDataCompleta();document.getElementById("oficioAssinaturaPreview").textContent=[oficioNomeCompleto(),oficioFuncaoUsuario()].filter(Boolean).join(" · ");document.getElementById("oficioFormTitulo").textContent="CRIAR OFÍCIO";document.getElementById("oficioSalvar").textContent="REGISTRAR OFÍCIO";oficioFormModal.classList.add("aberto");}
+    function oficioAbrirEdicao(r){oficioSelecionado=r;oficioForm.reset();rotaPrepararSeletores(oficioForm);["ao","assunto","anexo","texto"].forEach(k=>oficioForm.elements[k].value=r[k]||"");document.getElementById("oficioAoTexto").readOnly=true;document.getElementById("oficioAoSelect").value=r.ao||"";document.getElementById("oficioDo").value=r.do_texto||r.registrado_por_nome||"";document.getElementById("oficioDataPreview").textContent=`São Paulo, ${oficioDataBR(r.data_documento)}.`;document.getElementById("oficioAssinaturaPreview").textContent=[r.assinatura||r.registrado_por_nome,r.posto_assinante].filter(Boolean).join(" · ");document.getElementById("oficioFormTitulo").textContent=`EDITAR OFÍCIO Nº ${r.numero}`;document.getElementById("oficioSalvar").textContent="SALVAR ALTERAÇÕES";oficioVisualizarModal.classList.remove("aberto");oficioFormModal.classList.add("aberto");}
     function oficioVisualizar(id){const r=oficioRegistros.find(x=>String(x.id)===String(id));if(!r)return;const podeEditar=oficioEhAutor(r)&&Number(r.numero)===oficioUltimoNumero();const esc=v=>escapeHTML(v||"—");const texto=v=>escapeHTML(v||"—").replace(/\n/g,"<br>");document.getElementById("oficioVisualizarTitulo").textContent=`OFÍCIO Nº ${r.numero}`;document.getElementById("oficioVisualizarConteudo").innerHTML=`<article class="bopm-doc"><header class="bopm-doc-head">POLÍCIA MILITAR DO ESTADO DE SÃO PAULO<br>COMANDO DE POLICIAMENTO DE CHOQUE<br>1º BATALHÃO DE POLÍCIA DE CHOQUE – ROTA</header><h3>Ofício Nº 1BPChq-${String(r.numero).padStart(3,"0")}/01/24</h3><div class="bopm-doc-grid"><div style="grid-column:1/-1"><small>Do</small>${esc(r.do_texto)}</div><div style="grid-column:1/-1"><small>Ao</small>${esc(r.ao)}</div><div style="grid-column:1/-1"><small>Assunto</small>${esc(r.assunto)}</div><div style="grid-column:1/-1"><small>Anexo</small>${esc(r.anexo||"Não há")}</div></div><section class="bopm-doc-section"><p>${texto(r.texto)}</p></section><div style="text-align:right;margin-top:32px">São Paulo, ${oficioDataBR(r.data_documento)}.</div><div class="bopm-doc-sign">${esc(r.assinatura)}${r.posto_assinante?`<br><small>${esc(r.posto_assinante)}</small>`:""}</div><p style="margin-top:24px;border-top:1px solid #ccc;padding-top:8px;font-size:11px;color:#555">Registrado por ${esc(r.registrado_por_nome)} em ${bopmDataHora(r.created_at)} · Ofício Nº ${esc(r.numero)}</p></article>`;const editar=document.getElementById("oficioEditar");editar.hidden=!podeEditar;editar.onclick=()=>oficioAbrirEdicao(r);oficioVisualizarModal.classList.add("aberto");}
+    document.getElementById("oficioAoSelect").addEventListener("change",e=>{
+      const campo=document.getElementById("oficioAoTexto");
+      if(e.target.value==="__externo__"){campo.value="";campo.readOnly=false;campo.placeholder="Informe o destinatário externo";campo.focus();}
+      else{campo.value=e.target.value;campo.readOnly=true;campo.placeholder="Destinatário selecionado da hierarquia";}
+    });
     document.getElementById("oficioNovo").addEventListener("click",oficioAbrirNovo);document.getElementById("oficioBusca").addEventListener("input",oficioRender);
     ["oficioFecharForm","oficioCancelar"].forEach(id=>document.getElementById(id).addEventListener("click",()=>oficioFormModal.classList.remove("aberto")));
     oficioFormModal.addEventListener("click",e=>{if(e.target===oficioFormModal)oficioFormModal.classList.remove("aberto");});
@@ -2126,6 +2132,35 @@ Comando de Policiamento de Choque
     oficioForm.addEventListener("submit",async e=>{e.preventDefault();if(!usuarioDemo?.id){alert("É necessário estar autenticado para registrar um Ofício.");return;}const botao=document.getElementById("oficioSalvar");botao.disabled=true;botao.textContent="SALVANDO...";try{const v=Object.fromEntries(["ao","assunto","anexo","texto"].map(k=>[k,String(oficioForm.elements[k]?.value||"").trim()||null]));if(oficioSelecionado){if(!oficioEhAutor(oficioSelecionado)||Number(oficioSelecionado.numero)!==oficioUltimoNumero())throw new Error("Este Ofício não é mais o último registrado. Está disponível somente para visualização.");const {error}=await supabaseClient.from("oficios").update(v).eq("id",oficioSelecionado.id).eq("registrado_por",usuarioDemo.id);if(error)throw error;}else{const row={...v,do_texto:oficioNomeCompleto(),assinatura:oficioNomeCompleto(),posto_assinante:oficioFuncaoUsuario()||"",registrado_por:usuarioDemo.id,registrado_por_nome:usuarioDemo.nome||oficioNomeCompleto()};const {error}=await supabaseClient.from("oficios").insert(row);if(error)throw error;}oficioFormModal.classList.remove("aberto");await oficioCarregar();}catch(error){console.error("Erro ao salvar Ofício:",error);alert("Não foi possível salvar o Ofício. "+(error.message||"Verifique a migration e as permissões no Supabase."));}finally{botao.disabled=false;botao.textContent=oficioSelecionado?"SALVAR ALTERAÇÕES":"REGISTRAR OFÍCIO";}});
 
     function mostrarDetalhe(id){ const b=lerBoletins().find(x=>x.id===id); if(!b)return; const win=window.open("","_blank"); if(!win){alert("Permita a abertura de nova janela para visualizar o boletim.");return;} win.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Boletim demonstrativo</title><body style="font:16px Arial;max-width:800px;margin:40px auto;line-height:1.6;color:#111;padding:20px"><div style="border:2px dashed #a22;padding:8px;text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div><h3 style="text-align:center">${escapeHTML("Bol Int Nº "+b.numero)}<br>Quartel do Comando Geral<br>Comando de Policiamento de Choque<br>1º Batalhão de Polícia de Choque - Rota</h3><pre style="white-space:pre-wrap;font:15px Arial">${escapeHTML(textoBoletim(b))}</pre><p>Quartel em São Paulo, ${escapeHTML(b.data)}</p><p>Assina: ${escapeHTML(b.nome)} | ${escapeHTML(b.posto)}</p></body></html>`); win.document.close(); }
+
+    // Lista única de policiais ativos do Registro de Efetivo para seleção padronizada.
+    let rotaEfetivoAtivoCache=null;
+    async function rotaCarregarEfetivoAtivo(){
+      if(rotaEfetivoAtivoCache)return rotaEfetivoAtivoCache;
+      const {data,error}=await supabaseClient.from("registro_efetivo").select("nome_completo,patente,companhia,pelotao,status").eq("status","Ativo").order("nome_completo",{ascending:true});
+      if(error)throw error;
+      rotaEfetivoAtivoCache=(data||[]).filter(p=>String(p.nome_completo||"").trim()).map(p=>({nome:String(p.nome_completo).trim(),patente:p.patente||"",companhia:p.companhia||"",pelotao:p.pelotao||""}));
+      return rotaEfetivoAtivoCache;
+    }
+    async function rotaPopularSeletoresEfetivo(root=document){
+      const pessoas=await rotaCarregarEfetivoAtivo();
+      root.querySelectorAll("select.rota-efetivo-select").forEach(select=>{
+        const atual=select.value,placeholder=select.options[0]?.textContent||"Selecione";
+        select.innerHTML='<option value="">'+escapeHTML(placeholder)+'</option>'+pessoas.map(p=>'<option value="'+escapeHTML(p.nome)+'">'+escapeHTML([p.patente,p.nome,p.companhia].filter(Boolean).join(" · "))+'</option>').join("");
+        if(atual&&!pessoas.some(p=>p.nome===atual))select.insertAdjacentHTML("beforeend",'<option value="'+escapeHTML(atual)+'">'+escapeHTML(atual)+' (registro anterior)</option>');
+        select.value=atual||"";
+      });
+      const ao=document.getElementById("oficioAoSelect");
+      if(ao){
+        const atual=document.getElementById("oficioAoTexto")?.value||"";
+        ao.innerHTML='<option value="">Selecione o policial destinatário</option>'+pessoas.map(p=>'<option value="'+escapeHTML(p.nome)+'">'+escapeHTML([p.patente,p.nome,p.companhia].filter(Boolean).join(" · "))+'</option>').join("")+'<option value="__externo__">Outro destinatário / externo</option>';
+        if(atual&&!pessoas.some(p=>p.nome===atual))ao.insertAdjacentHTML("beforeend",'<option value="'+escapeHTML(atual)+'">'+escapeHTML(atual)+' (registro anterior)</option>');
+        ao.value=atual||"";
+      }
+    }
+    function rotaPrepararSeletores(root=document){
+      rotaPopularSeletoresEfetivo(root).catch(error=>{console.error("Falha ao carregar efetivo ativo:",error);alert("Não foi possível carregar a lista do efetivo ativo. Verifique a leitura do Registro de Efetivo no Supabase.");});
+    }
 
     // Painel PM / RSO: Supabase é a fonte principal; a lista em memória serve apenas para renderização.
     const pmRsoStorageKey="rota_demo_rsos_v1";
@@ -2482,6 +2517,7 @@ Comando de Policiamento de Choque
     document.getElementById("pmBuscaMinhasApreensoes")?.addEventListener("input",()=>pmRenderMinhasApreensoes(pmLerRsos()));
     function pmAbrirNovoRso() {
       pmRsoForm.reset();
+      rotaPrepararSeletores(pmRsoForm);
       document.getElementById("pmRsoData").value = pmHojeISO();
       apRenderPreview("");
       document.getElementById("pmRsoLista").hidden = true;
