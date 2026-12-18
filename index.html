@@ -1862,8 +1862,11 @@ Comando de Policiamento de Choque
         funcao: perfil.funcao || "",
         discordId: perfil.discord_user_id || perfil.discord_id || ""
       };
-      document.getElementById("nomePerfil").textContent = (perfil.nome_completo || "POLICIAL").toLocaleUpperCase("pt-BR");
-      document.getElementById("postoPerfil").textContent = `${posto} · Matrícula: ${perfil.matricula}`;
+      // Os dados pessoais ficam no Painel PM individual; esses elementos não existem mais no cabeçalho geral PMSP.
+      const nomePerfilEl = document.getElementById("nomePerfil");
+      const postoPerfilEl = document.getElementById("postoPerfil");
+      if (nomePerfilEl) nomePerfilEl.textContent = (perfil.nome_completo || "POLICIAL").toLocaleUpperCase("pt-BR");
+      if (postoPerfilEl) postoPerfilEl.textContent = `${posto} · Matrícula: ${perfil.matricula}`;
       fecharLogin();
       painelDemo.classList.add("aberto");
       // Migrações antigas são auxiliares: uma falha nelas não pode impedir
