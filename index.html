@@ -830,6 +830,7 @@
       .resultado-item:nth-child(2n) { border-right: 0; }
     }
 
+    .pmesp-recentes{display:grid;gap:8px}.pmesp-recente{display:block;width:100%;text-align:left;padding:12px 14px;border:1px solid #34343a;border-radius:8px;background:#17171a;color:#eee;cursor:pointer}.pmesp-recente:hover{border-color:#8f252d;background:#1d1b1d}.pmesp-recente strong{display:block;font-size:14px;color:#fff}.pmesp-recente small{display:block;margin-top:5px;color:#aaa;font-size:11px}.pmesp-recente p{margin:6px 0 0;color:#ccc;font-size:12px;line-height:1.5}@media(max-width:800px){#painelInicio .pm-layout{grid-template-columns:1fr!important}}
     /* Gestão de fotos — P5 */
     .foto-upload-box {
       margin: 18px 0 24px;
@@ -1268,17 +1269,16 @@
       </aside>
       <main class="painel-conteudo">
         <section id="painelInicio" data-page-view>
-          <div class="painel-perfil"><div class="painel-selo">ROTA</div><div><p>PORTAL DO PM › MINHA FICHA</p><h2 id="nomePerfil">USUÁRIO DEMONSTRATIVO</h2><p id="postoPerfil">Matrícula: 000000</p></div></div>
-          <div class="painel-aviso">✓ &nbsp; Nenhuma ação pendente neste ambiente de demonstração.</div>
-          <div class="painel-cartoes">
-            <section class="painel-card"><h3>MEUS PROCESSOS (0)</h3><p>Nenhum processo fictício vinculado a este perfil.</p></section>
-            <section class="painel-card"><h3>PUBLICAÇÕES</h3><p>Diário Oficial<br>Boletim Interno<br>Editais da Unidade</p></section>
+          <div class="pm-page-heading"><div><div class="bi-breadcrumb">1º BPChq · ROTA › VISÃO GERAL</div><h1>PAINEL GERAL PMSP</h1><p class="pm-muted">Resumo operacional e documentos recentemente registrados pela unidade.</p></div><span class="pm-badge">PMESP</span></div>
+          <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>PAINEL GERAL DE APREENSÕES</h3><small>Consolidado de todos os RSOs registrados no Supabase</small></div><span class="pm-badge">GERAL</span></div><div id="apGraficoGeral" class="ap-chart-bars" aria-label="Gráfico geral de apreensões"></div><div id="apTotaisGerais" class="ap-total-strip"></div></section>
+          <div class="pm-stats" style="margin-top:16px">
+            <div class="pm-stat"><small>RSOs REGISTRADOS</small><strong id="pmespTotalRsos">0</strong></div><div class="pm-stat"><small>BOPMs REGISTRADOS</small><strong id="pmespTotalBopms">0</strong></div><div class="pm-stat"><small>OFÍCIOS EXPEDIDOS</small><strong id="pmespTotalOficios">0</strong></div><div class="pm-stat"><small>BOLETINS INTERNOS</small><strong id="pmespTotalBoletins">0</strong></div>
           </div>
-          <section class="ap-chart-card">
-            <div class="ap-chart-head"><div><h3>PAINEL GERAL DE APREENSÕES</h3><small>Consolidado de todos os RSOs registrados</small></div><span class="pm-badge">PMESP</span></div>
-            <div id="apGraficoGeral" class="ap-chart-bars" aria-label="Gráfico geral de apreensões"></div>
-            <div id="apTotaisGerais" class="ap-total-strip"></div>
-          </section>
+          <div class="pm-layout" style="margin-top:18px">
+            <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>OFÍCIOS RECENTES</h3><small>Últimos 5 lançados · histórico completo em Ofícios</small></div><span class="pm-badge">DOCUMENTOS</span></div><div id="pmespOficiosRecentes"><div class="bi-vazio">Carregando ofícios...</div></div></section>
+            <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>BOPM RECENTES</h3><small>Últimos 5 boletins de ocorrência</small></div><span class="pm-badge">BOPM</span></div><div id="pmespBopmsRecentes"><div class="bi-vazio">Carregando BOPMs...</div></div></section>
+          </div>
+          <section class="ap-chart-card" style="margin-top:18px"><div class="ap-chart-head"><div><h3>BOLETINS INTERNOS RECENTES</h3><small>Últimos 5 publicados · histórico completo em Boletim Interno</small></div><span class="pm-badge">PUBLICAÇÕES</span></div><div id="pmespBoletinsRecentes"><div class="bi-vazio">Carregando boletins...</div></div></section>
         </section>
         <section id="paginaRSO" data-page-view hidden>
           <div id="paginaRSOConteudo">
@@ -1942,7 +1942,7 @@ Comando de Policiamento de Choque
       boletinsMemoria=(data||[]).map(b=>({id:b.id,numero:b.numero,sequencia:Number(String(b.numero||"").match(/-(\d+)\//)?.[1])||0,
         partes:[b.parte_1,b.parte_2,b.parte_3,b.parte_4,b.parte_5],nome:usuarioDemo.nome||"Policial",
         posto:b.assinatura||usuarioDemo.posto||"",data:b.data_boletim?new Date(b.data_boletim+"T12:00:00").toLocaleDateString("pt-BR"):"—",dataISO:b.data_boletim}));
-      renderBoletins(document.getElementById("buscaBoletim")?.value||"");return boletinsMemoria;
+      renderBoletins(document.getElementById("buscaBoletim")?.value||"");pmespRenderRecentes();return boletinsMemoria;
     }
     async function salvarBoletimBanco(b){
       const row={numero:b.numero,data_boletim:new Date().toISOString().slice(0,10),parte_1:b.partes[0]||"",parte_2:b.partes[1]||"",
@@ -2003,6 +2003,7 @@ Comando de Policiamento de Choque
       if(error)throw error;
       bopmRegistros=data||[];
       bopmRender();
+      pmespRenderRecentes();
     }
     function bopmRender(){
       const total=document.getElementById("bopmTotal");
@@ -2119,7 +2120,7 @@ Comando de Policiamento de Choque
     const oficioDataCompleta=()=>`São Paulo, ${new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}.`;
     const oficioEhAutor=r=>String(r.registrado_por||"")===String(usuarioDemo?.id||"");
     const oficioUltimoNumero=()=>oficioRegistros.reduce((m,r)=>Math.max(m,Number(r.numero)||0),0);
-    async function oficioCarregar(){const {data,error}=await supabaseClient.from("oficios").select("*").order("numero",{ascending:false});if(error)throw error;oficioRegistros=data||[];oficioRender();}
+    async function oficioCarregar(){const {data,error}=await supabaseClient.from("oficios").select("*").order("numero",{ascending:false});if(error)throw error;oficioRegistros=data||[];oficioRender();pmespRenderRecentes();}
     function oficioRender(){const lista=document.getElementById("oficioLista"),total=document.getElementById("oficioTotal"),termo=(document.getElementById("oficioBusca")?.value||"").trim();if(total)total.textContent=String(oficioRegistros.length);const itens=oficioRegistros.filter(r=>!termo||String(r.numero).includes(termo));if(!itens.length){lista.innerHTML=`<div class="bi-vazio">${termo?"Nenhum Ofício encontrado com esse número.":"Nenhum Ofício registrado até o momento."}</div>`;return;}lista.innerHTML=itens.map(r=>`<article class="bopm-card" role="button" tabindex="0" data-oficio-id="${escapeHTML(r.id)}"><div class="bopm-card-top"><strong class="bopm-numero">Ofício Nº ${escapeHTML(r.numero)}</strong><span class="bopm-meta">Registrado em ${escapeHTML(bopmDataHora(r.created_at))}</span></div><p><strong>Registrado por:</strong> ${escapeHTML(r.registrado_por_nome||"Policial")}<br><strong>Ao:</strong> ${escapeHTML(r.ao||"—")}<br><strong>Assunto:</strong> ${escapeHTML(r.assunto||"—")}</p></article>`).join("");lista.querySelectorAll("[data-oficio-id]").forEach(card=>{const abrir=()=>oficioVisualizar(card.dataset.oficioId);card.addEventListener("click",abrir);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();abrir();}});});}
     function oficioAbrirNovo(){oficioSelecionado=null;oficioForm.reset();rotaPrepararSeletores(oficioForm);document.getElementById("oficioAoSelect").value="";document.getElementById("oficioAoTexto").value="";document.getElementById("oficioAoTexto").readOnly=true;document.getElementById("oficioAoTexto").placeholder="Selecione um policial na lista";document.getElementById("oficioDo").value=oficioNomeCompleto();document.getElementById("oficioDataPreview").textContent=oficioDataCompleta();document.getElementById("oficioAssinaturaPreview").textContent=[oficioNomeCompleto(),oficioFuncaoUsuario()].filter(Boolean).join(" · ");document.getElementById("oficioFormTitulo").textContent="CRIAR OFÍCIO";document.getElementById("oficioSalvar").textContent="REGISTRAR OFÍCIO";oficioFormModal.classList.add("aberto");}
     function oficioAbrirEdicao(r){oficioSelecionado=r;oficioForm.reset();rotaPrepararSeletores(oficioForm);["ao","assunto","anexo","texto"].forEach(k=>oficioForm.elements[k].value=r[k]||"");document.getElementById("oficioAoTexto").readOnly=true;document.getElementById("oficioAoSelect").value=r.ao||"";document.getElementById("oficioDo").value=r.do_texto||r.registrado_por_nome||"";document.getElementById("oficioDataPreview").textContent=`São Paulo, ${oficioDataBR(r.data_documento)}.`;document.getElementById("oficioAssinaturaPreview").textContent=[r.assinatura||r.registrado_por_nome,r.posto_assinante].filter(Boolean).join(" · ");document.getElementById("oficioFormTitulo").textContent=`EDITAR OFÍCIO Nº ${r.numero}`;document.getElementById("oficioSalvar").textContent="SALVAR ALTERAÇÕES";oficioVisualizarModal.classList.remove("aberto");oficioFormModal.classList.add("aberto");}
@@ -2441,8 +2442,27 @@ Comando de Policiamento de Choque
       }));
     }
 
+    function pmespRenderRecentes(){
+      const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=String(value??0);};
+      const rsos=pmLerRsos(),totais=apSomarCategorias(rsos),cat=["drogas","armas","municoes","explosivos","dinheiro","veiculos","outros"];
+      const nomes={drogas:"Drogas",armas:"Armamento",municoes:"Munições",explosivos:"Explosivos",dinheiro:"Dinheiro",veiculos:"Veículos",outros:"Outros ilícitos"};
+      apRenderBarras("apGraficoGeral",cat.map(k=>nomes[k]),cat.map(k=>totais[k]||0));
+      const strip=document.getElementById("apTotaisGerais");if(strip)strip.innerHTML=cat.map(k=>'<div class="ap-total"><small>'+nomes[k].toUpperCase()+'</small><strong>'+escapeHTML(totais[k]||0)+'</strong></div>').join("");
+      setText("pmespTotalRsos",rsos.length);setText("pmespTotalBopms",bopmRegistros.length);setText("pmespTotalOficios",oficioRegistros.length);setText("pmespTotalBoletins",boletinsMemoria.length);
+      const render=(id,items,empty,html)=>{const el=document.getElementById(id);if(!el)return;el.classList.add("pmesp-recentes");el.innerHTML=items.length?items.map(html).join(""):'<div class="bi-vazio">'+empty+'</div>';};
+      const recentesOficios=[...oficioRegistros].sort((a,b)=>(Number(b.numero)||0)-(Number(a.numero)||0)).slice(0,5);
+      render("pmespOficiosRecentes",recentesOficios,"Nenhum ofício registrado.",r=>'<button class="pmesp-recente" type="button" data-pmesp-oficio="'+escapeHTML(r.id)+'"><strong>Ofício Nº '+escapeHTML(r.numero)+'</strong><small>'+escapeHTML(bopmDataHora(r.created_at))+' · '+escapeHTML(r.registrado_por_nome||"Policial")+'</small><p>'+escapeHTML(r.assunto||"Sem assunto informado")+' · Ao: '+escapeHTML(r.ao||"—")+'</p></button>');
+      const recentesBopms=[...bopmRegistros].sort((a,b)=>(Number(b.numero)||0)-(Number(a.numero)||0)).slice(0,5);
+      render("pmespBopmsRecentes",recentesBopms,"Nenhum BOPM registrado.",r=>'<button class="pmesp-recente" type="button" data-pmesp-bopm="'+escapeHTML(r.id)+'"><strong>BOPM Nº '+escapeHTML(r.numero)+'</strong><small>'+escapeHTML(bopmDataHora(r.created_at))+' · '+escapeHTML(r.registrado_por_nome||"Policial")+'</small><p>'+escapeHTML(r.natureza||"Natureza não informada")+' · '+escapeHTML(r.unidade||"VTR não informada")+'</p></button>');
+      const recentesBoletins=[...boletinsMemoria].sort((a,b)=>(Number(b.sequencia)||0)-(Number(a.sequencia)||0)).slice(0,5);
+      render("pmespBoletinsRecentes",recentesBoletins,"Nenhum boletim interno publicado.",b=>'<button class="pmesp-recente" type="button" data-pmesp-boletim="'+escapeHTML(b.id)+'"><strong>Bol. Int. Nº '+escapeHTML(b.numero)+'</strong><small>'+escapeHTML(b.data||"Data não informada")+'</small><p>'+escapeHTML((b.partes||[]).filter(Boolean).join(" · ").slice(0,220)||"Sem resumo disponível")+'</p></button>');
+      document.querySelectorAll("[data-pmesp-oficio]").forEach(el=>el.addEventListener("click",()=>oficioVisualizar(el.dataset.pmespOficio)));
+      document.querySelectorAll("[data-pmesp-bopm]").forEach(el=>el.addEventListener("click",()=>bopmVisualizar(el.dataset.pmespBopm)));
+      document.querySelectorAll("[data-pmesp-boletim]").forEach(el=>el.addEventListener("click",()=>mostrarDetalhe(el.dataset.pmespBoletim)));
+    }
     function pmRenderRsos() {
       const rsos = [...pmLerRsos()].sort((a,b)=>b.ano-a.ano || b.sequencia-a.sequencia);
+      pmespRenderRecentes();
       const totalEl=document.getElementById("pmTotalRsos");if(totalEl)totalEl.textContent=rsos.length;
       const limiteSeisMeses=new Date();limiteSeisMeses.setMonth(limiteSeisMeses.getMonth()-6);
       const rsosSeisMeses=rsos.filter(r=>{const d=new Date((r.data||"")+"T12:00:00");return !isNaN(d)&&d>=limiteSeisMeses;});
@@ -2695,6 +2715,7 @@ Comando de Policiamento de Choque
       if (id === "paginaRelatorioPatrulha") rpCarregar().catch(error=>{console.error("Erro ao carregar relatórios de patrulha:",error);document.getElementById("listaRelatoriosPatrulha").innerHTML='<div class="bi-vazio">Não foi possível consultar os relatórios no banco de dados.</div>';});
       if (id === "paginaPainelPM") { pmSelecionarTab("situacao"); pmCarregarMeuResumo().catch(e=>console.error("Meu resumo no Painel PM:",e)); }
       if (id === "paginaRSO") { document.getElementById("pmRsoFormView").hidden=true; document.getElementById("pmRsoLista").hidden=false; pmCarregarRsos().catch(error=>{console.error("Falha ao carregar RSOs:",error);const alvo=document.getElementById("pmListaRsos");if(alvo)alvo.innerHTML='<tr><td colspan="6">Falha ao carregar os RSOs: '+escapeHTML(error?.message||"erro desconhecido")+'</td></tr>';}); }
+      if (id === "painelInicio") Promise.allSettled([carregarBoletins(),bopmCarregar(),oficioCarregar()]).then(()=>pmespRenderRecentes());
       if (id === "painelInicio" || id === "paginaApreensoes" || id === "paginaPainelPM") {
         pmCarregarRsos().catch(error=>{
           console.error("Falha ao atualizar RSOs da tela:",error);
