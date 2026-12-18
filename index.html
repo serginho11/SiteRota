@@ -1421,6 +1421,17 @@
             </div>
           </div>
 
+          <div id="pmViewMinhasApreensoes" data-pm-view hidden>
+            <div class="pm-page-heading rso-page-heading">
+              <div><div class="bi-breadcrumb">PAINEL PM › P4 APREENSÕES</div><h1>MINHAS APREENSÕES</h1><p class="pm-muted">RSOs em que você participou da guarnição ou que foram registrados por você. Clique em um registro para consultar o relatório completo.</p></div>
+              <span class="pm-badge"><strong id="pmPainelTotalApreensoes">0</strong>&nbsp; RSO(s)</span>
+            </div>
+            <div class="bi-acoes"><input class="bi-busca" id="pmBuscaMinhasApreensoes" type="search" placeholder="Buscar por RSO, viatura, equipe ou item apreendido..."></div>
+            <div class="pm-table-wrap rso-tabela-wrap">
+              <table class="pm-table rso-tabela"><thead><tr><th>Nº DO RSO</th><th>DATA / HORÁRIO</th><th>VIATURA</th><th>SUA PARTICIPAÇÃO</th><th>APREENSÕES</th><th>REGISTRADO POR</th></tr></thead><tbody id="pmListaMinhasApreensoes"><tr><td colspan="6">Carregando suas apreensões...</td></tr></tbody></table>
+            </div>
+          </div>
+
           <div id="pmViewMeusRelatoriosPatrulha" data-pm-view hidden>
             <div class="pm-page-heading rso-page-heading">
               <div><div class="bi-breadcrumb">PAINEL PM › MEUS REGISTROS</div><h1>MEUS RELATÓRIOS DE PATRULHA</h1><p class="pm-muted">Consulte os relatórios de patrulhamento registrados por você.</p></div>
@@ -2356,6 +2367,40 @@ Comando de Policiamento de Choque
 
     let pmRsoSelecionado = null;
     let pmFiltroRso = "";
+    function pmRenderMinhasApreensoes(rsos){
+      const corpo=document.getElementById("pmListaMinhasApreensoes");
+      if(!corpo)return;
+      const total=document.getElementById("pmPainelTotalApreensoes");
+      const nomeUsuario=apNormalizar(String(usuarioDemo?.nome||"").trim());
+      const perfilId=String(usuarioDemo?.id||"");
+      const termo=apNormalizar(document.getElementById("pmBuscaMinhasApreensoes")?.value||"");
+      const minhas=(rsos||[]).filter(r=>{
+        const equipe=[r.enc,r.mot,r.aux1,r.aux2].map(n=>apNormalizar(String(n||"").trim())).filter(Boolean);
+        const autor=perfilId && String(r.registradoPorId||"")===perfilId;
+        const participou=nomeUsuario && equipe.some(n=>n===nomeUsuario);
+        return (autor||participou) && (r.apreensoesDetalhadas||[]).length>0;
+      }).filter(r=>{
+        if(!termo)return true;
+        return apNormalizar([r.numero,r.data,r.prefixo,r.enc,r.mot,r.aux1,r.aux2,r.apreensoes,r.registradoPor].join(" ")).includes(termo);
+      }).sort((a,b)=>new Date((b.data||"")+"T12:00:00")-new Date((a.data||"")+"T12:00:00"));
+      if(total)total.textContent=String(minhas.length);
+      if(!minhas.length){
+        corpo.innerHTML='<tr><td colspan="6">'+((rsos||[]).length?'Nenhuma apreensão encontrada vinculada ao seu nome ou aos seus registros.':'Nenhum RSO disponível para consulta.')+'</td></tr>';
+        return;
+      }
+      corpo.innerHTML=minhas.map(r=>{
+        const funcoes=[["ENC",r.enc],["MOT",r.mot],["1º AUX",r.aux1],["2º AUX",r.aux2]];
+        const minhaFuncao=funcoes.find(([_,n])=>apNormalizar(String(n||"").trim())===nomeUsuario);
+        const participacao=String(r.registradoPorId||"")===perfilId && !minhaFuncao ? "Registrado por você" : minhaFuncao?minhaFuncao[0]:"Registrado por você";
+        const qtd=(r.apreensoesDetalhadas||[]).reduce((n,i)=>n+(Number(i.quantidade)||0),0);
+        return '<tr data-minha-apreensao="'+escapeHTML(r.id)+'" style="cursor:pointer"><td><strong class="rso-numero">'+escapeHTML(r.numero)+'</strong></td><td>'+escapeHTML(pmDataBR(r.data))+'<br><span class="pm-muted">'+escapeHTML(r.inicio||"—")+' às '+escapeHTML(r.fim||"—")+'</span></td><td>'+escapeHTML(r.prefixo||"—")+'</td><td><span class="pm-badge">'+escapeHTML(participacao)+'</span></td><td>'+qtd+' item(ns)<br><span class="pm-muted">'+escapeHTML((r.apreensoesDetalhadas||[]).slice(0,2).map(i=>i.nome).join(", "))+'</span></td><td>'+escapeHTML(r.registradoPor||"—")+'</td></tr>';
+      }).join("");
+      corpo.querySelectorAll("[data-minha-apreensao]").forEach(row=>row.addEventListener("click",()=>{
+        corpo.querySelectorAll("tr").forEach(item=>item.classList.toggle("selecionado",item===row));
+        pmMostrarDetalhe(row.dataset.minhaApreensao);
+      }));
+    }
+
     function pmRenderRsos() {
       const rsos = [...pmLerRsos()].sort((a,b)=>b.ano-a.ano || b.sequencia-a.sequencia);
       const totalEl=document.getElementById("pmTotalRsos");if(totalEl)totalEl.textContent=rsos.length;
@@ -2371,6 +2416,7 @@ Comando de Policiamento de Choque
       const statOc=document.getElementById("pmStatOcorrencias");if(statOc)statOc.textContent=totalOcorrencias;
       apRenderGraficos(rsos);
       apRenderEquipes(rsos, document.getElementById("apBuscaEquipe")?.value || "");
+      pmRenderMinhasApreensoes(rsos);
       const meusRsos=rsos.filter(r=>String(r.registradoPorId||"")===String(usuarioDemo?.id||""));
       const painelBody=document.getElementById("pmPainelListaRsos");
       const painelTotal=document.getElementById("pmPainelTotalRsos");
@@ -2433,6 +2479,7 @@ Comando de Policiamento de Choque
       e.preventDefault();pmFiltroRso=document.getElementById("pmBuscaRso").value;pmRenderRsos();
     });
     document.getElementById("pmBuscaRso")?.addEventListener("search",e=>{pmFiltroRso=e.target.value;pmRenderRsos();});
+    document.getElementById("pmBuscaMinhasApreensoes")?.addEventListener("input",()=>pmRenderMinhasApreensoes(pmLerRsos()));
     function pmAbrirNovoRso() {
       pmRsoForm.reset();
       document.getElementById("pmRsoData").value = pmHojeISO();
@@ -2511,6 +2558,7 @@ Comando de Policiamento de Choque
       }
       if (tab==="situacao") document.getElementById("pmViewSituacao").hidden=false;
       else if(tab==="rso") { document.getElementById("pmViewRSOIndividual").hidden=false; pmRenderRsos(); }
+      else if(tab==="p4") { document.getElementById("pmViewMinhasApreensoes").hidden=false; pmRenderRsos(); pmRenderMinhasApreensoes(pmLerRsos()); }
       else if(tab==="relatorios-patrulha") { document.getElementById("pmViewMeusRelatoriosPatrulha").hidden=false; rpCarregar().catch(error=>{console.error("Falha ao carregar meus relatórios:",error);const lista=document.getElementById("listaMeusRelatoriosPatrulha");if(lista)lista.innerHTML='<div class="bi-vazio">Não foi possível carregar seus relatórios: '+escapeHTML(error?.message||"erro desconhecido")+'</div>';}); }
       else {
         const labels={p1:"P1 PESSOAL",p4:"P4 APREENSÕES",medalhas:"SUGESTÕES DE MEDALHA",boletim:"BOLETIM INTERNO",editais:"EDITAIS",transferencias:"TRANSFERÊNCIAS",os:"OS CONJUNTAS",apoio:"APOIO"};
