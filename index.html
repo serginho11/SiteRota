@@ -2023,9 +2023,10 @@ Comando de Policiamento de Choque
     }
     function bopmAbrirNovo(){
       bopmSelecionado=null;bopmForm.reset();
+      rotaPrepararSeletores(bopmForm);
       bopmForm.querySelector('[name="data_fatos"]').value=bopmHoje();
-      bopmForm.querySelector('[name="encarregado"]').value=bopmNomeUsuario();
       bopmForm.querySelector('[name="assinatura"]').value=bopmNomeUsuario();
+      rotaCarregarEfetivoAtivo().then(()=>{bopmForm.querySelector('[name="encarregado"]').value=bopmNomeUsuario();}).catch(()=>{});
       document.getElementById("bopmFormTitulo").textContent="CRIAR BOPM";
       document.getElementById("bopmSalvar").textContent="REGISTRAR BOPM";
       document.getElementById("bopmFormAviso").textContent="O número sequencial e o horário de registro serão gerados automaticamente pelo banco de dados.";
@@ -2034,7 +2035,11 @@ Comando de Policiamento de Choque
     function bopmAbrirEdicao(r){
       bopmSelecionado=r;
       bopmForm.reset();
-      bopmCampos.forEach(k=>{const el=bopmForm.elements[k];if(el)el.value=r[k]??"";});
+      rotaPrepararSeletores(bopmForm);
+      bopmCampos.forEach(k=>{const el=bopmForm.elements[k];if(el && !el.classList.contains("rota-efetivo-select"))el.value=r[k]??"";});
+      rotaCarregarEfetivoAtivo().then(()=>{
+        ["encarregado","motorista","auxiliar1","auxiliar2"].forEach(k=>{if(bopmForm.elements[k])bopmForm.elements[k].value=r[k]??"";});
+      }).catch(()=>{});
       document.getElementById("bopmFormTitulo").textContent=`EDITAR BOPM Nº ${r.numero}`;
       document.getElementById("bopmSalvar").textContent="SALVAR ALTERAÇÕES";
       document.getElementById("bopmFormAviso").textContent="Este é o BOPM mais recente e foi criado por você. A edição será registrada sem alterar seu número ou data original de criação.";
