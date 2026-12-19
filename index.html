@@ -1895,14 +1895,14 @@ Comando de Policiamento de Choque
       <label class="wide">Nome completo *<input name="nome_completo" required maxlength="180"></label>
       <label>Discord ID<input name="discord_id" placeholder="ID numérico do Discord"></label>
       <label>Patente<input name="patente"></label><label class="wide">Funções de acesso
-        <select name="funcao" id="reFuncoes" multiple size="6" style="min-height:150px">
-          <option value="Administrador Geral">Administrador Geral · acesso a P1, P2, P3, P4 e P5</option>
-          <option value="Responsável P1">Responsável P1</option><option value="Auxiliar P1">Auxiliar P1</option>
-          <option value="Responsável P2">Responsável P2</option><option value="Auxiliar P2">Auxiliar P2</option>
-          <option value="Responsável P3">Responsável P3</option><option value="Auxiliar P3">Auxiliar P3</option>
-          <option value="Responsável P4">Responsável P4</option><option value="Auxiliar P4">Auxiliar P4</option>
-          <option value="Responsável P5">Responsável P5</option><option value="Auxiliar P5">Auxiliar P5</option>
-        </select><small class="re-help">Segure Ctrl (ou Cmd no Mac) para selecionar várias funções.</small></label>
+        <select name="funcao" id="reFuncoes" multiple hidden><option value="Chefe de Seção">Chefe de Seção</option><option value="Responsável P1">Responsável P1</option><option value="Auxiliar P1">Auxiliar P1</option><option value="Responsável P2">Responsável P2</option><option value="Auxiliar P2">Auxiliar P2</option><option value="Responsável P3">Responsável P3</option><option value="Auxiliar P3">Auxiliar P3</option><option value="Responsável P4">Responsável P4</option><option value="Auxiliar P4">Auxiliar P4</option><option value="Responsável P5">Responsável P5</option><option value="Auxiliar P5">Auxiliar P5</option></select>
+        <div class="re-func-picker"><button type="button" class="re-func-trigger" id="reFuncAbrir">Selecionar funções　▾</button><div class="re-func-selecionadas" id="reFuncSelecionadas">Nenhuma função selecionada</div><div class="re-func-pop" id="reFuncPop" hidden>
+        <label class="re-func-opcao re-func-chefe"><input type="checkbox" value="Chefe de Seção"><span><strong>Chefe de Seção</strong><small>Acesso completo às seções P1, P2, P3, P4 e P5</small></span></label>
+        <div class="re-func-grupo"><strong>P1 — Pessoal</strong><label class="re-func-opcao"><input type="checkbox" value="Responsável P1"> Responsável P1</label><label class="re-func-opcao"><input type="checkbox" value="Auxiliar P1"> Auxiliar P1</label></div>
+        <div class="re-func-grupo"><strong>P2 — Inteligência</strong><label class="re-func-opcao"><input type="checkbox" value="Responsável P2"> Responsável P2</label><label class="re-func-opcao"><input type="checkbox" value="Auxiliar P2"> Auxiliar P2</label></div>
+        <div class="re-func-grupo"><strong>P3 — Planejamento</strong><label class="re-func-opcao"><input type="checkbox" value="Responsável P3"> Responsável P3</label><label class="re-func-opcao"><input type="checkbox" value="Auxiliar P3"> Auxiliar P3</label></div>
+        <div class="re-func-grupo"><strong>P4 — Logística</strong><label class="re-func-opcao"><input type="checkbox" value="Responsável P4"> Responsável P4</label><label class="re-func-opcao"><input type="checkbox" value="Auxiliar P4"> Auxiliar P4</label></div>
+        <div class="re-func-grupo"><strong>P5 — Comunicação</strong><label class="re-func-opcao"><input type="checkbox" value="Responsável P5"> Responsável P5</label><label class="re-func-opcao"><input type="checkbox" value="Auxiliar P5"> Auxiliar P5</label></div></div></div><small class="re-help">Abra a lista e marque as funções desejadas. As escolhas aparecem abaixo.</small></label>
       <label>Companhia<input name="companhia"></label><label>Pelotão<input name="pelotao"></label>
       <label>Data de ingresso<input type="date" name="data_ingresso"></label><label>Última promoção<input type="date" name="data_ultima_promocao"></label>
       <label>Situação<select name="status"><option>Ativo</option><option>Inativo</option></select></label>
@@ -3366,6 +3366,7 @@ Comando de Policiamento de Choque
     // REGISTRO DE EFETIVO — prontuário permanente
     // Requer executar registro_efetivo_migration_v2.sql no Supabase.
     // ============================================================
+    const reFuncPickerStyle=document.createElement("style");reFuncPickerStyle.textContent=`.re-func-picker{position:relative;margin-top:7px}.re-func-trigger{width:100%;padding:12px;background:#202020;color:#fff;border:1px solid #555;border-radius:8px;text-align:left;cursor:pointer}.re-func-selecionadas{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;padding:8px 0;color:#aaa;font-size:12px}.re-func-chip{background:#173b3d;border:1px solid #26777a;color:#d8ffff;border-radius:20px;padding:5px 9px}.re-func-pop{position:absolute;z-index:10050;top:calc(100% + 5px);left:0;right:0;max-height:330px;overflow:auto;background:#151515;border:1px solid #555;border-radius:9px;padding:10px;box-shadow:0 12px 30px #000b}.re-func-grupo{padding:9px 4px;border-top:1px solid #333;display:grid;grid-template-columns:1fr 1fr;gap:8px}.re-func-grupo>strong{grid-column:1/-1;color:#8edadd;font-size:12px}.re-func-opcao{display:flex;align-items:center;gap:8px;padding:7px;color:#eee;font-size:13px;cursor:pointer}.re-func-opcao input{accent-color:#20a6a8;width:16px;height:16px}.re-func-chefe{background:#1b3030;margin-bottom:8px}.re-func-chefe span{display:flex;flex-direction:column;gap:3px}.re-func-chefe small{color:#aaa;font-size:11px}`;document.head.appendChild(reFuncPickerStyle);
     let reRegistros = [];
     let reSelecionado = null;
     let reHistorico = [];
@@ -3417,13 +3418,16 @@ Comando de Policiamento de Choque
       alvo.innerHTML='<div class="re-grid">'+itens.map(r=>'<article class="re-card" data-re-abrir="'+r.id+'"><div class="re-card-top"><div><h3>'+reEsc(r.nome_completo)+'</h3><div class="re-meta">RE: <b>'+reEsc(r.re||'Aguardando')+'</b><br>'+(reEsc(r.patente||'Patente não informada'))+(r.funcao?' · '+reEsc(r.funcao):'')+'</div></div><span class="re-status '+(r.status==='Inativo'?'inativo':'')+'">'+reEsc(r.status||'Ativo').toUpperCase()+'</span></div><div class="re-meta" style="margin-top:10px">Discord: '+reEsc(r.discord_id||'Não vinculado')+'<br>Ingresso: '+reData(r.data_ingresso)+'</div></article>').join('')+'</div>';
       alvo.querySelectorAll('[data-re-abrir]').forEach(el=>el.addEventListener('click',()=>reAbrirFicha(el.dataset.reAbrir)));
     }
+    function reAtualizarVisualFuncoes(valores=null){const sel=document.getElementById("reFuncoes");if(!sel)return;const escolhidas=valores||Array.from(document.querySelectorAll("#reFuncPop input:checked")).map(x=>x.value);Array.from(sel.options).forEach(o=>o.selected=escolhidas.includes(o.value));document.querySelectorAll("#reFuncPop input").forEach(c=>c.checked=escolhidas.includes(c.value));document.getElementById("reFuncSelecionadas").innerHTML=escolhidas.length?escolhidas.map(v=>'<span class="re-func-chip">'+reEsc(v)+'</span>').join(''):'Nenhuma função selecionada';const chefe=escolhidas.includes("Chefe de Seção");document.querySelectorAll("#reFuncPop .re-func-grupo input").forEach(c=>{c.disabled=chefe;c.closest("label").style.opacity=chefe?".45":"1";});}
+    document.getElementById("reFuncAbrir")?.addEventListener("click",()=>{const p=document.getElementById("reFuncPop");p.hidden=!p.hidden;});
+    document.getElementById("reFuncPop")?.addEventListener("change",e=>{if(!e.target.matches("input"))return;if(e.target.value==="Chefe de Seção"&&e.target.checked)document.querySelectorAll("#reFuncPop .re-func-grupo input").forEach(c=>c.checked=false);if(e.target.value!=="Chefe de Seção"&&e.target.checked)document.querySelector('#reFuncPop input[value="Chefe de Seção"]').checked=false;reAtualizarVisualFuncoes();});
     function reAbrirModal(id=null){
       const atual=id?reRegistros.find(x=>x.id===id):null;
       const modal=document.getElementById('reFormModal');
       modal.querySelector('#reFormTitulo').textContent=atual?'EDITAR FICHA':'NOVO PRONTUÁRIO';
       modal.querySelector('#reId').value=atual?.id||'';
       ['nome_completo','discord_id','patente','companhia','pelotao','data_ingresso','data_ultima_promocao','observacoes'].forEach(k=>{const el=modal.querySelector('[name="'+k+'"]');el.value=atual?.[k]||'';});
-      const funcoesEl=modal.querySelector('[name="funcao"]');const funcoesTexto=String(atual?.funcao||'');const funcoesAtuais=funcoesTexto.split(/[;,|]/).map(x=>x.trim()).filter(Boolean);Array.from(funcoesEl.options).forEach(o=>o.selected=funcoesAtuais.includes(o.value)||funcoesTexto.includes(o.value));
+      const funcoesEl=modal.querySelector('[name="funcao"]');const funcoesTexto=String(atual?.funcao||'');const funcoesAtuais=funcoesTexto.split(/[;,|]/).map(x=>x.trim()).filter(Boolean);const valores=Array.from(funcoesEl.options).filter(o=>funcoesAtuais.includes(o.value)||funcoesTexto.includes(o.value)).map(o=>o.value);reAtualizarVisualFuncoes(valores);document.getElementById('reFuncPop').hidden=true;
       modal.querySelector('[name="status"]').value=atual?.status||'Ativo';
       modal.hidden=false;
     }
