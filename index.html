@@ -1981,7 +1981,7 @@ Comando de Policiamento de Choque
           (unicas.length===1&&nomeAtual&&normalizarNome(f.nome_completo)===nomeAtual)
         ));
         const funcoes=[usuarioDemo.funcao,...correspondentes.map(f=>f.funcao)].map(rotaNormalizarTexto).join("; ");
-        if(funcoes.includes("administrador geral"))usuarioSalasAcesso=["P1","P2","P3","P4","P5"];
+        if(/administrador geral|chefe de secao/.test(funcoes))usuarioSalasAcesso=["P1","P2","P3","P4","P5"];
         else usuarioSalasAcesso=["P1","P2","P3","P4","P5"].filter(sala=>new RegExp("(^|[^a-z0-9])"+sala.toLowerCase()+"([^a-z0-9]|$)").test(funcoes));
         // Confirma cada sala também pelo RPC SECURITY DEFINER; a leitura direta da ficha pode estar limitada por RLS.
         for(const sala of ["P1","P2","P3","P4","P5"]){
