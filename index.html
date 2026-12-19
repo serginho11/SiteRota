@@ -1945,13 +1945,21 @@ Comando de Policiamento de Choque
       if(!usuarioDemo?.id)return;
       if(usuarioDemo.isAdmin){usuarioSalasAcesso=["P1","P2","P3","P4","P5"];}
       else{
-        let ficha=null;
-        const porPerfil=await supabaseClient.from("registro_efetivo").select("funcao,status").eq("profile_id",usuarioDemo.id).maybeSingle();
-        if(porPerfil.error)throw porPerfil.error; ficha=porPerfil.data;
-        if(!ficha&&usuarioDemo.discordId){const porDiscord=await supabaseClient.from("registro_efetivo").select("funcao,status").eq("discord_id",usuarioDemo.discordId).maybeSingle();if(porDiscord.error)throw porDiscord.error;ficha=porDiscord.data;}
-        if(ficha&&String(ficha.status||"Ativo").toLowerCase()==="ativo"){
+        let fichas=[];
+        // Tenta localizar a ficha pelo vínculo do perfil; se não existir/for ambíguo,
+        // continua pela matrícula Discord, sem bloquear o carregamento dos menus.
+        const porPerfil=await supabaseClient.from("registro_efetivo").select("funcao,status,profile_id,discord_id").eq("profile_id",usuarioDemo.id).limit(20);
+        if(!porPerfil.error&&Array.isArray(porPerfil.data))fichas.push(...porPerfil.data);
+        if(usuarioDemo.discordId){
+          const porDiscord=await supabaseClient.from("registro_efetivo").select("funcao,status,profile_id,discord_id").eq("discord_id",String(usuarioDemo.discordId)).limit(20);
+          if(!porDiscord.error&&Array.isArray(porDiscord.data))fichas.push(...porDiscord.data);
+        }
+        const ficha=fichas.find(f=>String(f.status||"Ativo").toLowerCase()==="ativo"&&
+          ((f.profile_id&&f.profile_id===usuarioDemo.id)||(f.discord_id&&String(f.discord_id)===String(usuarioDemo.discordId)))) ||
+          fichas.find(f=>String(f.status||"Ativo").toLowerCase()==="ativo");
+        if(ficha){
           const funcao=rotaNormalizarTexto(ficha.funcao).replace(/[^a-z0-9]/g,"");
-          usuarioSalasAcesso=["P1","P2","P3","P4","P5"].filter(sala=>new RegExp(sala.toLowerCase()).test(funcao));
+          usuarioSalasAcesso=["P1","P2","P3","P4","P5"].filter(sala=>funcao.includes(sala.toLowerCase()));
         }
       }
       ["P1","P2","P3","P4","P5"].forEach(sala=>{const menu=document.getElementById("menuGrupo"+sala);if(menu)menu.hidden=!usuarioSalasAcesso.includes(sala)||((sala==="P1"||sala==="P3")&&!usuarioDemo.isAdmin);});
