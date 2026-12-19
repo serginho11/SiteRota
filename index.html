@@ -3214,10 +3214,26 @@ Comando de Policiamento de Choque
       e.preventDefault();const form=e.currentTarget;const btn=form.querySelector('[type="submit"]');btn.disabled=true;
       try{
         const fd=new FormData(form);const id=fd.get('id');
+        const anterior=id?reRegistros.find(x=>String(x.id)===String(id)):null;
         const discordInformado=String(fd.get('discord_id')||'').trim()||null;const row={nome_completo:String(fd.get('nome_completo')||'').trim(),discord_id:discordInformado,profile_id:(usuarioDemo?.discordId&&discordInformado===String(usuarioDemo.discordId))?usuarioDemo.id:null,patente:String(fd.get('patente')||'').trim()||null,funcao:String(fd.get('funcao')||'').trim()||null,companhia:String(fd.get('companhia')||'').trim()||null,pelotao:String(fd.get('pelotao')||'').trim()||null,data_ingresso:fd.get('data_ingresso')||null,data_ultima_promocao:fd.get('data_ultima_promocao')||null,status:fd.get('status'),observacoes:String(fd.get('observacoes')||'').trim()||null,updated_by:usuarioDemo?.id||null};
         if(!row.nome_completo)throw new Error('Informe o nome completo.');
         let resp;if(id)resp=await supabaseClient.from('registro_efetivo').update(row).eq('id',id);else resp=await supabaseClient.from('registro_efetivo').insert({...row,created_by:usuarioDemo?.id||null});
-        if(resp.error)throw resp.error;form.closest('.re-modal').hidden=true;await reCarregar();
+        if(resp.error)throw resp.error;
+        // A edição atualiza a ficha no Supabase. A sincronização com Discord será conectada depois pelo backend do bot.
+        const eventos=[];
+        if(anterior&&String(anterior.patente||'')!==String(row.patente||'')){
+          eventos.push({tipo:'Promocao',titulo:'Alteração de patente: '+(anterior.patente||'não informada')+' → '+(row.patente||'não informada'),data_evento:row.data_ultima_promocao||new Date().toISOString().slice(0,10),detalhes:'Patente anterior: '+(anterior.patente||'não informada')+'. Nova patente: '+(row.patente||'não informada')+'. Alteração realizada pela edição do Registro de Efetivo.',registro_id:id,registrado_por:usuarioDemo?.id||null});
+        }
+        if(anterior&&String(anterior.nome_completo||'')!==String(row.nome_completo||'')){
+          eventos.push({tipo:'Anotacao',titulo:'Correção de nome: '+anterior.nome_completo+' → '+row.nome_completo,data_evento:new Date().toISOString().slice(0,10),detalhes:'Nome atualizado pela edição do Registro de Efetivo. A sincronização do nome no Discord será integrada posteriormente pelo backend do bot.',registro_id:id,registrado_por:usuarioDemo?.id||null});
+        }
+        let avisoHistorico='';
+        if(eventos.length){
+          const {error:histError}=await supabaseClient.from('registro_efetivo_historico').insert(eventos);
+          if(histError){console.error('Ficha salva, mas o histórico automático não foi gravado:',histError);avisoHistorico=' A ficha foi salva, mas o histórico automático não foi gravado: '+histError.message;}
+        }
+        form.closest('.re-modal').hidden=true;await reCarregar();
+        if(avisoHistorico)alert(avisoHistorico);
       }catch(err){alert('Não foi possível salvar a ficha: '+(err.message||err));}finally{btn.disabled=false;}
     }
     async function reAbrirFicha(id){
