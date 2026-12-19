@@ -1969,6 +1969,13 @@ Comando de Policiamento de Choque
       if (postoPerfilEl) postoPerfilEl.textContent = `${posto} · Matrícula: ${perfil.matricula}`;
       fecharLogin();
       painelDemo.classList.add("aberto");
+      try {
+        const p2Liberada = await p2VerificarAcesso();
+        const menuP2 = document.getElementById("menuGrupoP2");
+        if (menuP2) menuP2.hidden = !p2Liberada;
+      } catch (p2Erro) {
+        console.warn("Não foi possível verificar a autorização P2:", p2Erro);
+      }
       // Migrações antigas são auxiliares: uma falha nelas não pode impedir
       // a abertura do painel nem a leitura dos RSOs já gravados no Supabase.
       try {
