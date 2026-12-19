@@ -3217,6 +3217,7 @@ Comando de Policiamento de Choque
         const anterior=id?reRegistros.find(x=>String(x.id)===String(id)):null;
         const discordInformado=String(fd.get('discord_id')||'').trim()||null;const row={nome_completo:String(fd.get('nome_completo')||'').trim(),discord_id:discordInformado,profile_id:(usuarioDemo?.discordId&&discordInformado===String(usuarioDemo.discordId))?usuarioDemo.id:null,patente:String(fd.get('patente')||'').trim()||null,funcao:String(fd.get('funcao')||'').trim()||null,companhia:String(fd.get('companhia')||'').trim()||null,pelotao:String(fd.get('pelotao')||'').trim()||null,data_ingresso:fd.get('data_ingresso')||null,data_ultima_promocao:fd.get('data_ultima_promocao')||null,status:fd.get('status'),observacoes:String(fd.get('observacoes')||'').trim()||null,updated_by:usuarioDemo?.id||null};
         if(!row.nome_completo)throw new Error('Informe o nome completo.');
+        if(anterior&&String(anterior.patente||'')!==String(row.patente||'')&&!row.data_ultima_promocao)row.data_ultima_promocao=new Date().toISOString().slice(0,10);
         let resp;if(id)resp=await supabaseClient.from('registro_efetivo').update(row).eq('id',id);else resp=await supabaseClient.from('registro_efetivo').insert({...row,created_by:usuarioDemo?.id||null});
         if(resp.error)throw resp.error;
         // A edição atualiza a ficha no Supabase. A sincronização com Discord será conectada depois pelo backend do bot.
