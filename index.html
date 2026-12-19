@@ -1954,7 +1954,16 @@ Comando de Policiamento de Choque
           usuarioSalasAcesso=["P1","P2","P3","P4","P5"].filter(sala=>new RegExp(sala.toLowerCase()).test(funcao));
         }
       }
-      ["P1","P2","P3","P4","P5"].forEach(sala=>{const menu=document.getElementById("menuGrupo"+sala);if(menu)menu.hidden=!usuarioSalasAcesso.includes(sala);});
+      ["P1","P2","P3","P4","P5"].forEach(sala=>{const menu=document.getElementById("menuGrupo"+sala);if(menu)menu.hidden=!usuarioSalasAcesso.includes(sala)||((sala==="P1"||sala==="P3")&&!usuarioDemo.isAdmin);});
+      // Ausências, controle de serviço e RSO continuam disponíveis ao efetivo autenticado.
+      if(!usuarioDemo.isAdmin){
+        const p1=document.getElementById("menuGrupoP1");
+        const p3=document.getElementById("menuGrupoP3");
+        if(p1)p1.hidden=false;
+        if(p3)p3.hidden=false;
+        document.querySelectorAll('#menuGrupoP1 [data-pagina="hierarquia"],#menuGrupoP1 [data-pagina="registro-efetivo"],#menuGrupoP1 [data-pagina="transferencia"]').forEach(b=>b.hidden=!usuarioSalasAcesso.includes("P1"));
+        const mapa=document.querySelector('#menuGrupoP3 [data-pagina="mapa-forca"]');if(mapa)mapa.hidden=!usuarioSalasAcesso.includes("P3");
+      }
     }
 
     async function carregarPerfilDiscord(session) {
@@ -2842,7 +2851,7 @@ Comando de Policiamento de Choque
     document.getElementById("atualizarHierarquia")?.addEventListener("click", carregarHierarquia);
 
     function mostrarPagina(id, botaoAtivo=null) {
-      const salaPorPagina={paginaHierarquia:"P1",paginaRegistroEfetivo:"P1",paginaTransferencia:"P1",paginaAusencia:"P1",paginaControleServico:"P1",p2Painel:"P2",p2Individuos:"P2",p2Organizacoes:"P2",p2Investigacoes:"P2",p2Relatorios:"P2",p2Banco:"P2",paginaMapaForca:"P3",paginaRSO:"P3",paginaEstatisticas:"P4",paginaApreensoes:"P4",paginaFotos:"P5",paginaComunicados:"P5"};
+      const salaPorPagina={paginaHierarquia:"P1",paginaRegistroEfetivo:"P1",paginaTransferencia:"P1",paginaAusencia:"P1",p2Painel:"P2",p2Individuos:"P2",p2Organizacoes:"P2",p2Investigacoes:"P2",p2Relatorios:"P2",p2Banco:"P2",paginaMapaForca:"P3",paginaEstatisticas:"P4",paginaApreensoes:"P4",paginaFotos:"P5",paginaComunicados:"P5"};
       const salaNecessaria=salaPorPagina[id];
       if(salaNecessaria&&!usuarioDemo?.isAdmin&&!usuarioSalasAcesso.includes(salaNecessaria)){alert("Seu usuário não possui autorização para acessar a sala "+salaNecessaria+". A função deve estar atribuída no Registro de Efetivo.");return;}
       document.querySelectorAll("[data-page-view]").forEach(secao => secao.hidden = secao.id !== id);
