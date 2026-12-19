@@ -98,6 +98,9 @@ alter table public.p2_anexos enable row level security;
 drop policy if exists p2_usuarios_admin_select on public.p2_usuarios;
 create policy p2_usuarios_admin_select on public.p2_usuarios
 for select to authenticated using (coalesce(public.usuario_admin(),false));
+drop policy if exists p2_usuarios_self_select on public.p2_usuarios;
+create policy p2_usuarios_self_select on public.p2_usuarios
+for select to authenticated using (user_id = auth.uid());
 drop policy if exists p2_usuarios_admin_write on public.p2_usuarios;
 create policy p2_usuarios_admin_write on public.p2_usuarios
 for all to authenticated using (coalesce(public.usuario_admin(),false))
