@@ -1953,25 +1953,38 @@ Comando de Policiamento de Choque
       if(!usuarioDemo?.id)return;
       if(usuarioDemo.isAdmin){usuarioSalasAcesso=["P1","P2","P3","P4","P5"];}
       else{
-        let fichas=[];
-        // Tenta localizar a ficha pelo vínculo do perfil; se não existir/for ambíguo,
-        // continua pela matrícula Discord, sem bloquear o carregamento dos menus.
-        const porPerfil=await supabaseClient.from("registro_efetivo").select("funcao,status,profile_id,discord_id").eq("profile_id",usuarioDemo.id).limit(20);
-        if(!porPerfil.error&&Array.isArray(porPerfil.data))fichas.push(...porPerfil.data);
+        const fichas=[];
+        const colunas="funcao,status,profile_id,discord_id,nome_completo";
+        // Prioriza vínculos exatos com a conta autenticada.
+        try{
+          const porPerfil=await supabaseClient.from("registro_efetivo").select(colunas).eq("profile_id",usuarioDemo.id).limit(20);
+          if(!porPerfil.error&&Array.isArray(porPerfil.data))fichas.push(...porPerfil.data);
+        }catch(e){console.warn("Consulta de permissões por perfil:",e);}
         if(usuarioDemo.discordId){
-          const porDiscord=await supabaseClient.from("registro_efetivo").select("funcao,status,profile_id,discord_id").eq("discord_id",String(usuarioDemo.discordId)).limit(20);
-          if(!porDiscord.error&&Array.isArray(porDiscord.data))fichas.push(...porDiscord.data);
+          try{
+            const porDiscord=await supabaseClient.from("registro_efetivo").select(colunas).eq("discord_id",String(usuarioDemo.discordId)).limit(20);
+            if(!porDiscord.error&&Array.isArray(porDiscord.data))fichas.push(...porDiscord.data);
+          }catch(e){console.warn("Consulta de permissões por Discord:",e);}
         }
-        const ficha=fichas.find(f=>String(f.status||"Ativo").toLowerCase()==="ativo"&&
-          ((f.profile_id&&f.profile_id===usuarioDemo.id)||(f.discord_id&&String(f.discord_id)===String(usuarioDemo.discordId)))) ||
-          fichas.find(f=>String(f.status||"Ativo").toLowerCase()==="ativo");
-        if(ficha){
-          const funcao=rotaNormalizarTexto(ficha.funcao);
-          if(funcao.includes("administrador geral"))usuarioSalasAcesso=["P1","P2","P3","P4","P5"];
-          else usuarioSalasAcesso=["P1","P2","P3","P4","P5"].filter(sala=>new RegExp("(^|[^a-z0-9])"+sala.toLowerCase()+"([^a-z0-9]|$)").test(funcao));
+        const normalizarNome=v=>rotaNormalizarTexto(v).replace(/\\s+/g," ").trim();
+        const nomeAtual=normalizarNome(usuarioDemo.nome);
+        if(nomeAtual){
+          try{
+            const porNome=await supabaseClient.from("registro_efetivo").select(colunas).ilike("nome_completo",String(usuarioDemo.nome).trim()).limit(2);
+            if(!porNome.error&&porNome.data?.length===1)fichas.push(porNome.data[0]);
+          }catch(e){console.warn("Consulta de permissões por nome:",e);}
         }
+        const unicas=[...new Map(fichas.map((f,i)=>[f.id||[f.profile_id,f.discord_id,f.nome_completo,f.funcao].join("|")+i,f])).values()];
+        const correspondentes=unicas.filter(f=>String(f.status||"Ativo").toLowerCase()==="ativo"&&(
+          f.profile_id===usuarioDemo.id||
+          (usuarioDemo.discordId&&String(f.discord_id||"")===String(usuarioDemo.discordId))||
+          (unicas.length===1&&nomeAtual&&normalizarNome(f.nome_completo)===nomeAtual)
+        ));
+        const funcoes=[usuarioDemo.funcao,...correspondentes.map(f=>f.funcao)].map(rotaNormalizarTexto).join("; ");
+        if(funcoes.includes("administrador geral"))usuarioSalasAcesso=["P1","P2","P3","P4","P5"];
+        else usuarioSalasAcesso=["P1","P2","P3","P4","P5"].filter(sala=>new RegExp("(^|[^a-z0-9])"+sala.toLowerCase()+"([^a-z0-9]|$)").test(funcoes));
       }
-      ["P1","P2","P3","P4","P5"].forEach(sala=>{const menu=document.getElementById("menuGrupo"+sala);if(menu)menu.hidden=!usuarioSalasAcesso.includes(sala)||((sala==="P1"||sala==="P3")&&!usuarioDemo.isAdmin);});
+      ["P1","P2","P3","P4","P5"].forEach(sala=>{const menu=document.getElementById("menuGrupo"+sala);if(menu)menu.hidden=!usuarioSalasAcesso.includes(sala);});
       // Ausências, controle de serviço e RSO continuam disponíveis ao efetivo autenticado.
       if(!usuarioDemo.isAdmin){
         const p1=document.getElementById("menuGrupoP1");
@@ -2868,7 +2881,7 @@ Comando de Policiamento de Choque
     document.getElementById("atualizarHierarquia")?.addEventListener("click", carregarHierarquia);
 
     function mostrarPagina(id, botaoAtivo=null) {
-      const salaPorPagina={paginaHierarquia:"P1",paginaRegistroEfetivo:"P1",paginaTransferencia:"P1",paginaAusencia:"P1",p2Painel:"P2",p2Individuos:"P2",p2Organizacoes:"P2",p2Investigacoes:"P2",p2Relatorios:"P2",p2Banco:"P2",paginaMapaForca:"P3",paginaEstatisticas:"P4",paginaApreensoes:"P4",paginaFotos:"P5",paginaComunicados:"P5"};
+      const salaPorPagina={paginaHierarquia:"P1",paginaRegistroEfetivo:"P1",paginaTransferencia:"P1",p2Painel:"P2",p2Individuos:"P2",p2Organizacoes:"P2",p2Investigacoes:"P2",p2Relatorios:"P2",p2Banco:"P2",paginaMapaForca:"P3",paginaEstatisticas:"P4",paginaApreensoes:"P4",paginaFotos:"P5",paginaComunicados:"P5"};
       const salaNecessaria=salaPorPagina[id];
       if(salaNecessaria&&!usuarioDemo?.isAdmin&&!usuarioSalasAcesso.includes(salaNecessaria)){alert("Seu usuário não possui autorização para acessar a sala "+salaNecessaria+". A função deve estar atribuída no Registro de Efetivo.");return;}
       document.querySelectorAll("[data-page-view]").forEach(secao => secao.hidden = secao.id !== id);
