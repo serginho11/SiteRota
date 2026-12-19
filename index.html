@@ -1330,7 +1330,8 @@
                           <div class="pm-form-section">Produtividade</div>
                           <div class="pm-form-grid">
                             <label class="pm-field">Abordados<input name="abordados" type="number" min="0" value="0"></label>
-                            <label class="pm-field">Presos<input name="presos" type="number" min="0" value="0"></label>
+                            <label class="pm-field">Pessoas apreendidas<input name="presos" type="number" min="0" value="0"></label>
+                            <label class="pm-field">Pessoas conduzidas à delegacia<input name="conduzidos" type="number" min="0" value="0"></label>
                             <label class="pm-field">Ocorrências<input name="ocorrencias" type="number" min="0" value="0"></label>
                             <label class="pm-field">MDIP<input name="mdip" type="number" min="0" value="0"><span class="pm-muted">Morte Decorrente de Intervenção Policial.</span></label>
                           </div>
@@ -1389,10 +1390,10 @@
             <section class="pm-meu-indicadores" aria-label="Meus indicadores operacionais">
               <div class="pm-meu-indicador"><small>Horas patrulhadas</small><strong id="pmMinhasHoras">0h 00min</strong></div>
               <div class="pm-meu-indicador"><small>RSOs realizados</small><strong id="pmMeusRsos">0</strong></div>
-              <div class="pm-meu-indicador"><small>Apreensões registradas</small><strong id="pmMinhasApreensoes">0</strong></div>
+              <div class="pm-meu-indicador"><small>Itens apreendidos</small><strong id="pmMinhasApreensoes">0</strong></div>
             </section>
             <div class="pm-stats">
-              <div class="pm-stat"><small>APREENSÕES (P4)</small><strong id="pmStatApreensoes">0</strong></div>
+              <div class="pm-stat"><small>PESSOAS APREENDIDAS (P4)</small><strong id="pmStatApreensoes">0</strong></div>
               <div class="pm-stat"><small>RSOs, 6 MESES</small><strong id="pmStatRsos">0</strong></div>
               <div class="pm-stat"><small>MDIP, 6 MESES</small><strong id="pmStatMdip">0</strong></div>
               <div class="pm-stat"><small>TAXA DE MDIP</small><strong id="pmStatTaxaMdip">0%</strong></div>
@@ -1400,7 +1401,7 @@
               <div class="pm-stat"><small>OCORRÊNCIAS</small><strong id="pmStatOcorrencias">0</strong></div>
             </div>
             <section class="ap-chart-card">
-              <div class="ap-chart-head"><div><h3>APREENSÕES POR SEMANA</h3><small>Últimas 7 semanas · quantidade de itens identificados nos RSOs</small></div><span class="pm-badge">PAINEL PM</span></div>
+              <div class="ap-chart-head"><div><h3>ITENS APREENDIDOS POR SEMANA</h3><small>Últimas 7 semanas · quantidade de itens identificados nos RSOs</small></div><span class="pm-badge">PAINEL PM</span></div>
               <div id="apGraficoSemanal" class="ap-chart-bars" aria-label="Gráfico semanal de apreensões"></div>
             </section>
           </div>
@@ -1590,6 +1591,14 @@
         <section id="paginaEstatisticas" data-page-view hidden>
           <div class="bi-breadcrumb">P4 · LOGÍSTICA › ESTATÍSTICAS</div><h1 class="bi-titulo">RESULTADO OPERACIONAL</h1>
           <p class="bi-descricao">Os indicadores públicos são consolidados automaticamente a partir das apreensões e dos veículos informados nos RSOs registrados. Não é necessário lançar os totais manualmente nesta página.</p>
+          <div class="pm-stats" style="margin:16px 0">
+            <div class="pm-stat"><small>PESSOAS APREENDIDAS</small><strong id="roTotalPessoas">0</strong></div>
+            <div class="pm-stat"><small>CONDUZIDAS À DELEGACIA</small><strong id="roTotalConduzidos">0</strong></div>
+            <div class="pm-stat"><small>ITENS APREENDIDOS</small><strong id="roTotalItens">0</strong></div>
+            <div class="pm-stat"><small>RSOs REGISTRADOS</small><strong id="roTotalRsos">0</strong></div>
+          </div>
+          <section class="ap-chart-card" style="margin:14px 0"><div class="ap-chart-head"><div><h3>ITENS APREENDIDOS POR CATEGORIA</h3><small>Consolidação de todos os RSOs</small></div></div><div id="roGraficoItens" class="ap-chart-bars"></div><div id="roResumoItens" class="ap-total-strip"></div></section>
+          <section class="ap-chart-card" style="margin:14px 0"><div class="ap-chart-head"><div><h3>PESSOAS APREENDIDAS E CONDUZIDAS</h3><small>Totais consolidados a partir dos RSOs</small></div></div><div id="roGraficoPessoas" class="ap-chart-bars"></div></section>
           <div class="com-form">
             <label>Subtítulo do período
               <input type="text" id="roInputSubtitulo" placeholder="Ex.: Apreensões e produtividade consolidadas em dezembro de 2026.">
@@ -1619,7 +1628,7 @@
           <p class="painel-nota">Os valores ficam salvos neste navegador e aparecem imediatamente na página principal.</p>
         </section>
         <section id="paginaApreensoes" data-page-view hidden>
-          <div class="bi-cabecalho"><div><div class="bi-breadcrumb">P4 · LOGÍSTICA › APREENSÕES</div><h1 class="bi-titulo">APREENSÕES</h1><p class="bi-descricao">Consulte as equipes com apreensões registradas nos RSOs. Selecione uma equipe para abrir a relação detalhada dos itens.</p></div><div class="bi-contador">EQUIPES<strong id="apTotalEquipes">0</strong></div></div>
+          <div class="bi-cabecalho"><div><div class="bi-breadcrumb">P4 · LOGÍSTICA › ITENS APREENDIDOS</div><h1 class="bi-titulo">ITENS APREENDIDOS</h1><p class="bi-descricao">Consulte os itens apreendidos registrados nos RSOs, agrupados por equipe. Selecione uma equipe para abrir o detalhamento.</p></div><div class="bi-contador">EQUIPES<strong id="apTotalEquipes">0</strong></div></div>
           <div class="ap-total-strip" id="apResumoP4"></div>
           <div class="bi-acoes"><input class="bi-busca" id="apBuscaEquipe" type="search" placeholder="Buscar equipe, responsável ou item apreendido..."><span class="pm-muted">Atualizado automaticamente pelos RSOs</span></div>
           <div id="apListaEquipes"><div class="bi-vazio">Nenhuma apreensão identificada nos RSOs até o momento.</div></div>
@@ -2183,7 +2192,7 @@ Comando de Policiamento de Choque
         inicio: row.horario_inicio || "", fim: row.horario_fim || "",
         enc: row.enc_nome || "", mot: row.mot_nome || "",
         aux1: row.primeiro_aux_nome || "", aux2: row.segundo_aux_nome || "",
-        abordados: row.abordados || 0, presos: row.presos || 0,
+        abordados: row.abordados || 0, presos: row.presos || 0, conduzidos: row.conduzidos || 0,
         ocorrencias: row.ocorrencias || 0, mdip: row.mdip || 0,
         apreensoes: row.apreensoes_texto || "", apreensoesDetalhadas: itens,
         veiculos: row.veiculos_texto || "", veiculosRecuperados:Number(row.veiculos_recuperados)||0, veiculosApreendidos:Number(row.veiculos_apreendidos)||0, drogasQtd:Number(row.drogas_qtd)||0, armamentoQtd:Number(row.armamento_qtd)||0, municaoQtd:Number(row.municao_qtd)||0, explosivosQtd:Number(row.explosivos_qtd)||0, outrosQtd:Number(row.outros_qtd)||0, dinheiroQtd:Number(row.dinheiro_qtd)||0, bopms: row.bopms_texto || "",
@@ -2205,7 +2214,7 @@ Comando de Policiamento de Choque
         companhia:rso.companhia || null, pelotao:rso.pelotao || null,
         data_operacao:rso.data, prefixo:rso.prefixo || null,
         horario_inicio:rso.inicio || null, horario_fim:rso.fim || null,
-        abordados:Number(rso.abordados)||0, presos:Number(rso.presos)||0,
+        abordados:Number(rso.abordados)||0, presos:Number(rso.presos)||0, conduzidos:Number(rso.conduzidos)||0,
         ocorrencias:Number(rso.ocorrencias)||0, mdip:Number(rso.mdip)||0,
         apreensoes_texto:rso.apreensoes || null, veiculos_texto:rso.veiculos || null, veiculos_recuperados:Number(rso.veiculos_recuperados)||0, veiculos_apreendidos:Number(rso.veiculos_apreendidos)||0, ...apResumoTextoParaBanco(rso.apreensoes), drogas_qtd:Number(rso.drogas_qtd)||apResumoTextoParaBanco(rso.apreensoes).drogas_qtd, armamento_qtd:Number(rso.armamento_qtd)||apResumoTextoParaBanco(rso.apreensoes).armamento_qtd, municao_qtd:Number(rso.municao_qtd)||apResumoTextoParaBanco(rso.apreensoes).municao_qtd, explosivos_qtd:Number(rso.explosivos_qtd)||apResumoTextoParaBanco(rso.apreensoes).explosivos_qtd, outros_qtd:Number(rso.outros_qtd)||apResumoTextoParaBanco(rso.apreensoes).outros_qtd, dinheiro_qtd:Number(rso.dinheiro_qtd)||apResumoTextoParaBanco(rso.apreensoes).dinheiro_qtd,
         bopms_texto:rso.bopms || null, enc_nome:rso.enc || null, mot_nome:rso.mot || null,
@@ -2391,13 +2400,24 @@ Comando de Policiamento de Choque
       apRenderBarras("apGraficoGeral",cats.map(k=>nomes[k]),cats.map(k=>totais[k]||0));
       const strip=document.getElementById("apTotaisGerais");if(strip)strip.innerHTML=cats.map(k=>`<div class="ap-total"><small>${nomes[k].toUpperCase()}</small><strong>${totais[k]||0}</strong></div>`).join("");
     }
+    function roRenderEstatisticas(rsos){
+      const totais=apSomarCategorias(rsos),cats=["drogas","armas","municoes","explosivos","dinheiro","veiculos","outros"];
+      const nomes={drogas:"Drogas",armas:"Armamento",municoes:"Munições",explosivos:"Explosivos",dinheiro:"Dinheiro",veiculos:"Veículos",outros:"Outros ilícitos"};
+      const pessoas=rsos.reduce((n,r)=>n+(Number(r.presos)||0),0),conduzidos=rsos.reduce((n,r)=>n+(Number(r.conduzidos)||0),0);
+      const itens=apItens(rsos).reduce((n,i)=>n+(Number(i.quantidade)||0),0);
+      const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=String(v);};
+      set("roTotalPessoas",pessoas);set("roTotalConduzidos",conduzidos);set("roTotalItens",itens);set("roTotalRsos",rsos.length);
+      apRenderBarras("roGraficoItens",cats.map(k=>nomes[k]),cats.map(k=>totais[k]||0));
+      const resumo=document.getElementById("roResumoItens");if(resumo)resumo.innerHTML=cats.map(k=>'<div class="ap-total"><small>'+nomes[k].toUpperCase()+'</small><strong>'+escapeHTML(totais[k]||0)+'</strong></div>').join("");
+      apRenderBarras("roGraficoPessoas",["Pessoas apreendidas","Conduzidas à delegacia"],[pessoas,conduzidos]);
+    }
     function apRenderEquipes(rsos,filtro=""){
       const lista=document.getElementById("apListaEquipes");if(!lista)return;
       const grupos=new Map();
       rsos.forEach(r=>{const itens=r.apreensoesDetalhadas||[];if(!itens.length)return;const membros=[r.enc,r.mot,r.aux1,r.aux2].map(x=>String(x||"").trim()).filter(Boolean);const chave=membros.map(apNormalizar).sort().join("|")||"equipe-nao-identificada";const nome=[["ENC",r.enc],["MOT",r.mot],["1º AUX",r.aux1],["2º AUX",r.aux2]].filter(x=>x[1]).map(x=>`${x[0]}: ${x[1]}`).join(" · ")||"Equipe não identificada";if(!grupos.has(chave))grupos.set(chave,{nome,registros:[]});grupos.get(chave).registros.push({r,itens});});
       const termo=apNormalizar(filtro);const filtrados=[...grupos.entries()].filter(([chave,g])=>apNormalizar(g.nome+" "+g.registros.map(x=>[x.r.enc,x.r.mot,x.r.aux1,x.r.aux2,x.r.prefixo,...x.itens.map(i=>i.nome)].join(" ")).join(" ")).includes(termo));
       const total=document.getElementById("apTotalEquipes");if(total)total.textContent=grupos.size;
-      const resumo=document.getElementById("apResumoP4");if(resumo){const itens=apItens(rsos);const cats=apSomarCategorias(rsos);resumo.innerHTML=`<div class="ap-total"><small>ITENS IDENTIFICADOS</small><strong>${itens.reduce((n,i)=>n+(Number(i.quantidade)||0),0)}</strong></div><div class="ap-total"><small>REGISTROS</small><strong>${rsos.filter(r=>(r.apreensoesDetalhadas||[]).length).length}</strong></div><div class="ap-total"><small>EQUIPES</small><strong>${grupos.size}</strong></div><div class="ap-total"><small>CATEGORIAS</small><strong>${Object.values(cats).filter(v=>v>0).length}</strong></div>`;}
+      const resumo=document.getElementById("apResumoP4");if(resumo){const itens=apItens(rsos);const cats=apSomarCategorias(rsos);resumo.innerHTML=`<div class="ap-total"><small>ITENS APREENDIDOS</small><strong>${itens.reduce((n,i)=>n+(Number(i.quantidade)||0),0)}</strong></div><div class="ap-total"><small>REGISTROS</small><strong>${rsos.filter(r=>(r.apreensoesDetalhadas||[]).length).length}</strong></div><div class="ap-total"><small>EQUIPES</small><strong>${grupos.size}</strong></div><div class="ap-total"><small>CATEGORIAS</small><strong>${Object.values(cats).filter(v=>v>0).length}</strong></div>`;}
       if(!filtrados.length){lista.innerHTML=`<div class="bi-vazio">${grupos.size?"Nenhuma equipe ou apreensão corresponde à busca.":"Nenhuma apreensão identificada nos RSOs até o momento."}</div>`;return;}
       lista.innerHTML=filtrados.map(([chave,g],idx)=>{const nome=g.nome,registros=g.registros;const qtd=registros.reduce((n,x)=>n+x.itens.reduce((s,i)=>s+(Number(i.quantidade)||0),0),0);return `<article class="ap-equipe-card"><button class="ap-equipe-btn" type="button" aria-expanded="false"><span><strong>${escapeHTML(nome)}</strong><small>${registros.length} RSO(s) · ${qtd} item(ns) · ${escapeHTML([...new Set(registros.map(x=>x.r.prefixo).filter(Boolean))].join(", ")||"Sem viatura informada")}</small></span><span>＋</span></button><div class="ap-equipe-detalhe">${registros.map(({r,itens})=>`<div class="ap-item-linha"><span><strong>${escapeHTML(r.numero)}</strong><br><small>${escapeHTML(pmDataBR(r.data))} · ${escapeHTML(r.prefixo||"—")}</small></span><span>${itens.reduce((n,i)=>n+(Number(i.quantidade)||0),0)} item(ns)</span></div>${itens.map(i=>`<div class="ap-item-linha"><span>${escapeHTML(i.nome)}<br><small>${escapeHTML(i.categoriaLabel)}</small></span><strong>${escapeHTML(i.quantidade)} ${escapeHTML(i.unidade||"un.")}</strong></div>`).join("")}`).join("")}</div></article>`;}).join("");
       lista.querySelectorAll(".ap-equipe-btn").forEach(btn=>btn.addEventListener("click",()=>{const card=btn.closest(".ap-equipe-card");card.classList.toggle("aberto");btn.setAttribute("aria-expanded",String(card.classList.contains("aberto")));btn.lastElementChild.textContent=card.classList.contains("aberto")?"−":"＋";}));
@@ -2468,10 +2488,11 @@ Comando de Policiamento de Choque
       const statRsos=document.getElementById("pmStatRsos");if(statRsos)statRsos.textContent=rsosSeisMeses.length;
       const statMdip=document.getElementById("pmStatMdip");if(statMdip)statMdip.textContent=totalMdip;
       const statTaxa=document.getElementById("pmStatTaxaMdip");if(statTaxa)statTaxa.textContent=(totalOcorrencias?((totalMdip/totalOcorrencias)*100).toFixed(1).replace(".",","):"0,0")+"%";
-      const statApr=document.getElementById("pmStatApreensoes");if(statApr)statApr.textContent=rsosSeisMeses.reduce((n,r)=>n+(r.apreensoesDetalhadas||[]).reduce((s,i)=>s+(Number(i.quantidade)||0),0),0);
+      const statApr=document.getElementById("pmStatApreensoes");if(statApr)statApr.textContent=rsosSeisMeses.reduce((n,r)=>n+(Number(r.presos)||0),0);
       const statAb=document.getElementById("pmStatAbordados");if(statAb)statAb.textContent=rsosSeisMeses.reduce((n,r)=>n+(Number(r.abordados)||0),0);
       const statOc=document.getElementById("pmStatOcorrencias");if(statOc)statOc.textContent=totalOcorrencias;
       apRenderGraficos(rsos);
+      roRenderEstatisticas(rsos);
       apRenderEquipes(rsos, document.getElementById("apBuscaEquipe")?.value || "");
       pmRenderMinhasApreensoes(rsos);
       const meusRsos=rsos.filter(r=>String(r.registradoPorId||"")===String(usuarioDemo?.id||""));
