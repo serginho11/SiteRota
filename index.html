@@ -1894,7 +1894,15 @@ Comando de Policiamento de Choque
     <form id="reForm"><input type="hidden" id="reId" name="id"><div class="re-form-grid">
       <label class="wide">Nome completo *<input name="nome_completo" required maxlength="180"></label>
       <label>Discord ID<input name="discord_id" placeholder="ID numérico do Discord"></label>
-      <label>Patente<input name="patente"></label><label>Função<input name="funcao"></label>
+      <label>Patente<input name="patente"></label><label class="wide">Funções de acesso
+        <select name="funcao" id="reFuncoes" multiple size="6" style="min-height:150px">
+          <option value="Administrador Geral">Administrador Geral · acesso a P1, P2, P3, P4 e P5</option>
+          <option value="Responsável P1">Responsável P1</option><option value="Auxiliar P1">Auxiliar P1</option>
+          <option value="Responsável P2">Responsável P2</option><option value="Auxiliar P2">Auxiliar P2</option>
+          <option value="Responsável P3">Responsável P3</option><option value="Auxiliar P3">Auxiliar P3</option>
+          <option value="Responsável P4">Responsável P4</option><option value="Auxiliar P4">Auxiliar P4</option>
+          <option value="Responsável P5">Responsável P5</option><option value="Auxiliar P5">Auxiliar P5</option>
+        </select><small class="re-help">Segure Ctrl (ou Cmd no Mac) para selecionar várias funções.</small></label>
       <label>Companhia<input name="companhia"></label><label>Pelotão<input name="pelotao"></label>
       <label>Data de ingresso<input type="date" name="data_ingresso"></label><label>Última promoção<input type="date" name="data_ultima_promocao"></label>
       <label>Situação<select name="status"><option>Ativo</option><option>Inativo</option></select></label>
@@ -1958,8 +1966,9 @@ Comando de Policiamento de Choque
           ((f.profile_id&&f.profile_id===usuarioDemo.id)||(f.discord_id&&String(f.discord_id)===String(usuarioDemo.discordId)))) ||
           fichas.find(f=>String(f.status||"Ativo").toLowerCase()==="ativo");
         if(ficha){
-          const funcao=rotaNormalizarTexto(ficha.funcao).replace(/[^a-z0-9]/g,"");
-          usuarioSalasAcesso=["P1","P2","P3","P4","P5"].filter(sala=>funcao.includes(sala.toLowerCase()));
+          const funcao=rotaNormalizarTexto(ficha.funcao);
+          if(funcao.includes("administrador geral"))usuarioSalasAcesso=["P1","P2","P3","P4","P5"];
+          else usuarioSalasAcesso=["P1","P2","P3","P4","P5"].filter(sala=>new RegExp("(^|[^a-z0-9])"+sala.toLowerCase()+"([^a-z0-9]|$)").test(funcao));
         }
       }
       ["P1","P2","P3","P4","P5"].forEach(sala=>{const menu=document.getElementById("menuGrupo"+sala);if(menu)menu.hidden=!usuarioSalasAcesso.includes(sala)||((sala==="P1"||sala==="P3")&&!usuarioDemo.isAdmin);});
@@ -3393,7 +3402,8 @@ Comando de Policiamento de Choque
       const modal=document.getElementById('reFormModal');
       modal.querySelector('#reFormTitulo').textContent=atual?'EDITAR FICHA':'NOVO PRONTUÁRIO';
       modal.querySelector('#reId').value=atual?.id||'';
-      ['nome_completo','discord_id','patente','funcao','companhia','pelotao','data_ingresso','data_ultima_promocao','observacoes'].forEach(k=>{const el=modal.querySelector('[name="'+k+'"]');el.value=atual?.[k]||'';});
+      ['nome_completo','discord_id','patente','companhia','pelotao','data_ingresso','data_ultima_promocao','observacoes'].forEach(k=>{const el=modal.querySelector('[name="'+k+'"]');el.value=atual?.[k]||'';});
+      const funcoesEl=modal.querySelector('[name="funcao"]');const funcoesAtuais=String(atual?.funcao||'').split(';').map(x=>x.trim()).filter(Boolean);Array.from(funcoesEl.options).forEach(o=>o.selected=funcoesAtuais.includes(o.value));
       modal.querySelector('[name="status"]').value=atual?.status||'Ativo';
       modal.hidden=false;
     }
@@ -3402,7 +3412,7 @@ Comando de Policiamento de Choque
       try{
         const fd=new FormData(form);const id=fd.get('id');
         const anterior=id?reRegistros.find(x=>String(x.id)===String(id)):null;
-        const discordInformado=String(fd.get('discord_id')||'').trim()||null;const row={nome_completo:String(fd.get('nome_completo')||'').trim(),discord_id:discordInformado,profile_id:(usuarioDemo?.discordId&&discordInformado===String(usuarioDemo.discordId))?usuarioDemo.id:null,patente:String(fd.get('patente')||'').trim()||null,funcao:String(fd.get('funcao')||'').trim()||null,companhia:String(fd.get('companhia')||'').trim()||null,pelotao:String(fd.get('pelotao')||'').trim()||null,data_ingresso:fd.get('data_ingresso')||null,data_ultima_promocao:fd.get('data_ultima_promocao')||null,status:fd.get('status'),observacoes:String(fd.get('observacoes')||'').trim()||null,updated_by:usuarioDemo?.id||null};
+        const discordInformado=String(fd.get('discord_id')||'').trim()||null;const row={nome_completo:String(fd.get('nome_completo')||'').trim(),discord_id:discordInformado,profile_id:(usuarioDemo?.discordId&&discordInformado===String(usuarioDemo.discordId))?usuarioDemo.id:null,patente:String(fd.get('patente')||'').trim()||null,funcao:fd.getAll('funcao').map(x=>String(x).trim()).filter(Boolean).join('; ')||null,companhia:String(fd.get('companhia')||'').trim()||null,pelotao:String(fd.get('pelotao')||'').trim()||null,data_ingresso:fd.get('data_ingresso')||null,data_ultima_promocao:fd.get('data_ultima_promocao')||null,status:fd.get('status'),observacoes:String(fd.get('observacoes')||'').trim()||null,updated_by:usuarioDemo?.id||null};
         if(!row.nome_completo)throw new Error('Informe o nome completo.');
         if(anterior&&String(anterior.patente||'')!==String(row.patente||'')&&!row.data_ultima_promocao)row.data_ultima_promocao=new Date().toISOString().slice(0,10);
         let resp;if(id)resp=await supabaseClient.from('registro_efetivo').update(row).eq('id',id);else resp=await supabaseClient.from('registro_efetivo').insert({...row,created_by:usuarioDemo?.id||null});
