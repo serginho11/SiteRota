@@ -3403,7 +3403,7 @@ Comando de Policiamento de Choque
       modal.querySelector('#reFormTitulo').textContent=atual?'EDITAR FICHA':'NOVO PRONTUÁRIO';
       modal.querySelector('#reId').value=atual?.id||'';
       ['nome_completo','discord_id','patente','companhia','pelotao','data_ingresso','data_ultima_promocao','observacoes'].forEach(k=>{const el=modal.querySelector('[name="'+k+'"]');el.value=atual?.[k]||'';});
-      const funcoesEl=modal.querySelector('[name="funcao"]');const funcoesAtuais=String(atual?.funcao||'').split(';').map(x=>x.trim()).filter(Boolean);Array.from(funcoesEl.options).forEach(o=>o.selected=funcoesAtuais.includes(o.value));
+      const funcoesEl=modal.querySelector('[name="funcao"]');const funcoesTexto=String(atual?.funcao||'');const funcoesAtuais=funcoesTexto.split(/[;,|]/).map(x=>x.trim()).filter(Boolean);Array.from(funcoesEl.options).forEach(o=>o.selected=funcoesAtuais.includes(o.value)||funcoesTexto.includes(o.value));
       modal.querySelector('[name="status"]').value=atual?.status||'Ativo';
       modal.hidden=false;
     }
