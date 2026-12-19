@@ -1259,7 +1259,7 @@
           </div>
         </div>
 
-        <div class="menu-grupo">
+        <div class="menu-grupo" id="menuGrupoP1" hidden>
           <button class="menu-grupo-titulo" type="button" aria-expanded="false">P1 · PESSOAL <span class="seta-menu">⌄</span></button>
           <div class="menu-subitens">
             <button class="menu-subitem" type="button" data-pagina="hierarquia">Hierarquia</button>
@@ -1282,7 +1282,7 @@
           </div>
         </div>
 
-        <div class="menu-grupo">
+        <div class="menu-grupo" id="menuGrupoP3" hidden>
           <button class="menu-grupo-titulo" type="button" aria-expanded="false">P3 · PLANEJAMENTO <span class="seta-menu">⌄</span></button>
           <div class="menu-subitens">
             <button class="menu-subitem" type="button" data-pagina="mapa-forca">Mapa Força</button>
@@ -1290,7 +1290,7 @@
           </div>
         </div>
 
-        <div class="menu-grupo">
+        <div class="menu-grupo" id="menuGrupoP4" hidden>
           <button class="menu-grupo-titulo" type="button" aria-expanded="false">P4 · LOGÍSTICA <span class="seta-menu">⌄</span></button>
           <div class="menu-subitens">
             <button class="menu-subitem" type="button" data-pagina="estatisticas">Estatísticas</button>
@@ -1298,7 +1298,7 @@
           </div>
         </div>
 
-        <div class="menu-grupo">
+        <div class="menu-grupo" id="menuGrupoP5" hidden>
           <button class="menu-grupo-titulo" type="button" aria-expanded="false">P5 · CCOMSOC <span class="seta-menu">⌄</span></button>
           <div class="menu-subitens">
             <button class="menu-subitem" type="button" data-pagina="fotos">Fotos</button>
@@ -1938,6 +1938,25 @@ Comando de Policiamento de Choque
       if (evento.target === loginModal) fecharLogin();
     });
 
+    let usuarioSalasAcesso=[];
+    const rotaNormalizarTexto=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+    async function carregarPermissoesSalas(){
+      usuarioSalasAcesso=[];
+      if(!usuarioDemo?.id)return;
+      if(usuarioDemo.isAdmin){usuarioSalasAcesso=["P1","P2","P3","P4","P5"];}
+      else{
+        let ficha=null;
+        const porPerfil=await supabaseClient.from("registro_efetivo").select("funcao,status").eq("profile_id",usuarioDemo.id).maybeSingle();
+        if(porPerfil.error)throw porPerfil.error; ficha=porPerfil.data;
+        if(!ficha&&usuarioDemo.discordId){const porDiscord=await supabaseClient.from("registro_efetivo").select("funcao,status").eq("discord_id",usuarioDemo.discordId).maybeSingle();if(porDiscord.error)throw porDiscord.error;ficha=porDiscord.data;}
+        if(ficha&&String(ficha.status||"Ativo").toLowerCase()==="ativo"){
+          const funcao=rotaNormalizarTexto(ficha.funcao).replace(/[^a-z0-9]/g,"");
+          usuarioSalasAcesso=["P1","P2","P3","P4","P5"].filter(sala=>new RegExp(sala.toLowerCase()).test(funcao));
+        }
+      }
+      ["P1","P2","P3","P4","P5"].forEach(sala=>{const menu=document.getElementById("menuGrupo"+sala);if(menu)menu.hidden=!usuarioSalasAcesso.includes(sala);});
+    }
+
     async function carregarPerfilDiscord(session) {
       loginErro.textContent = "Validando sua participação no servidor ROTA...";
       const { data, error } = await supabaseClient.functions.invoke("discord-provision", {
@@ -1969,13 +1988,8 @@ Comando de Policiamento de Choque
       if (postoPerfilEl) postoPerfilEl.textContent = `${posto} · Matrícula: ${perfil.matricula}`;
       fecharLogin();
       painelDemo.classList.add("aberto");
-      try {
-        const p2Liberada = await p2VerificarAcesso();
-        const menuP2 = document.getElementById("menuGrupoP2");
-        if (menuP2) menuP2.hidden = !p2Liberada;
-      } catch (p2Erro) {
-        console.warn("Não foi possível verificar a autorização P2:", p2Erro);
-      }
+      try { await carregarPermissoesSalas(); }
+      catch (permissaoErro) { console.warn("Não foi possível carregar as permissões das salas:",permissaoErro); ["P1","P2","P3","P4","P5"].forEach(sala=>{const menu=document.getElementById("menuGrupo"+sala);if(menu)menu.hidden=true;}); }
       // Migrações antigas são auxiliares: uma falha nelas não pode impedir
       // a abertura do painel nem a leitura dos RSOs já gravados no Supabase.
       try {
@@ -2828,6 +2842,9 @@ Comando de Policiamento de Choque
     document.getElementById("atualizarHierarquia")?.addEventListener("click", carregarHierarquia);
 
     function mostrarPagina(id, botaoAtivo=null) {
+      const salaPorPagina={paginaHierarquia:"P1",paginaRegistroEfetivo:"P1",paginaTransferencia:"P1",paginaAusencia:"P1",paginaControleServico:"P1",p2Painel:"P2",p2Individuos:"P2",p2Organizacoes:"P2",p2Investigacoes:"P2",p2Relatorios:"P2",p2Banco:"P2",paginaMapaForca:"P3",paginaRSO:"P3",paginaEstatisticas:"P4",paginaApreensoes:"P4",paginaFotos:"P5",paginaComunicados:"P5"};
+      const salaNecessaria=salaPorPagina[id];
+      if(salaNecessaria&&!usuarioDemo?.isAdmin&&!usuarioSalasAcesso.includes(salaNecessaria)){alert("Seu usuário não possui autorização para acessar a sala "+salaNecessaria+". A função deve estar atribuída no Registro de Efetivo.");return;}
       document.querySelectorAll("[data-page-view]").forEach(secao => secao.hidden = secao.id !== id);
       document.querySelectorAll(".menu-link,.menu-subitem").forEach(botao => botao.classList.remove("ativo"));
       if (botaoAtivo) botaoAtivo.classList.add("ativo");
@@ -3595,9 +3612,9 @@ Comando de Policiamento de Choque
     };
     const p2Esc=v=>escapeHTML(String(v??""));
     async function p2VerificarAcesso(){
-      if(!usuarioDemo?.id)return false;
-      if(usuarioDemo.isAdmin){p2Autorizado=true;return true;}
-      try{const {data,error}=await supabaseClient.from("p2_usuarios").select("user_id").eq("user_id",usuarioDemo.id).eq("ativo",true).maybeSingle();if(error)throw error;p2Autorizado=!!data;}
+      if(!usuarioDemo?.id){p2Autorizado=false;return false;}
+      if(usuarioDemo.isAdmin||usuarioSalasAcesso.includes("P2")){p2Autorizado=true;return true;}
+      try{const {data,error}=await supabaseClient.rpc("usuario_pode_acessar_sala",{p_sala:"P2"});if(error)throw error;p2Autorizado=data===true;}
       catch(e){console.warn("Acesso P2 ainda não configurado:",e);p2Autorizado=false;}
       return p2Autorizado;
     }
