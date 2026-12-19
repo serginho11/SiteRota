@@ -28,7 +28,7 @@ begin
        or (p.discord_user_id is not null and re.discord_id = p.discord_user_id))
       and coalesce(re.status, 'Ativo') = 'Ativo'
       and (
-        upper(coalesce(re.funcao, '')) like '%ADMINISTRADOR GERAL%'
+        (upper(coalesce(re.funcao, '')) like '%ADMINISTRADOR GERAL%' or upper(coalesce(re.funcao, '')) like '%CHEFE DE SEÇÃO%' or upper(coalesce(re.funcao, '')) like '%CHEFE DE SECAO%')
         or upper(coalesce(re.funcao, '')) ~ ('(^|[^A-Z0-9])' || v_sala || '([^A-Z0-9]|$)')
       )
   );
