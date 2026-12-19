@@ -471,6 +471,34 @@
     .pm-form-actions { display:flex; gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid #333; }
     .pm-crew { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     .pm-notice { padding:10px; margin:12px 0; border-left:3px solid #bd1e2d; background:#1b1718; color:#c9bfc0; font-size:11px; }
+
+    /* P2 - layout limpo e gráficos legíveis */
+    .p2-stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+    .p2-dash-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:16px;margin-top:18px}
+    .p2-chart{display:grid;gap:14px;padding:8px 2px}
+    .p2-chart-row{display:grid;grid-template-columns:minmax(105px,150px) 1fr 48px;align-items:center;gap:12px;color:#ddd;font-size:13px}
+    .p2-chart-track{height:16px;border-radius:20px;background:#29292d;overflow:hidden}
+    .p2-chart-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#8e1822,#e34a56)}
+    .p2-chart-count{font-size:14px;font-weight:900;text-align:right;color:#fff}
+    .p2-recentes{display:grid;gap:9px}.p2-recentes article,.p2-record{padding:13px 14px;border:1px solid #343438;background:#171719;border-radius:7px}
+    .p2-recentes strong,.p2-record strong{display:block;color:#fff;font-size:14px}.p2-recentes small,.p2-record small{display:block;color:#aaa;font-size:11px;margin-top:4px}
+    .p2-form{margin:16px 0}.p2-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .p2-form label{display:flex;flex-direction:column;gap:6px;color:#ddd;font-size:12px;font-weight:700}
+    .p2-form input,.p2-form select,.p2-form textarea{width:100%;padding:10px;border:1px solid #48484d;background:#0e0e10;color:#fff;font:13px "Roboto Condensed",Arial,sans-serif;border-radius:4px}
+    .p2-form textarea{resize:vertical}.p2-wide{grid-column:1/-1}.p2-actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+    .p2-record-list{display:grid;gap:9px;margin-top:14px}.p2-record{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}
+    .p2-record p{white-space:pre-wrap;color:#ccc;font-size:12px;margin-top:7px;max-width:850px}
+    .p2-record-actions{display:flex;gap:7px;flex-wrap:wrap}.p2-record-actions button{padding:7px 10px}
+    .p2-id{font:10px monospace;color:#888;overflow-wrap:anywhere;margin-top:6px}
+    .ap-chart-head h3{font-size:16px;letter-spacing:.3px}.ap-chart-head small{font-size:12px}
+    .ap-chart-bars{grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:14px;min-height:210px;padding:16px 8px 0}
+    .ap-chart-col{height:190px;gap:8px}.ap-chart-value{font-size:13px}.ap-chart-label{font-size:12px;white-space:normal;line-height:1.2}
+    .ap-chart-bar{width:min(100%,44px)}
+    .ap-total-strip{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+    .ap-total small{font-size:11px}.ap-total strong{font-size:22px}
+    @media(max-width:760px){.p2-dash-grid{grid-template-columns:1fr}.p2-form-grid{grid-template-columns:1fr 1fr}.p2-chart-row{grid-template-columns:95px 1fr 38px}}
+    @media(max-width:480px){.p2-form-grid{grid-template-columns:1fr}.p2-wide{grid-column:auto}.p2-record{display:block}.p2-record-actions{margin-top:10px}}
+
     .ap-chart-card { margin-top:18px; padding:17px; border:1px solid #343438; background:#121214; }
     .ap-chart-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:15px; }
     .ap-chart-head h3 { color:#eee; font-size:14px; }
@@ -1242,6 +1270,18 @@
           </div>
         </div>
 
+        <div class="menu-grupo" id="menuGrupoP2" hidden>
+          <button class="menu-grupo-titulo" type="button" aria-expanded="false">P2 · INTELIGÊNCIA <span class="seta-menu">⌄</span></button>
+          <div class="menu-subitens">
+            <button class="menu-subitem" type="button" data-pagina="p2Painel">Visão Geral</button>
+            <button class="menu-subitem" type="button" data-pagina="p2Individuos">Indivíduos</button>
+            <button class="menu-subitem" type="button" data-pagina="p2Organizacoes">Organizações</button>
+            <button class="menu-subitem" type="button" data-pagina="p2Investigacoes">Investigações</button>
+            <button class="menu-subitem" type="button" data-pagina="p2Relatorios">Relatórios de Inteligência</button>
+            <button class="menu-subitem" type="button" data-pagina="p2Banco">Banco de Informações</button>
+          </div>
+        </div>
+
         <div class="menu-grupo">
           <button class="menu-grupo-titulo" type="button" aria-expanded="false">P3 · PLANEJAMENTO <span class="seta-menu">⌄</span></button>
           <div class="menu-subitens">
@@ -1672,7 +1712,64 @@
             <div class="bi-vazio">Nenhum comunicado publicado.</div>
           </div>
         </section>
-      </main>
+      
+        <section id="p2Painel" data-page-view hidden>
+          <div class="pm-page-heading"><div><div class="bi-breadcrumb">P2 · INTELIGÊNCIA › VISÃO GERAL</div><h1>PAINEL DE INTELIGÊNCIA</h1><p class="pm-muted">Acompanhamento de registros, investigações e relatórios.</p></div><span class="pm-badge">P2</span></div>
+          <div class="pm-stats p2-stats">
+            <div class="pm-stat"><small>INDIVÍDUOS CADASTRADOS</small><strong id="p2KpiIndividuos">0</strong></div>
+            <div class="pm-stat"><small>ORGANIZAÇÕES</small><strong id="p2KpiOrganizacoes">0</strong></div>
+            <div class="pm-stat"><small>INVESTIGAÇÕES ABERTAS</small><strong id="p2KpiAbertas">0</strong></div>
+            <div class="pm-stat"><small>INVESTIGAÇÕES CONCLUÍDAS</small><strong id="p2KpiConcluidas">0</strong></div>
+            <div class="pm-stat"><small>RELATÓRIOS EMITIDOS</small><strong id="p2KpiRelatorios">0</strong></div>
+          </div>
+          <div class="p2-dash-grid">
+            <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>SITUAÇÃO DAS INVESTIGAÇÕES</h3><small>Distribuição por situação atual</small></div></div><div id="p2GraficoSituacao" class="p2-chart"></div></section>
+            <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>ATIVIDADE RECENTE</h3><small>Últimos registros incluídos no sistema</small></div></div><div id="p2AtividadeRecente" class="p2-recentes"><div class="bi-vazio">Carregando...</div></div></section>
+          </div>
+        </section>
+        <section id="p2Individuos" data-page-view hidden>
+          <div class="bi-breadcrumb">P2 · INTELIGÊNCIA › INDIVÍDUOS</div><h1 class="bi-titulo">CADASTRO DE INDIVÍDUOS</h1><p class="bi-descricao">Cadastro interno de referência, com identificações, vínculos e histórico. Registre apenas informações pertinentes ao projeto e com acesso autorizado.</p>
+          <form id="p2FormIndividuo" class="ap-chart-card p2-form">
+            <input type="hidden" name="id"><div class="p2-form-grid">
+              <label>Nome / identificação<input name="nome" required maxlength="180"></label><label>Apelido<input name="apelido" maxlength="120"></label><label>Documento / identificação<input name="identificacao" maxlength="120"></label>
+              <label>Data de nascimento (opcional)<input name="data_nascimento" type="date"></label><label>Situação<select name="situacao"><option>Em análise</option><option>Monitoramento interno</option><option>Vínculo confirmado</option><option>Arquivado</option></select></label>
+              <label class="p2-wide">Observações<textarea name="observacoes" rows="3"></textarea></label>
+            </div><div class="p2-actions"><button class="bi-botao" type="submit">SALVAR INDIVÍDUO</button><button class="bi-botao secundario" type="reset">LIMPAR</button></div>
+          </form><div id="p2ListaIndividuos" class="p2-record-list"><div class="bi-vazio">Carregando indivíduos...</div></div>
+        </section>
+        <section id="p2Organizacoes" data-page-view hidden>
+          <div class="bi-breadcrumb">P2 · INTELIGÊNCIA › ORGANIZAÇÕES</div><h1 class="bi-titulo">ORGANIZAÇÕES</h1><p class="bi-descricao">Registros de organizações, estruturas, integrantes e informações associadas.</p>
+          <form id="p2FormOrganizacao" class="ap-chart-card p2-form"><input type="hidden" name="id"><div class="p2-form-grid">
+            <label>Nome da organização<input name="nome" required maxlength="180"></label><label>Identificação / sigla<input name="sigla" maxlength="80"></label><label>Situação<select name="situacao"><option>Em análise</option><option>Ativa no registro</option><option>Arquivada</option></select></label>
+            <label class="p2-wide">Lideranças / integrantes (referências)<textarea name="integrantes" rows="3" placeholder="Identifique registros já cadastrados, quando aplicável."></textarea></label>
+            <label class="p2-wide">Informações e histórico<textarea name="informacoes" rows="4"></textarea></label>
+          </div><div class="p2-actions"><button class="bi-botao" type="submit">SALVAR ORGANIZAÇÃO</button><button class="bi-botao secundario" type="reset">LIMPAR</button></div></form><div id="p2ListaOrganizacoes" class="p2-record-list"><div class="bi-vazio">Carregando organizações...</div></div>
+        </section>
+        <section id="p2Investigacoes" data-page-view hidden>
+          <div class="bi-breadcrumb">P2 · INTELIGÊNCIA › INVESTIGAÇÕES</div><h1 class="bi-titulo">INVESTIGAÇÕES</h1><p class="bi-descricao">Criação, acompanhamento, responsáveis, envolvidos, histórico e situação.</p>
+          <form id="p2FormInvestigacao" class="ap-chart-card p2-form"><input type="hidden" name="id"><div class="p2-form-grid">
+            <label>Título / referência<input name="titulo" required maxlength="180"></label><label>Responsável<input name="responsavel" maxlength="160"></label><label>Situação<select name="situacao"><option>Aberta</option><option>Em andamento</option><option>Concluída</option><option>Suspensa</option><option>Arquivada</option></select></label>
+            <label>Indivíduos relacionados (IDs ou nomes)<input name="individuos" placeholder="Referências dos cadastros"></label><label>Organizações relacionadas<input name="organizacoes" placeholder="Referências dos cadastros"></label>
+            <label class="p2-wide">Objeto, histórico e atualizações<textarea name="historico" rows="5"></textarea></label>
+          </div><div class="p2-actions"><button class="bi-botao" type="submit">SALVAR INVESTIGAÇÃO</button><button class="bi-botao secundario" type="reset">LIMPAR</button></div></form><div id="p2ListaInvestigacoes" class="p2-record-list"><div class="bi-vazio">Carregando investigações...</div></div>
+        </section>
+        <section id="p2Relatorios" data-page-view hidden>
+          <div class="bi-breadcrumb">P2 · INTELIGÊNCIA › RELATÓRIOS</div><h1 class="bi-titulo">RELATÓRIOS DE INTELIGÊNCIA</h1><p class="bi-descricao">Crie, edite e consulte relatórios vinculados a investigações, indivíduos ou organizações.</p>
+          <form id="p2FormRelatorio" class="ap-chart-card p2-form"><input type="hidden" name="id"><div class="p2-form-grid">
+            <label>Título<input name="titulo" required maxlength="180"></label><label>Número / referência<input name="referencia" maxlength="80"></label><label>Investigação vinculada (ID / referência)<input name="investigacao_ref" maxlength="120"></label>
+            <label class="p2-wide">Conteúdo do relatório<textarea name="conteudo" rows="7" required></textarea></label>
+          </div><div class="p2-actions"><button class="bi-botao" type="submit">SALVAR RELATÓRIO</button><button class="bi-botao secundario" type="reset">LIMPAR</button></div></form><div id="p2ListaRelatorios" class="p2-record-list"><div class="bi-vazio">Carregando relatórios...</div></div>
+        </section>
+        <section id="p2Banco" data-page-view hidden>
+          <div class="bi-breadcrumb">P2 · INTELIGÊNCIA › BANCO DE INFORMAÇÕES</div><h1 class="bi-titulo">BANCO DE INFORMAÇÕES</h1><p class="bi-descricao">Central de arquivos e referências vinculados a indivíduos, organizações ou investigações.</p>
+          <form id="p2FormAnexo" class="ap-chart-card p2-form"><div class="p2-form-grid">
+            <label>Vínculo do arquivo<select name="tipo_vinculo"><option value="individuo">Indivíduo</option><option value="organizacao">Organização</option><option value="investigacao">Investigação</option></select></label><label>ID do registro vinculado<input name="registro_id" required placeholder="Cole o ID do cadastro"></label><label>Descrição<input name="descricao" required maxlength="180"></label>
+            <label>Arquivo (foto, vídeo ou documento)<input name="arquivo" type="file" required accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"></label>
+          </div><div class="p2-actions"><button class="bi-botao" type="submit">ENVIAR ARQUIVO</button></div></form>
+          <div class="pm-notice">Os arquivos serão armazenados em bucket privado. O acesso exige autorização P2. Use o ID do cadastro correspondente para manter o vínculo correto.</div>
+          <div id="p2ListaAnexos" class="p2-record-list"><div class="bi-vazio">Carregando arquivos...</div></div>
+        </section>
+</main>
     </div>
   </section>
 
@@ -2727,6 +2824,7 @@ Comando de Policiamento de Choque
       document.querySelectorAll("[data-page-view]").forEach(secao => secao.hidden = secao.id !== id);
       document.querySelectorAll(".menu-link,.menu-subitem").forEach(botao => botao.classList.remove("ativo"));
       if (botaoAtivo) botaoAtivo.classList.add("ativo");
+      if (id.startsWith("p2")) { p2CarregarTudo().catch(e=>{console.error("P2:",e);alert("Não foi possível carregar a P2. Confira a migration no Supabase e a autorização do usuário.");}); }
       if (id === "paginaBoletins") carregarBoletins().catch(error=>{console.error("Erro ao carregar boletins:",error);document.getElementById("listaBoletins").innerHTML='<div class="bi-vazio">Não foi possível consultar os boletins no banco de dados.</div>';});
       if (id === "paginaBOPM") bopmCarregar().catch(error=>{console.error("Erro ao carregar BOPMs:",error);document.getElementById("bopmLista").innerHTML='<div class="bi-vazio">Não foi possível consultar os BOPMs. Verifique se a migration do módulo foi executada no Supabase.</div>';});
       if (id === "paginaOficios") oficioCarregar().catch(error=>{console.error("Erro ao carregar Ofícios:",error);document.getElementById("oficioLista").innerHTML='<div class="bi-vazio">Não foi possível consultar os Ofícios. Execute a migration do módulo no Supabase.</div>';});
@@ -3470,6 +3568,91 @@ Comando de Policiamento de Choque
     document.querySelectorAll('section.bi-modal.aberto, section.bopm-modal.aberto').forEach(modal => {
       modal.classList.remove('aberto');
     });
+
+    // P2 - módulos e persistência no Supabase
+    let p2Cache={individuos:[],organizacoes:[],investigacoes:[],relatorios:[],anexos:[]};
+    let p2Autorizado=false;
+    const p2Tabelas={individuos:"p2_individuos",organizacoes:"p2_organizacoes",investigacoes:"p2_investigacoes",relatorios:"p2_relatorios_inteligencia",anexos:"p2_anexos"};
+    const p2Campos={
+      individuos:"id,nome,apelido,identificacao,data_nascimento,situacao,observacoes,created_at,created_by",
+      organizacoes:"id,nome,sigla,situacao,integrantes,informacoes,created_at,created_by",
+      investigacoes:"id,titulo,responsavel,situacao,individuos,organizacoes,historico,created_at,created_by",
+      relatorios:"id,titulo,referencia,investigacao_ref,conteudo,created_at,created_by",
+      anexos:"id,tipo_vinculo,registro_id,descricao,storage_path,file_name,mime_type,created_at,created_by"
+    };
+    const p2Esc=v=>escapeHTML(String(v??""));
+    async function p2VerificarAcesso(){
+      if(!usuarioDemo?.id)return false;
+      if(usuarioDemo.isAdmin){p2Autorizado=true;return true;}
+      try{const {data,error}=await supabaseClient.from("p2_usuarios").select("user_id").eq("user_id",usuarioDemo.id).eq("ativo",true).maybeSingle();if(error)throw error;p2Autorizado=!!data;}
+      catch(e){console.warn("Acesso P2 ainda não configurado:",e);p2Autorizado=false;}
+      return p2Autorizado;
+    }
+    async function p2CarregarTudo(){
+      if(!await p2VerificarAcesso()){const m=document.getElementById("menuGrupoP2");if(m)m.hidden=true;return;}
+      const m=document.getElementById("menuGrupoP2");if(m)m.hidden=false;
+      for(const k of ["individuos","organizacoes","investigacoes","relatorios","anexos"]){
+        const {data,error}=await supabaseClient.from(p2Tabelas[k]).select(p2Campos[k]).order("created_at",{ascending:false}).limit(500);
+        if(error)throw error;p2Cache[k]=data||[];
+      }
+      p2RenderTudo();
+    }
+    function p2RenderLista(id,items,kind){
+      const el=document.getElementById(id);if(!el)return;
+      if(!items.length){el.innerHTML='<div class="bi-vazio">Nenhum registro cadastrado.</div>';return;}
+      el.innerHTML=items.map(x=>{
+        const titulo=x.nome||x.titulo||x.file_name||x.descricao||"Registro";
+        const detalhe=x.observacoes||x.informacoes||x.historico||x.conteudo||x.integrantes||x.descricao||"";
+        const status=x.situacao||x.sigla||x.referencia||x.tipo_vinculo||"";
+        return '<article class="p2-record"><div><strong>'+p2Esc(titulo)+'</strong><small>'+p2Esc(status)+' · '+new Date(x.created_at).toLocaleString("pt-BR")+'</small><p>'+p2Esc(detalhe).slice(0,1300)+'</p><div class="p2-id">ID: '+p2Esc(x.id)+'</div></div><div class="p2-record-actions">'+(kind!=="anexos"?'<button class="bi-botao secundario" type="button" data-p2-edit="'+kind+'" data-p2-id="'+p2Esc(x.id)+'">EDITAR</button>':'<button class="bi-botao secundario" type="button" data-p2-file="'+p2Esc(x.id)+'">ABRIR ARQUIVO</button>')+'</div></article>';
+      }).join("");
+    }
+    function p2RenderTudo(){
+      p2RenderLista("p2ListaIndividuos",p2Cache.individuos,"individuos");p2RenderLista("p2ListaOrganizacoes",p2Cache.organizacoes,"organizacoes");p2RenderLista("p2ListaInvestigacoes",p2Cache.investigacoes,"investigacoes");p2RenderLista("p2ListaRelatorios",p2Cache.relatorios,"relatorios");p2RenderLista("p2ListaAnexos",p2Cache.anexos,"anexos");
+      const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+      set("p2KpiIndividuos",p2Cache.individuos.length);set("p2KpiOrganizacoes",p2Cache.organizacoes.length);
+      set("p2KpiAbertas",p2Cache.investigacoes.filter(x=>["Aberta","Em andamento"].includes(x.situacao)).length);
+      set("p2KpiConcluidas",p2Cache.investigacoes.filter(x=>x.situacao==="Concluída").length);set("p2KpiRelatorios",p2Cache.relatorios.length);
+      const estados=["Aberta","Em andamento","Concluída","Suspensa","Arquivada"],counts=estados.map(e=>p2Cache.investigacoes.filter(x=>x.situacao===e).length),max=Math.max(1,...counts);
+      document.getElementById("p2GraficoSituacao").innerHTML=estados.map((e,i)=>'<div class="p2-chart-row"><span>'+e+'</span><div class="p2-chart-track"><div class="p2-chart-fill" style="width:'+(counts[i]/max*100)+'%"></div></div><strong class="p2-chart-count">'+counts[i]+'</strong></div>').join("");
+      const recentes=[...p2Cache.investigacoes.map(x=>({...x,_tipo:"Investigação"})),...p2Cache.individuos.map(x=>({...x,_tipo:"Indivíduo"})),...p2Cache.relatorios.map(x=>({...x,_tipo:"Relatório"}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,8);
+      document.getElementById("p2AtividadeRecente").innerHTML=recentes.length?recentes.map(x=>'<article><strong>'+p2Esc(x.titulo||x.nome)+'</strong><small>'+x._tipo+' · '+new Date(x.created_at).toLocaleString("pt-BR")+'</small></article>').join(""):'<div class="bi-vazio">Ainda não há atividade registrada.</div>';
+    }
+    function p2FormObj(form){return Object.fromEntries(new FormData(form).entries());}
+    async function p2SalvarFormulario(form,table,cacheKey,fields){
+      if(!p2Autorizado){alert("Seu usuário não possui autorização para acessar a P2.");return;}
+      const obj=p2FormObj(form),id=obj.id;delete obj.id;
+      Object.keys(obj).forEach(k=>{if(obj[k]==="")obj[k]=null;});
+      try{
+        let q=supabaseClient.from(table);
+        if(id)q=q.update(obj).eq("id",id);else q=q.insert({...obj,created_by:usuarioDemo.id});
+        const {error}=await q;if(error)throw error;form.reset();form.querySelector('[name="id"]').value="";await p2CarregarTudo();alert("Registro salvo com sucesso.");
+      }catch(e){console.error("P2 save:",e);alert("Não foi possível salvar. "+(e.message||"Verifique a migration e as permissões P2."));}
+    }
+    document.getElementById("p2FormIndividuo")?.addEventListener("submit",e=>{e.preventDefault();p2SalvarFormulario(e.currentTarget,p2Tabelas.individuos,"individuos");});
+    document.getElementById("p2FormOrganizacao")?.addEventListener("submit",e=>{e.preventDefault();p2SalvarFormulario(e.currentTarget,p2Tabelas.organizacoes,"organizacoes");});
+    document.getElementById("p2FormInvestigacao")?.addEventListener("submit",e=>{e.preventDefault();p2SalvarFormulario(e.currentTarget,p2Tabelas.investigacoes,"investigacoes");});
+    document.getElementById("p2FormRelatorio")?.addEventListener("submit",e=>{e.preventDefault();p2SalvarFormulario(e.currentTarget,p2Tabelas.relatorios,"relatorios");});
+    document.addEventListener("click",async e=>{
+      const edit=e.target.closest("[data-p2-edit]");if(edit){
+        const k=edit.dataset.p2Edit,x=p2Cache[k].find(v=>v.id===edit.dataset.p2Id),form=document.getElementById({individuos:"p2FormIndividuo",organizacoes:"p2FormOrganizacao",investigacoes:"p2FormInvestigacao",relatorios:"p2FormRelatorio"}[k]);if(!x||!form)return;
+        Object.entries(x).forEach(([key,val])=>{const input=form.elements.namedItem(key);if(input&&typeof val!=="object")input.value=val??"";});form.scrollIntoView({behavior:"smooth",block:"start"});
+      }
+      const file=e.target.closest("[data-p2-file]");if(file){const x=p2Cache.anexos.find(v=>v.id===file.dataset.p2File);if(!x)return;const {data,error}=await supabaseClient.storage.from("p2-arquivos").createSignedUrl(x.storage_path,180);if(error){alert("Não foi possível abrir o arquivo: "+error.message);return;}window.open(data.signedUrl,"_blank","noopener");}
+    });
+    document.getElementById("p2FormAnexo")?.addEventListener("submit",async e=>{
+      e.preventDefault();if(!p2Autorizado){alert("Acesso P2 não autorizado.");return;}
+      const form=e.currentTarget,d=p2FormObj(form),file=form.elements.arquivo.files[0];if(!file)return;
+      if(file.size>30*1024*1024){alert("O limite por arquivo é 30 MB.");return;}
+      const path=usuarioDemo.id+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      try{
+        const {error:upErr}=await supabaseClient.storage.from("p2-arquivos").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});if(upErr)throw upErr;
+        const {error}=await supabaseClient.from("p2_anexos").insert({tipo_vinculo:d.tipo_vinculo,registro_id:d.registro_id,descricao:d.descricao,storage_path:path,file_name:file.name,mime_type:file.type,created_by:usuarioDemo.id});
+        if(error){await supabaseClient.storage.from("p2-arquivos").remove([path]);throw error;}
+        form.reset();await p2CarregarTudo();alert("Arquivo vinculado com sucesso.");
+      }catch(err){console.error(err);alert("Falha ao enviar arquivo: "+(err.message||""));}
+    });
+
 </script>
 </body>
 </html>
