@@ -23,9 +23,14 @@ begin
   return exists (
     select 1
     from public.registro_efetivo re
-    where re.profile_id = auth.uid()
+    left join public.profiles p on p.id = auth.uid()
+    where (re.profile_id = auth.uid()
+       or (p.discord_user_id is not null and re.discord_id = p.discord_user_id))
       and coalesce(re.status, 'Ativo') = 'Ativo'
-      and upper(coalesce(re.funcao, '')) ~ ('(^|[^A-Z0-9])' || v_sala || '([^A-Z0-9]|$)')
+      and (
+        upper(coalesce(re.funcao, '')) like '%ADMINISTRADOR GERAL%'
+        or upper(coalesce(re.funcao, '')) ~ ('(^|[^A-Z0-9])' || v_sala || '([^A-Z0-9]|$)')
+      )
   );
 end;
 $$;
