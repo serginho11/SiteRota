@@ -1278,7 +1278,16 @@
             <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>OFÍCIOS RECENTES</h3><small>Últimos 5 lançados · histórico completo em Ofícios</small></div><span class="pm-badge">DOCUMENTOS</span></div><div id="pmespOficiosRecentes"><div class="bi-vazio">Carregando ofícios...</div></div></section>
             <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>BOPM RECENTES</h3><small>Últimos 5 boletins de ocorrência</small></div><span class="pm-badge">BOPM</span></div><div id="pmespBopmsRecentes"><div class="bi-vazio">Carregando BOPMs...</div></div></section>
           </div>
-          <section class="ap-chart-card" style="margin-top:18px"><div class="ap-chart-head"><div><h3>BOLETINS INTERNOS RECENTES</h3><small>Últimos 5 publicados · histórico completo em Boletim Interno</small></div><span class="pm-badge">PUBLICAÇÕES</span></div><div id="pmespBoletinsRecentes"><div class="bi-vazio">Carregando boletins...</div></div></section>
+          <section class="ap-chart-card" id="pmespMuralAvisos" style="margin-top:18px">
+            <div class="ap-chart-head"><div><h3>MURAL DE AVISOS</h3><small>Comunicados internos para todo o efetivo do 1º BPChq · ROTA</small></div><button class="bi-botao" type="button" id="btnAbrirMuralAviso">＋ CRIAR AVISO</button></div>
+            <form id="formMuralAviso" class="com-form" hidden style="margin:12px 0">
+              <label>Título do aviso<input id="muralAvisoTitulo" maxlength="140" required placeholder="Ex.: Treinamento obrigatório — amanhã"></label>
+              <label>Mensagem<textarea id="muralAvisoTexto" required rows="4" placeholder="Informe data, horário, local e orientações..."></textarea></label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bi-botao" type="submit">PUBLICAR NO MURAL</button><button class="bi-botao secundario" type="button" id="btnCancelarMuralAviso">CANCELAR</button></div>
+            </form>
+            <div id="listaMuralAvisos"><div class="bi-vazio">Carregando avisos...</div></div>
+          </section>
+                    <section class="ap-chart-card" style="margin-top:18px"><div class="ap-chart-head"><div><h3>BOLETINS INTERNOS RECENTES</h3><small>Últimos 5 publicados · histórico completo em Boletim Interno</small></div><span class="pm-badge">PUBLICAÇÕES</span></div><div id="pmespBoletinsRecentes"><div class="bi-vazio">Carregando boletins...</div></div></section>
         </section>
         <section id="paginaRSO" data-page-view hidden>
           <div id="paginaRSOConteudo">
@@ -1382,21 +1391,6 @@
               <div class="pm-meu-indicador"><small>RSOs realizados</small><strong id="pmMeusRsos">0</strong></div>
               <div class="pm-meu-indicador"><small>Apreensões registradas</small><strong id="pmMinhasApreensoes">0</strong></div>
             </section>
-            <div class="pm-layout">
-              <div>
-                <h3 class="pm-section-title">PENDÊNCIAS DA UNIDADE</h3>
-                <div class="pm-empty"><div class="pm-skeleton"></div><div class="pm-skeleton"></div><div class="pm-skeleton"></div></div>
-                <p class="pm-muted" style="margin-top:100px">Panorama demonstrativo da unidade: efetivo, RSO, apreensões e indicadores registrados neste navegador.</p>
-              </div>
-              <aside>
-                <h3 class="pm-section-title">EFETIVO <span class="pm-muted">(dados fictícios)</span></h3>
-                <div class="pm-person"><strong>Tenente-Coronel PM Carlos Hank</strong><span>Matrícula demonstrativa 14532</span></div>
-                <div class="pm-person"><strong>Major PM Batista Monteiro</strong><span>Matrícula demonstrativa 14664</span></div>
-                <div class="pm-person"><strong>Major PM Gustavo Muniz</strong><span>Matrícula demonstrativa 14828</span></div>
-                <div class="pm-person"><strong>Capitão PM Renan Soares</strong><span>Matrícula demonstrativa 2145</span></div>
-                <p class="pm-muted" style="margin-top:10px">Lista ilustrativa de efetivo.</p>
-              </aside>
-            </div>
             <div class="pm-stats">
               <div class="pm-stat"><small>APREENSÕES (P4)</small><strong id="pmStatApreensoes">0</strong></div>
               <div class="pm-stat"><small>RSOs, 6 MESES</small><strong id="pmStatRsos">0</strong></div>
@@ -2719,6 +2713,7 @@ Comando de Policiamento de Choque
       if (id === "paginaPainelPM") { pmSelecionarTab("situacao"); pmCarregarMeuResumo().catch(e=>console.error("Meu resumo no Painel PM:",e)); }
       if (id === "paginaRSO") { document.getElementById("pmRsoFormView").hidden=true; document.getElementById("pmRsoLista").hidden=false; pmCarregarRsos().catch(error=>{console.error("Falha ao carregar RSOs:",error);const alvo=document.getElementById("pmListaRsos");if(alvo)alvo.innerHTML='<tr><td colspan="6">Falha ao carregar os RSOs: '+escapeHTML(error?.message||"erro desconhecido")+'</td></tr>';}); }
       if (id === "painelInicio") Promise.allSettled([carregarBoletins(),bopmCarregar(),oficioCarregar()]).then(()=>pmespRenderRecentes());
+      if (id === "painelInicio") muralCarregarAvisos().catch(e=>console.error("Mural de avisos:",e));
       if (id === "painelInicio" || id === "paginaApreensoes" || id === "paginaPainelPM") {
         pmCarregarRsos().catch(error=>{
           console.error("Falha ao atualizar RSOs da tela:",error);
@@ -3045,6 +3040,32 @@ Comando de Policiamento de Choque
         input.value="";document.getElementById("legendaFotoBatalhao").value="";await fotoCarregar();alert("Foto enviada e publicada na galeria do 1º BPChq · ROTA.");
       }catch(error){console.error("Erro ao enviar foto:",error);const detalhe=[error?.message,error?.details,error?.hint,error?.code].filter(Boolean).join(" · ");alert("Não foi possível enviar a foto. "+(detalhe||"Verifique as permissões do Supabase Storage e da tabela fotos_batalhao."));}
       finally{botao.disabled=false;botao.textContent="＋ Adicionar à galeria";}
+    });
+
+    // ——— Mural interno de avisos do Painel PMSP ———
+    let muralAvisosMemoria=[];
+    async function muralCarregarAvisos(){
+      const alvo=document.getElementById("listaMuralAvisos");if(!alvo)return;
+      const {data,error}=await supabaseClient.from("mural_avisos").select("id,titulo,texto,criado_por,created_at").order("created_at",{ascending:false}).limit(30);
+      if(error){console.error("Erro ao carregar mural:",error);alvo.innerHTML='<div class="bi-vazio">Não foi possível carregar os avisos. Verifique se a migration do mural foi executada no Supabase.</div>';return;}
+      muralAvisosMemoria=data||[];
+      if(!muralAvisosMemoria.length){alvo.innerHTML='<div class="bi-vazio">Nenhum aviso publicado. Use “Criar aviso” para divulgar uma orientação ao efetivo.</div>';return;}
+      alvo.innerHTML='<div class="pmesp-recentes">'+muralAvisosMemoria.map(a=>'<article class="pmesp-recente"><strong>'+escapeHTML(a.titulo)+'</strong><small>'+new Date(a.created_at).toLocaleString("pt-BR")+'</small><p>'+escapeHTML(a.texto).replace(/\\n/g,"<br>")+'</p></article>').join("")+'</div>';
+    }
+    document.getElementById("btnAbrirMuralAviso")?.addEventListener("click",()=>{
+      const f=document.getElementById("formMuralAviso");f.hidden=!f.hidden;
+      if(!f.hidden)document.getElementById("muralAvisoTitulo").focus();
+    });
+    document.getElementById("btnCancelarMuralAviso")?.addEventListener("click",()=>{const f=document.getElementById("formMuralAviso");f.reset();f.hidden=true;});
+    document.getElementById("formMuralAviso")?.addEventListener("submit",async e=>{
+      e.preventDefault();const f=e.currentTarget,btn=f.querySelector('[type="submit"]');const titulo=document.getElementById("muralAvisoTitulo").value.trim(),texto=document.getElementById("muralAvisoTexto").value.trim();
+      if(!titulo||!texto){alert("Preencha o título e a mensagem do aviso.");return;}
+      btn.disabled=true;
+      try{
+        const {error}=await supabaseClient.from("mural_avisos").insert({titulo,texto,criado_por:usuarioDemo?.id||null});
+        if(error)throw error;f.reset();f.hidden=true;await muralCarregarAvisos();alert("Aviso publicado no mural do Painel PMSP.");
+      }catch(err){console.error("Erro ao publicar aviso:",err);alert("Não foi possível publicar o aviso. "+(err.message||"Execute a migration do mural no Supabase e confira as permissões."));}
+      finally{btn.disabled=false;}
     });
 
     // ——— Comunicados (P5) ———
