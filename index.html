@@ -1119,6 +1119,34 @@
     section.bi-modal:not(.aberto), section.bopm-modal:not(.aberto) { display: none !important; }
 
 .gi-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}.gi-tab{padding:13px;background:#222;border:1px solid #555;color:#ddd;font-weight:800;cursor:pointer}.gi-tab.ativo{background:#85202a;color:#fff}.gi-form{padding:18px;margin:15px 0;background:#151517;border:1px solid #444}.gi-form[hidden]{display:none}.gi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gi-grid label{display:flex;flex-direction:column;gap:6px;color:#ddd;font-size:12px}.gi-grid input,.gi-grid textarea,.gi-grid select{padding:10px;background:#0c0c0e;border:1px solid #45454b;color:white}.gi-wide{grid-column:1/-1}.gi-lista{display:grid;gap:12px}.gi-card{padding:17px;background:#151517;border:1px solid #424248;border-left:3px solid #a32330;color:#ddd}.gi-card h3{color:#fff}.gi-table{width:100%;border-collapse:collapse;background:#151517;color:#ddd}.gi-table td,.gi-table th{padding:10px;border-bottom:1px solid #444;text-align:left}.gi-table th{color:#fff}.gi-btn{padding:8px 12px;background:#85202a;color:white;border:0;cursor:pointer;margin:3px}.gi-empty{padding:22px;border:1px dashed #555;text-align:center;color:#aaa}@media(max-width:600px){.gi-grid{grid-template-columns:1fr}.gi-wide{grid-column:auto}}
+
+    /* Painéis estatísticos — visual unificado, legível e responsivo */
+    .ap-chart-card{padding:22px;border:1px solid #38383d;border-radius:12px;background:linear-gradient(145deg,#18181b 0%,#101012 100%);box-shadow:0 12px 30px rgba(0,0,0,.2)}
+    .ap-chart-head{align-items:center;padding-bottom:14px;border-bottom:1px solid #343438}
+    .ap-chart-head h3{font-size:16px;font-weight:900;letter-spacing:.45px;color:#f4f4f5}
+    .ap-chart-head small{display:block;margin-top:5px;font-size:11px;line-height:1.45;color:#9b9ba3}
+    .ap-chart-bars.ap-chart-horizontal{display:grid;grid-template-columns:1fr;align-content:center;gap:14px;min-height:0;padding:20px 4px 8px;border:0}
+    .ap-hrow{display:grid;grid-template-columns:minmax(110px,165px) minmax(80px,1fr) 52px;align-items:center;gap:13px;min-width:0}
+    .ap-hlabel{color:#d5d5da;font-size:12px;font-weight:700;line-height:1.25}
+    .ap-htrack{height:13px;overflow:hidden;border:1px solid #333339;border-radius:20px;background:repeating-linear-gradient(90deg,#242428 0,#242428 calc(25% - 1px),#38383e calc(25% - 1px),#38383e 25%)}
+    .ap-hfill{height:100%;min-width:0;border-radius:20px;background:linear-gradient(90deg,#86121c 0%,#d51f2c 65%,#f0444e 100%);box-shadow:0 0 12px rgba(213,31,44,.2);transition:width .45s ease}
+    .ap-hvalue{color:#fff;font-size:13px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+    .ap-total-strip{gap:10px;margin-top:16px}
+    .ap-total{padding:13px;border-radius:8px;background:#1c1c20;border:1px solid #35353b}
+    .ap-total small{font-size:10px;letter-spacing:.45px;color:#a5a5ad}
+    .ap-total strong{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums}
+    .p2-chart{gap:13px;padding:12px 2px}
+    .p2-chart-row{grid-template-columns:minmax(105px,145px) minmax(80px,1fr) 44px;gap:13px}
+    .p2-chart-status{font-weight:700;color:#d6d6dc}
+    .p2-chart-track{height:12px;border:1px solid #35353b;border-radius:20px;background:#242428}
+    .p2-chart-fill{border-radius:20px;background:linear-gradient(90deg,#85131d,#e33a45);box-shadow:0 0 10px rgba(227,58,69,.18)}
+    .p2-chart-count{font-variant-numeric:tabular-nums}
+    @media(max-width:600px){
+      .ap-chart-card{padding:15px}
+      .ap-hrow{grid-template-columns:minmax(86px,112px) minmax(45px,1fr) 38px;gap:8px}
+      .ap-hlabel{font-size:10px}.ap-hvalue{font-size:11px}.ap-htrack{height:11px}
+      .p2-chart-row{grid-template-columns:90px minmax(45px,1fr) 35px;gap:8px}
+    }
 </style>
 </head>
 
@@ -2627,7 +2655,17 @@ Comando de Policiamento de Choque
     function apRenderPreview(texto){const box=document.getElementById("apPreviewItens");if(!box)return;const itens=apIdentificarItens(texto);if(!itens.length){box.innerHTML='<span class="pm-muted">O resumo automático dos itens aparecerá aqui enquanto você preenche.</span>';return;}const grupos={};itens.forEach(i=>grupos[i.categoriaLabel]=(grupos[i.categoriaLabel]||0)+(Number(i.quantidade)||0));box.innerHTML='<span class="pm-muted">PRÉVIA DA IDENTIFICAÇÃO AUTOMÁTICA</span><div style="margin-top:6px">'+Object.entries(grupos).map(([k,v])=>`<span class="ap-chip">${escapeHTML(k)}: ${v}</span>`).join('')+'</div>'+itens.map(i=>`<div class="ap-item-linha"><span>${escapeHTML(i.nome)} <small>· ${escapeHTML(i.categoriaLabel)}</small></span><strong>${escapeHTML(i.quantidade)} ${escapeHTML(i.unidade)}</strong></div>`).join('');}
     function apItens(rsos){return rsos.flatMap(r=>(r.apreensoesDetalhadas||[]).map(i=>({...i,rsoId:r.id,numero:r.numero,data:r.data,equipe:[r.enc,r.mot,r.aux1,r.aux2].filter(Boolean).join(" · ")||"Equipe não identificada",prefixo:r.prefixo||"—",enc:r.enc||""})));}
     function apSomarCategorias(rsos){const totais={drogas:0,armas:0,municoes:0,explosivos:0,dinheiro:0,veiculos:0,outros:0};rsos.forEach(r=>{const texto=apResumoTextoParaBanco(r.apreensoes||"");totais.drogas+=Number(r.drogasQtd)||Number(texto.drogas_qtd)||0;totais.armas+=Number(r.armamentoQtd)||Number(texto.armamento_qtd)||0;totais.municoes+=Number(r.municaoQtd)||Number(texto.municao_qtd)||0;totais.explosivos+=Number(r.explosivosQtd)||Number(texto.explosivos_qtd)||0;totais.dinheiro+=Number(r.dinheiroQtd)||Number(texto.dinheiro_qtd)||0;totais.veiculos+=Number(r.veiculosRecuperados)||0;totais.outros+=Number(r.outrosQtd)||Number(texto.outros_qtd)||0;});return totais;}
-    function apRenderBarras(elId,labels,valores){const el=document.getElementById(elId);if(!el)return;const max=Math.max(1,...valores);el.innerHTML=labels.map((l,i)=>`<div class="ap-chart-col"><span class="ap-chart-value">${valores[i]||0}</span><div class="ap-chart-bar" style="height:${Math.max(2,(valores[i]||0)/max*125)}px" title="${escapeHTML(l)}: ${valores[i]||0}"></div><span class="ap-chart-label">${escapeHTML(l)}</span></div>`).join("");}
+    function apRenderBarras(elId,labels,valores){
+      const el=document.getElementById(elId);if(!el)return;
+      const nums=valores.map(v=>Math.max(0,Number(v)||0)),max=Math.max(1,...nums);
+      el.classList.add("ap-chart-horizontal");
+      el.setAttribute("role","img");
+      el.setAttribute("aria-label",labels.map((l,i)=>l+": "+nums[i]).join("; "));
+      el.innerHTML=labels.map((l,i)=>{
+        const pct=nums[i]?Math.max(1,nums[i]/max*100):0;
+        return '<div class="ap-hrow"><span class="ap-hlabel">'+escapeHTML(l)+'</span><div class="ap-htrack"><div class="ap-hfill" style="width:'+pct.toFixed(2)+'%"></div></div><strong class="ap-hvalue">'+nums[i].toLocaleString("pt-BR")+'</strong></div>';
+      }).join("");
+    }
     function apRenderGraficos(rsos){
       const agora=new Date();const inicioAtual=new Date(agora);const dia=(inicioAtual.getDay()+6)%7;inicioAtual.setDate(inicioAtual.getDate()-dia);inicioAtual.setHours(0,0,0,0);
       const labels=[],valores=[];
@@ -3946,7 +3984,7 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
       set("p2KpiAbertas",p2Cache.investigacoes.filter(x=>["Aberta","Em andamento"].includes(x.situacao)).length);
       set("p2KpiConcluidas",p2Cache.investigacoes.filter(x=>x.situacao==="Concluída").length);set("p2KpiRelatorios",p2Cache.relatorios.length);
       const estados=["Aberta","Em andamento","Concluída","Suspensa","Arquivada"],counts=estados.map(e=>p2Cache.investigacoes.filter(x=>x.situacao===e).length),max=Math.max(1,...counts);
-      document.getElementById("p2GraficoSituacao").innerHTML=estados.map((e,i)=>'<div class="p2-chart-row"><span>'+e+'</span><div class="p2-chart-track"><div class="p2-chart-fill" style="width:'+(counts[i]/max*100)+'%"></div></div><strong class="p2-chart-count">'+counts[i]+'</strong></div>').join("");
+      document.getElementById("p2GraficoSituacao").innerHTML=estados.map((e,i)=>'<div class="p2-chart-row"><span class="p2-chart-status">'+e+'</span><div class="p2-chart-track"><div class="p2-chart-fill" style="width:'+(counts[i]/max*100)+'%"></div></div><strong class="p2-chart-count">'+counts[i].toLocaleString("pt-BR")+'</strong></div>').join("");
       const recentes=[...p2Cache.investigacoes.map(x=>({...x,_tipo:"Investigação"})),...p2Cache.individuos.map(x=>({...x,_tipo:"Indivíduo"})),...p2Cache.relatorios.map(x=>({...x,_tipo:"Relatório"}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,8);
       document.getElementById("p2AtividadeRecente").innerHTML=recentes.length?recentes.map(x=>'<article><strong>'+p2Esc(x.titulo||x.nome)+'</strong><small>'+x._tipo+' · '+new Date(x.created_at).toLocaleString("pt-BR")+'</small></article>').join(""):'<div class="bi-vazio">Ainda não há atividade registrada.</div>';
     }
