@@ -774,6 +774,18 @@
       font-size:11px; font-weight:900; letter-spacing:1.3px; transition:background .2s,border-color .2s;
     }
     .galeria-ver-todas:hover,.galeria-voltar-inicio:hover { background:#a51f2b; border-color:#a51f2b; }
+    .pagina-institucional { min-height:calc(100vh - 70px); background:#0b0b0d; padding:64px 24px; color:#eee; }
+    .pagina-institucional[hidden] { display:none !important; }
+    .pagina-institucional .conteudo-secao { max-width:1000px; margin:0 auto; }
+    .pagina-institucional h1 { font-size:clamp(30px,4vw,44px); text-transform:uppercase; margin:14px 0 28px; }
+    .sobre-rota-conteudo { background:#141416; border:1px solid #303034; border-left:4px solid #a51f2b; padding:clamp(20px,4vw,38px); line-height:1.8; font-size:16px; }
+    .sobre-rota-conteudo p { margin:0 0 18px; color:#d2d2d2; }
+    .sobre-rota-conteudo h2 { margin:28px 0 10px; color:#fff; font-size:20px; }
+    body.sobre-rota-em-pagina #paginaInicialPublica,
+    body.sobre-rota-em-pagina #secaoResultadoOperacional,
+    body.sobre-rota-em-pagina #secaoComunicados,
+    body.sobre-rota-em-pagina #galeriaCompleta { display:none !important; }
+    body.sobre-rota-em-pagina #sobreRota { display:block; }
     .galeria-completa { background:#0b0b0d; border-top:1px solid #222; }
     .galeria-completa-cabecalho { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:22px; }
     .galeria-completa-cabecalho .sub { margin-bottom:0; }
@@ -1131,7 +1143,7 @@
         </button>
 
         <div class="submenu-institucional" id="submenuInstitucional">
-          <a href="#">
+          <a href="#sobreRota" id="menuSobreRota">
             <span class="submenu-icone">♧</span>
             Sobre a ROTA
           </a>
@@ -1171,6 +1183,26 @@
 
     <div class="faixa"></div>
   </main>
+
+  <section id="sobreRota" class="pagina-institucional" hidden>
+    <div class="conteudo-secao">
+      <div class="bi-breadcrumb">INSTITUCIONAL › SOBRE A ROTA</div>
+      <h1>Sobre a ROTA</h1>
+      <div class="sobre-rota-conteudo">
+        <p>Olá, seja bem-vindo ao 1º BPChq Virtual.</p>
+        <p>Nós somos um grupo fechado, onde atuamos como policiais de ROTA no FiveM, e nosso comandante e fundador é o Ten Cel Carlos Hank. Aqui prezamos por um RP sério, mas também com momentos descontraídos. Não permitimos nenhum ato que denigra a imagem da Polícia Militar, pois estamos representando uma corporação que tem uma imagem a zelar.</p>
+        <h2>Qual patente vou entrar?</h2>
+        <p>No nosso batalhão temos plano de carreira, onde você entra como soldado e, com o passar do tempo e dedicação, vai subindo de posto ou graduação.</p>
+        <h2>Como funciona o estágio?</h2>
+        <p>O estágio não tem tempo definido para acabar. Vai depender do desempenho e da dedicação do policial durante os patrulhamentos e treinamentos.</p>
+        <p>Durante o estágio, o policial deverá realizar os cursos: Conduta de Patrulha de ROTA, Direção Defensiva, CDC, Gerenciamento de Crise e outras disciplinas que compõem o CPTAEP, reunindo os conhecimentos que um rotariano deve ter.</p>
+        <p>Além dos cursos ministrados pelos instrutores, cobramos um período de guarda no batalhão, com registro do tempo de guarda e comprovação por imagem. Durante o patrulhamento, o policial em estágio (4º ou 5º homem) na viatura deverá preencher a folha de ocorrência. Também deverá patrulhar com todos os oficiais e praças graduados do batalhão para posterior avaliação.</p>
+        <h2>Conclusão do período do estágio</h2>
+        <p>Ao concluir todo o processo obrigatório do estágio, será realizada uma votação para decidir se, pelo desempenho apresentado durante os patrulhamentos, o policial merece conquistar o tão sonhado braçal ou se deverá permanecer em estágio por mais um período.</p>
+      </div>
+      <a href="#" id="sobreRotaVoltar" class="galeria-voltar-inicio">← Voltar à página inicial</a>
+    </div>
+  </section>
 
   <!-- Resultado Operacional (página pública) -->
   <section class="secao-resultado" id="secaoResultadoOperacional">
@@ -3262,7 +3294,23 @@ Comando de Policiamento de Choque
       window.scrollTo({top:0,behavior:"instant"});
     }
     document.getElementById("menuGaleriaPublica")?.addEventListener("click",event=>{event.preventDefault();abrirGaleriaPublica();});
-    document.getElementById("menuInicioPublica")?.addEventListener("click",event=>{event.preventDefault();fecharGaleriaPublica();});
+    function abrirSobreRota(){
+      document.body.classList.remove("galeria-em-pagina");
+      document.body.classList.add("sobre-rota-em-pagina");
+      const galeria=document.getElementById("galeriaCompleta");if(galeria)galeria.hidden=true;
+      const sobre=document.getElementById("sobreRota");if(sobre)sobre.hidden=false;
+      window.scrollTo({top:0,behavior:"instant"});
+      history.replaceState(null,"","#sobreRota");
+    }
+    function fecharSobreRota(){
+      document.body.classList.remove("sobre-rota-em-pagina");
+      const sobre=document.getElementById("sobreRota");if(sobre)sobre.hidden=true;
+      history.replaceState(null,"",location.pathname+location.search);
+      window.scrollTo({top:0,behavior:"instant"});
+    }
+    document.getElementById("menuSobreRota")?.addEventListener("click",event=>{event.preventDefault();abrirSobreRota();});
+    document.getElementById("sobreRotaVoltar")?.addEventListener("click",event=>{event.preventDefault();fecharSobreRota();});
+        document.getElementById("menuInicioPublica")?.addEventListener("click",event=>{event.preventDefault();fecharGaleriaPublica();});
     document.getElementById("galeriaVoltarInicio")?.addEventListener("click",event=>{event.preventDefault();fecharGaleriaPublica();});
     function renderFotosAdmin(){
       const fotos=fotoLer();document.getElementById("totalFotosBatalhao").textContent=fotos.length;
