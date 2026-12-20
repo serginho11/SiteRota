@@ -1119,7 +1119,7 @@
     </a>
 
     <nav aria-label="Menu principal">
-      <a href="#">Início</a>
+      <a href="#" id="menuInicioPublica">Início</a>
 
       <div class="menu-institucional" id="menuInstitucional">
         <button
@@ -3265,6 +3265,7 @@ Comando de Policiamento de Choque
       window.scrollTo({top:0,behavior:"instant"});
     }
     document.getElementById("menuGaleriaPublica")?.addEventListener("click",event=>{event.preventDefault();abrirGaleriaPublica();});
+    document.getElementById("menuInicioPublica")?.addEventListener("click",event=>{event.preventDefault();fecharGaleriaPublica();});
     document.getElementById("galeriaVoltarInicio")?.addEventListener("click",event=>{event.preventDefault();fecharGaleriaPublica();});
     function renderFotosAdmin(){
       const fotos=fotoLer();document.getElementById("totalFotosBatalhao").textContent=fotos.length;
