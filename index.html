@@ -758,6 +758,35 @@
       .galeria-mosaico .galeria-item:first-child { grid-column: auto; min-height: 220px; }
     }
 
+    .galeria-destaques { min-height: 330px; }
+    .galeria-destaques .galeria-item { min-height: 330px; }
+    .galeria-destaques .galeria-item:first-child { grid-row: auto; min-height: 330px; }
+    .galeria-destaques .galeria-item .legenda { opacity: 1; }
+    .galeria-ver-todas-wrap { display:flex; justify-content:center; margin-top:24px; }
+    .galeria-ver-todas,.galeria-voltar-inicio {
+      display:inline-flex; align-items:center; justify-content:center; gap:12px;
+      padding:13px 21px; border:1px solid #a51f2b; color:#fff; text-decoration:none;
+      font-size:11px; font-weight:900; letter-spacing:1.3px; transition:background .2s,border-color .2s;
+    }
+    .galeria-ver-todas:hover,.galeria-voltar-inicio:hover { background:#a51f2b; border-color:#a51f2b; }
+    .galeria-completa { background:#0b0b0d; border-top:1px solid #222; }
+    .galeria-completa-cabecalho { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:22px; }
+    .galeria-completa-cabecalho .sub { margin-bottom:0; }
+    .galeria-todas { grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:250px; min-height:0; }
+    .galeria-todas .galeria-item,.galeria-todas .galeria-item:first-child { min-height:250px; grid-row:auto; }
+    .galeria-todas .galeria-item img { height:250px; }
+    @media(max-width:700px) {
+      .galeria-completa-cabecalho { align-items:flex-start; flex-direction:column; }
+      .galeria-todas { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:190px; }
+      .galeria-todas .galeria-item,.galeria-todas .galeria-item:first-child { min-height:190px; }
+      .galeria-todas .galeria-item img { height:190px; }
+    }
+    @media(max-width:480px) {
+      .galeria-destaques { grid-template-columns:1fr; }
+      .galeria-destaques .galeria-item:not(:first-child) { display:none; }
+      .galeria-todas { grid-template-columns:1fr; }
+    }
+
     .secao-comunicados {
       background: #0a0a0c;
       color: #eee;
@@ -1112,6 +1141,7 @@
       <a href="#">Diário Oficial</a>
       <a href="#">Editais</a>
       <a href="#">Serviços</a>
+      <a href="#galeriaCompleta">Galeria</a>
     </nav>
 
     <a href="#portal-pm" class="portal-topo abrir-login">Portal do PM ↗</a>
@@ -1176,13 +1206,32 @@
     </div>
   </section>
 
-  <!-- Galeria mosaico (página pública) -->
+  <!-- Destaques rotativos da Galeria na página inicial -->
   <section class="secao-galeria" id="secaoGaleria">
     <div class="conteudo-secao">
       <h2>Galeria do Batalhão</h2>
-      <p class="sub">Imagens institucionais do 1º BPChq – ROTA</p>
-      <div class="galeria-mosaico" id="galeriaPublica">
-        <div class="galeria-vazia">Nenhuma foto cadastrada ainda.<br>As imagens adicionadas no Portal do PM (P5 · Fotos) aparecerão aqui.</div>
+      <p class="sub">Um pouco dos registros e atividades do 1º BPChq – ROTA</p>
+      <div class="galeria-mosaico galeria-destaques" id="galeriaPublica">
+        <div class="galeria-vazia">Carregando imagens da galeria...</div>
+      </div>
+      <div class="galeria-ver-todas-wrap">
+        <a class="galeria-ver-todas" href="#galeriaCompleta">VER TODAS AS FOTOS <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Galeria completa: todas as fotos publicadas pelo P5 -->
+  <section class="secao-galeria galeria-completa" id="galeriaCompleta">
+    <div class="conteudo-secao">
+      <div class="galeria-completa-cabecalho">
+        <div>
+          <h2>Galeria completa</h2>
+          <p class="sub">Todos os registros fotográficos publicados do 1º BPChq – ROTA</p>
+        </div>
+        <a class="galeria-voltar-inicio" href="#secaoGaleria">Voltar ao início ↑</a>
+      </div>
+      <div class="galeria-mosaico galeria-todas" id="galeriaCompletaPublica">
+        <div class="galeria-vazia">Carregando imagens da galeria...</div>
       </div>
     </div>
   </section>
@@ -3198,10 +3247,24 @@ Comando de Policiamento de Choque
         img.onerror=()=>{fotoFundoIdx=(fotoFundoIdx+1)%fotoFundoUrls.length;};img.src=fotoFundoUrls[fotoFundoIdx];
       },5000);
     }
+    let galeriaDestaquesTimer=null,galeriaDestaquesInicio=0;
     function renderGaleriaPublica(){
-      const fotos=fotoLer(),grid=document.getElementById("galeriaPublica");
-      if(!fotos.length){atualizarFundoGaleria();grid.innerHTML='<div class="galeria-vazia">Nenhuma foto cadastrada ainda.<br>As imagens publicadas no Portal do PM (P5 · Fotos) aparecerão aqui.</div>';return;}
-      grid.innerHTML=fotos.map(f=>`<article class="galeria-item"><img src="${escapeHTML(f.url)}" alt="${escapeHTML(f.legenda||"Foto do batalhão")}" loading="lazy">${f.legenda?`<div class="legenda">${escapeHTML(f.legenda)}</div>`:""}</article>`).join("");
+      const fotos=fotoLer(),grid=document.getElementById("galeriaPublica"),completa=document.getElementById("galeriaCompletaPublica");
+      const card=f=>`<article class="galeria-item"><img src="${escapeHTML(f.url)}" alt="${escapeHTML(f.legenda||"Foto do batalhão")}" loading="lazy">${f.legenda?`<div class="legenda">${escapeHTML(f.legenda)}</div>`:""}</article>`;
+      if(galeriaDestaquesTimer){clearInterval(galeriaDestaquesTimer);galeriaDestaquesTimer=null;}
+      if(!fotos.length){
+        const vazio='<div class="galeria-vazia">Nenhuma foto cadastrada ainda.<br>As imagens publicadas no Portal do PM (P5 · Fotos) aparecerão aqui.</div>';
+        if(grid)grid.innerHTML=vazio;if(completa)completa.innerHTML=vazio;
+        atualizarFundoGaleria();return;
+      }
+      const mostrarDestaques=()=>{
+        const quantidade=Math.min(4,fotos.length),inicio=galeriaDestaquesInicio%fotos.length;
+        const destaques=Array.from({length:quantidade},(_,i)=>fotos[(inicio+i)%fotos.length]);
+        if(grid)grid.innerHTML=destaques.map(card).join("");
+      };
+      mostrarDestaques();
+      if(completa)completa.innerHTML=fotos.map(card).join("");
+      if(fotos.length>4)galeriaDestaquesTimer=setInterval(()=>{galeriaDestaquesInicio=(galeriaDestaquesInicio+1)%fotos.length;mostrarDestaques();},5000);
       atualizarFundoGaleria();
     }
     function renderFotosAdmin(){
