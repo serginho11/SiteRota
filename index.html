@@ -3125,7 +3125,7 @@ document.getElementById("giListaCertificados").addEventListener("click",async e=
   const del=await supabaseClient.from("instruction_certificates").delete().eq("id",c.id);if(del.error)return alert(del.error.message);
   const rm=await supabaseClient.storage.from(giCertBucket).remove([c.storage_path]);if(rm.error)console.warn("Arquivo não removido:",rm.error);
   await giCarregar();
-}
+});
 document.querySelectorAll("[data-gi-tab]").forEach(b=>b.addEventListener("click",()=>{
   const tab=b.dataset.giTab;
   document.querySelectorAll("[data-gi-tab]").forEach(x=>x.classList.toggle("ativo",x===b));
