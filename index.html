@@ -1118,7 +1118,7 @@
     /* Correção V4.1: overlays de formulários e visualização iniciam sempre fechados. */
     section.bi-modal:not(.aberto), section.bopm-modal:not(.aberto) { display: none !important; }
 
-.gi-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.gi-tab{padding:13px;background:#222;border:1px solid #555;color:#ddd;font-weight:800;cursor:pointer}.gi-tab.ativo{background:#85202a;color:#fff}.gi-form{padding:18px;margin:15px 0;background:#151517;border:1px solid #444}.gi-form[hidden]{display:none}.gi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gi-grid label{display:flex;flex-direction:column;gap:6px;color:#ddd;font-size:12px}.gi-grid input,.gi-grid textarea,.gi-grid select{padding:10px;background:#0c0c0e;border:1px solid #45454b;color:white}.gi-wide{grid-column:1/-1}.gi-lista{display:grid;gap:12px}.gi-card{padding:17px;background:#151517;border:1px solid #424248;border-left:3px solid #a32330;color:#ddd}.gi-card h3{color:#fff}.gi-table{width:100%;border-collapse:collapse;background:#151517;color:#ddd}.gi-table td,.gi-table th{padding:10px;border-bottom:1px solid #444;text-align:left}.gi-table th{color:#fff}.gi-btn{padding:8px 12px;background:#85202a;color:white;border:0;cursor:pointer;margin:3px}.gi-empty{padding:22px;border:1px dashed #555;text-align:center;color:#aaa}@media(max-width:600px){.gi-grid{grid-template-columns:1fr}.gi-wide{grid-column:auto}}
+.gi-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}.gi-tab{padding:13px;background:#222;border:1px solid #555;color:#ddd;font-weight:800;cursor:pointer}.gi-tab.ativo{background:#85202a;color:#fff}.gi-form{padding:18px;margin:15px 0;background:#151517;border:1px solid #444}.gi-form[hidden]{display:none}.gi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gi-grid label{display:flex;flex-direction:column;gap:6px;color:#ddd;font-size:12px}.gi-grid input,.gi-grid textarea,.gi-grid select{padding:10px;background:#0c0c0e;border:1px solid #45454b;color:white}.gi-wide{grid-column:1/-1}.gi-lista{display:grid;gap:12px}.gi-card{padding:17px;background:#151517;border:1px solid #424248;border-left:3px solid #a32330;color:#ddd}.gi-card h3{color:#fff}.gi-table{width:100%;border-collapse:collapse;background:#151517;color:#ddd}.gi-table td,.gi-table th{padding:10px;border-bottom:1px solid #444;text-align:left}.gi-table th{color:#fff}.gi-btn{padding:8px 12px;background:#85202a;color:white;border:0;cursor:pointer;margin:3px}.gi-empty{padding:22px;border:1px dashed #555;text-align:center;color:#aaa}@media(max-width:600px){.gi-grid{grid-template-columns:1fr}.gi-wide{grid-column:auto}}
 </style>
 </head>
 
@@ -1327,9 +1327,9 @@
             <button class="menu-subitem" type="button" data-pagina="relatorio-patrulha">Relatório de Patrulha</button>
             <button class="menu-subitem" type="button" data-pagina="bopm">BOPM</button>
             <button class="menu-subitem" type="button" data-pagina="oficios">Ofícios</button>
-<button class="menu-subitem" type="button" data-pagina="gabinete-instrucao">Gabinete de Instrução</button>
           </div>
         </div>
+        <button class="menu-link" type="button" data-pagina="gabinete-instrucao">▣ &nbsp; GABINETE DE INSTRUÇÃO</button>
 
         <div class="menu-grupo" id="menuGrupoP1" hidden>
           <button class="menu-grupo-titulo" type="button" aria-expanded="false">P1 · PESSOAL <span class="seta-menu">⌄</span></button>
@@ -1612,7 +1612,7 @@
           <div class="bopm-lista" id="oficioLista"><div class="bi-vazio">Carregando Ofícios...</div></div>
         </section>
 
-        <section id="paginaGabineteInstrucao" data-page-view hidden><div class="bi-breadcrumb">DOCUMENTAÇÃO › GABINETE DE INSTRUÇÃO</div><h1 class="bi-titulo">GABINETE DE INSTRUÇÃO</h1><p class="bi-descricao">Cursos, inscrições e divulgação dos policiais aprovados.</p><div class="gi-tabs"><button class="gi-tab ativo" data-gi-tab="cursos" type="button">CURSOS</button><button class="gi-tab" data-gi-tab="inscricoes" type="button">INSCRIÇÕES</button><button class="gi-tab" data-gi-tab="aprovados" type="button">APROVADOS</button></div><div id="giCursos"><div class="bi-acoes"><input id="giBusca" class="bi-busca" placeholder="Buscar curso"><button id="giNovo" class="bi-botao" type="button">＋ PUBLICAR CURSO</button></div><form id="giForm" class="gi-form" hidden><h2>Novo curso</h2><div class="gi-grid"><label>Nome do curso<input name="titulo" required></label><label>Instrutor<input name="instrutor" required></label><label>Início das inscrições<input name="data_inicio" type="date"></label><label>Fim das inscrições<input name="data_fim" type="date"></label><label class="gi-wide">Chamada / apresentação<textarea name="descricao" required rows="3"></textarea></label><label class="gi-wide">Estrutura e conteúdo programático<textarea name="conteudo" rows="5"></textarea></label><label class="gi-wide">Requisitos<textarea name="requisitos" rows="3"></textarea></label><label>Situação<select name="status"><option>Inscrições abertas</option><option>Rascunho</option><option>Inscrições encerradas</option><option>Concluído</option></select></label></div><button class="bi-botao" type="submit">SALVAR CURSO</button><button id="giCancelar" class="bi-botao" type="button">CANCELAR</button></form><div id="giLista" class="gi-lista"></div></div><div id="giInscricoes" hidden><select id="giFiltroInscricoes"><option value="">Todos os cursos</option></select><div id="giListaInscricoes"></div></div><div id="giAprovados" hidden><select id="giFiltroAprovados"><option value="">Todos os cursos</option></select><input id="giBuscaAprovados" placeholder="Buscar policial"><div id="giListaAprovados"></div></div></section>
+        <section id="paginaGabineteInstrucao" data-page-view hidden><div class="bi-breadcrumb">DOCUMENTAÇÃO › GABINETE DE INSTRUÇÃO</div><h1 class="bi-titulo">GABINETE DE INSTRUÇÃO</h1><p class="bi-descricao">Cursos, inscrições e divulgação dos policiais aprovados.</p><div class="gi-tabs"><button class="gi-tab ativo" data-gi-tab="cursos" type="button">CURSOS</button><button class="gi-tab" data-gi-tab="inscricoes" type="button">INSCRIÇÕES</button><button class="gi-tab" data-gi-tab="aprovados" type="button">APROVADOS</button><button class="gi-tab" data-gi-tab="certificados" type="button">CERTIFICADOS</button></div><div id="giCursos"><div class="bi-acoes"><input id="giBusca" class="bi-busca" placeholder="Buscar curso"><button id="giNovo" class="bi-botao" type="button">＋ PUBLICAR CURSO</button></div><form id="giForm" class="gi-form" hidden><h2>Novo curso</h2><div class="gi-grid"><label>Nome do curso<input name="titulo" required></label><label>Instrutor<input name="instrutor" required></label><label>Início das inscrições<input name="data_inicio" type="date"></label><label>Fim das inscrições<input name="data_fim" type="date"></label><label class="gi-wide">Chamada / apresentação<textarea name="descricao" required rows="3"></textarea></label><label class="gi-wide">Estrutura e conteúdo programático<textarea name="conteudo" rows="5"></textarea></label><label class="gi-wide">Requisitos<textarea name="requisitos" rows="3"></textarea></label><label>Situação<select name="status"><option>Inscrições abertas</option><option>Rascunho</option><option>Inscrições encerradas</option><option>Concluído</option></select></label></div><button class="bi-botao" type="submit">SALVAR CURSO</button><button id="giCancelar" class="bi-botao" type="button">CANCELAR</button></form><div id="giLista" class="gi-lista"></div></div><div id="giInscricoes" hidden><select id="giFiltroInscricoes"><option value="">Todos os cursos</option></select><div id="giListaInscricoes"></div></div><div id="giAprovados" hidden><select id="giFiltroAprovados"><option value="">Todos os cursos</option></select><input id="giBuscaAprovados" placeholder="Buscar policial"><div id="giListaAprovados"></div></div><div id="giCertificados" hidden><p class="bi-descricao">Fotos e arquivos dos certificados dos policiais aprovados. O envio é restrito à administração; a consulta fica disponível aos policiais autenticados.</p><form id="giCertForm" class="gi-form" hidden><h2>Publicar certificado</h2><div class="gi-grid"><label class="gi-wide">Policial aprovado<select name="enrollment_id" id="giCertAprovado" required><option value="">Selecione o policial e o curso</option></select></label><label class="gi-wide">Foto ou arquivo do certificado<input name="arquivo" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><label class="gi-wide">Observação (opcional)<textarea name="descricao" rows="2"></textarea></label></div><button class="bi-botao" type="submit">PUBLICAR CERTIFICADO</button></form><div id="giListaCertificados" class="gi-lista"><div class="gi-empty">Carregando certificados...</div></div></div></section>
 <section id="paginaHierarquia" data-page-view hidden>
           <div class="bi-breadcrumb">P1 · PESSOAL › HIERARQUIA</div><h1 class="bi-titulo">HIERARQUIA</h1>
           <p class="bi-descricao">Efetivo do servidor Discord organizado pelas patentes configuradas.</p>
@@ -3003,7 +3003,9 @@ Comando de Policiamento de Choque
     });
 
 
-let giCursos=[], giInscricoes=[];
+let giCursos=[], giInscricoes=[], giCertificados=[];
+const giCertBucket="instruction-certificates";
+function giEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function giCarregarFiltros(){
   ["giFiltroInscricoes","giFiltroAprovados"].forEach(id=>{
     const el=document.getElementById(id),old=el.value;
@@ -3017,8 +3019,11 @@ async function giCarregar(){
   const b=await supabaseClient.from("instruction_enrollments").select("*").order("inscrito_em",{ascending:false});
   if(b.error)throw b.error;
   giCursos=a.data||[];giInscricoes=b.data||[];
+  const cert=await supabaseClient.from("instruction_certificates").select("*").order("created_at",{ascending:false});
+  if(cert.error)throw cert.error;giCertificados=cert.data||[];
   document.getElementById("giNovo").hidden=!usuarioDemo?.isAdmin;
-  giCarregarFiltros();giRenderCursos();giRenderInscricoes();giRenderAprovados();
+  document.getElementById("giCertForm").hidden=!usuarioDemo?.isAdmin;
+  giCarregarFiltros();giRenderCursos();giRenderInscricoes();giRenderAprovados();giRenderCertificados();giCarregarAprovadosCert();
 }
 function giRenderCursos(){
   const q=document.getElementById("giBusca").value.toLowerCase();
@@ -3081,12 +3086,53 @@ document.getElementById("giListaInscricoes").addEventListener("click",async e=>{
   const r=await supabaseClient.from("instruction_enrollments").update({status:b.dataset.status,avaliado_por:usuarioDemo.id,avaliado_em:new Date().toISOString()}).eq("id",b.dataset.giAvaliar);
   if(r.error)return alert(r.error.message);await giCarregar();
 });
+function giCarregarAprovadosCert(){
+  const el=document.getElementById("giCertAprovado");if(!el)return;
+  const old=el.value;const aprovados=giInscricoes.filter(r=>r.status==="Aprovado");
+  el.innerHTML='<option value="">Selecione o policial e o curso</option>'+aprovados.map(r=>{const c=giCursos.find(x=>x.id===r.course_id);return '<option value="'+r.id+'">'+giEsc(r.policial_nome)+' · '+giEsc(c?.titulo||"Curso")+'</option>';}).join("");
+  if(aprovados.some(r=>r.id===old))el.value=old;
+}
+async function giRenderCertificados(){
+  const el=document.getElementById("giListaCertificados");if(!el)return;
+  if(!giCertificados.length){el.innerHTML='<div class="gi-empty">Nenhum certificado publicado até o momento.</div>';return;}
+  const cards=await Promise.all(giCertificados.map(async c=>{
+    const {data,error}=await supabaseClient.storage.from(giCertBucket).createSignedUrl(c.storage_path,600);
+    const link=!error&&data?.signedUrl?'<a class="gi-btn" href="'+data.signedUrl+'" target="_blank" rel="noopener">ABRIR CERTIFICADO</a>':'<span>Arquivo indisponível</span>';
+    const del=usuarioDemo?.isAdmin?'<button class="gi-btn" data-gi-cert-delete="'+c.id+'">EXCLUIR</button>':"";
+    return '<article class="gi-card"><h3>'+giEsc(c.policial_nome)+'</h3><p><b>Curso:</b> '+giEsc(c.course_title)+'</p><p><b>Arquivo:</b> '+giEsc(c.file_name)+'</p><p>'+giEsc(c.descricao||"Certificado de conclusão.")+'</p>'+link+del+'</article>';
+  }));
+  el.innerHTML=cards.join("");
+}
+document.getElementById("giCertForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!usuarioDemo?.isAdmin)return alert("Apenas administradores podem publicar certificados.");
+  const form=e.currentTarget,fd=new FormData(form),enrollmentId=fd.get("enrollment_id"),file=fd.get("arquivo"),desc=String(fd.get("descricao")||"").trim();
+  const enrollment=giInscricoes.find(r=>r.id===enrollmentId&&r.status==="Aprovado");if(!enrollment)return alert("Selecione um policial aprovado.");
+  if(!file||!file.size)return alert("Selecione a foto ou PDF do certificado.");
+  if(file.size>10*1024*1024)return alert("O arquivo deve ter no máximo 10 MB.");
+  const curso=giCursos.find(c=>c.id===enrollment.course_id),path=enrollment.profile_id+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const btn=form.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent="ENVIANDO...";
+  try{
+    const up=await supabaseClient.storage.from(giCertBucket).upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;
+    const ins=await supabaseClient.from("instruction_certificates").insert({enrollment_id:enrollment.id,course_id:enrollment.course_id,profile_id:enrollment.profile_id,policial_nome:enrollment.policial_nome,course_title:curso?.titulo||"Curso",storage_path:path,file_name:file.name,mime_type:file.type,descricao:desc||null,uploaded_by:usuarioDemo.id});
+    if(ins.error){await supabaseClient.storage.from(giCertBucket).remove([path]);throw ins.error;}
+    form.reset();await giCarregar();alert("Certificado publicado com sucesso.");
+  }catch(err){console.error("Certificado:",err);alert("Não foi possível publicar o certificado: "+(err.message||err));}
+  finally{btn.disabled=false;btn.textContent="PUBLICAR CERTIFICADO";}
+});
+document.getElementById("giListaCertificados").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-gi-cert-delete]");if(!b||!usuarioDemo?.isAdmin)return;
+  const c=giCertificados.find(x=>x.id===b.dataset.giCertDelete);if(!c||!confirm("Excluir este certificado?"))return;
+  const del=await supabaseClient.from("instruction_certificates").delete().eq("id",c.id);if(del.error)return alert(del.error.message);
+  const rm=await supabaseClient.storage.from(giCertBucket).remove([c.storage_path]);if(rm.error)console.warn("Arquivo não removido:",rm.error);
+  await giCarregar();
+}
 document.querySelectorAll("[data-gi-tab]").forEach(b=>b.addEventListener("click",()=>{
   const tab=b.dataset.giTab;
   document.querySelectorAll("[data-gi-tab]").forEach(x=>x.classList.toggle("ativo",x===b));
   document.getElementById("giCursos").hidden=tab!=="cursos";
   document.getElementById("giInscricoes").hidden=tab!=="inscricoes";
   document.getElementById("giAprovados").hidden=tab!=="aprovados";
+  document.getElementById("giCertificados").hidden=tab!=="certificados";
 }));
 document.getElementById("giBusca").addEventListener("input",giRenderCursos);
 document.getElementById("giFiltroInscricoes").addEventListener("change",giRenderInscricoes);
