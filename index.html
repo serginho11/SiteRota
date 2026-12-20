@@ -2971,6 +2971,7 @@ Comando de Policiamento de Choque
       if (id === "paginaBoletins") carregarBoletins().catch(error=>{console.error("Erro ao carregar boletins:",error);document.getElementById("listaBoletins").innerHTML='<div class="bi-vazio">Não foi possível consultar os boletins no banco de dados.</div>';});
       if (id === "paginaBOPM") bopmCarregar().catch(error=>{console.error("Erro ao carregar BOPMs:",error);document.getElementById("bopmLista").innerHTML='<div class="bi-vazio">Não foi possível consultar os BOPMs. Verifique se a migration do módulo foi executada no Supabase.</div>';});
       if (id === "paginaOficios") oficioCarregar().catch(error=>{console.error("Erro ao carregar Ofícios:",error);document.getElementById("oficioLista").innerHTML='<div class="bi-vazio">Não foi possível consultar os Ofícios. Execute a migration do módulo no Supabase.</div>';});
+      if(id==="paginaGabineteInstrucao")giCarregar().catch(e=>{console.error("Gabinete de Instrução:",e);document.getElementById("giLista").innerHTML="<div class=gi-empty>Falha ao carregar os dados do Gabinete de Instrução.</div>";});
       if (id === "paginaRelatorioPatrulha") rpCarregar().catch(error=>{console.error("Erro ao carregar relatórios de patrulha:",error);document.getElementById("listaRelatoriosPatrulha").innerHTML='<div class="bi-vazio">Não foi possível consultar os relatórios no banco de dados.</div>';});
       if (id === "paginaPainelPM") { pmSelecionarTab("situacao"); pmCarregarMeuResumo().catch(e=>console.error("Meu resumo no Painel PM:",e)); }
       if (id === "paginaRSO") { document.getElementById("pmRsoFormView").hidden=true; document.getElementById("pmRsoLista").hidden=false; pmCarregarRsos().catch(error=>{console.error("Falha ao carregar RSOs:",error);const alvo=document.getElementById("pmListaRsos");if(alvo)alvo.innerHTML='<tr><td colspan="6">Falha ao carregar os RSOs: '+escapeHTML(error?.message||"erro desconhecido")+'</td></tr>';}); }
@@ -3000,6 +3001,97 @@ Comando de Policiamento de Choque
         botao.setAttribute("aria-expanded", String(aberto));
       });
     });
+
+
+let giCursos=[], giInscricoes=[];
+function giCarregarFiltros(){
+  ["giFiltroInscricoes","giFiltroAprovados"].forEach(id=>{
+    const el=document.getElementById(id),old=el.value;
+    el.innerHTML='<option value="">Todos os cursos</option>'+giCursos.map(c=>'<option value="'+c.id+'">'+c.titulo+'</option>').join("");
+    el.value=old;
+  });
+}
+async function giCarregar(){
+  const a=await supabaseClient.from("instruction_courses").select("*").order("created_at",{ascending:false});
+  if(a.error)throw a.error;
+  const b=await supabaseClient.from("instruction_enrollments").select("*").order("inscrito_em",{ascending:false});
+  if(b.error)throw b.error;
+  giCursos=a.data||[];giInscricoes=b.data||[];
+  document.getElementById("giNovo").hidden=!usuarioDemo?.isAdmin;
+  giCarregarFiltros();giRenderCursos();giRenderInscricoes();giRenderAprovados();
+}
+function giRenderCursos(){
+  const q=document.getElementById("giBusca").value.toLowerCase();
+  const rows=giCursos.filter(c=>(c.titulo+" "+c.instrutor+" "+c.descricao).toLowerCase().includes(q));
+  const el=document.getElementById("giLista");
+  if(!rows.length){el.innerHTML='<div class="gi-empty">Nenhum curso publicado.</div>';return;}
+  el.innerHTML=rows.map(c=>{
+    const inscrito=giInscricoes.some(r=>r.course_id===c.id&&r.profile_id===usuarioDemo?.id&&r.status!=="Cancelado");
+    let btn="";
+    if(c.status==="Inscrições abertas"&&!inscrito)btn='<button class="gi-btn" data-gi-inscrever="'+c.id+'">INSCREVER-ME</button>';
+    if(inscrito)btn='<span>Inscrição realizada</span>';
+    if(usuarioDemo?.isAdmin)btn+='<button class="gi-btn" data-gi-encerrar="'+c.id+'">ENCERRAR INSCRIÇÕES</button>';
+    return '<article class="gi-card"><h3>'+c.titulo+'</h3><p>'+c.descricao+'</p><p><b>Instrutor:</b> '+c.instrutor+' | <b>Status:</b> '+c.status+'</p><p><b>Conteúdo:</b><br>'+c.conteudo+'</p><p><b>Requisitos:</b><br>'+c.requisitos+'</p>'+btn+'</article>';
+  }).join("");
+}
+function giRenderTabela(id,rows,avaliar){
+  const el=document.getElementById(id);
+  if(!rows.length){el.innerHTML='<div class="gi-empty">Nenhum registro encontrado.</div>';return;}
+  el.innerHTML='<div style="overflow:auto"><table class="gi-table"><thead><tr><th>CURSO</th><th>POLICIAL</th><th>PATENTE</th><th>MATRÍCULA</th><th>STATUS</th>'+(avaliar?'<th>AVALIAÇÃO</th>':'')+'</tr></thead><tbody>'+rows.map(r=>{
+    const curso=giCursos.find(c=>c.id===r.course_id);
+    const actions=avaliar&&usuarioDemo?.isAdmin&&r.status==="Inscrito"?'<button class="gi-btn" data-gi-avaliar="'+r.id+'" data-status="Aprovado">APROVAR</button><button class="gi-btn" data-gi-avaliar="'+r.id+'" data-status="Reprovado">REPROVAR</button>':"";
+    return '<tr><td>'+(curso?curso.titulo:"—")+'</td><td>'+r.policial_nome+'</td><td>'+r.policial_patente+'</td><td>'+r.matricula+'</td><td>'+r.status+'</td>'+(avaliar?'<td>'+actions+'</td>':'')+'</tr>';
+  }).join("")+'</tbody></table></div>';
+}
+function giRenderInscricoes(){
+  const f=document.getElementById("giFiltroInscricoes").value;
+  giRenderTabela("giListaInscricoes",giInscricoes.filter(r=>r.status!=="Cancelado"&&(!f||r.course_id===f)),true);
+}
+function giRenderAprovados(){
+  const f=document.getElementById("giFiltroAprovados").value;
+  const q=document.getElementById("giBuscaAprovados").value.toLowerCase();
+  giRenderTabela("giListaAprovados",giInscricoes.filter(r=>r.status==="Aprovado"&&(!f||r.course_id===f)&&r.policial_nome.toLowerCase().includes(q)),false);
+}
+document.getElementById("giNovo").addEventListener("click",()=>document.getElementById("giForm").hidden=false);
+document.getElementById("giCancelar").addEventListener("click",()=>{document.getElementById("giForm").reset();document.getElementById("giForm").hidden=true;});
+document.getElementById("giForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!usuarioDemo?.isAdmin)return alert("Apenas administradores podem publicar cursos.");
+  const p=Object.fromEntries(new FormData(e.currentTarget).entries());
+  p.criado_por=usuarioDemo.id;p.criado_por_nome=usuarioDemo.nome||"";
+  const r=await supabaseClient.from("instruction_courses").insert(p);
+  if(r.error)return alert(r.error.message);
+  e.currentTarget.reset();e.currentTarget.hidden=true;await giCarregar();
+});
+document.getElementById("giLista").addEventListener("click",async e=>{
+  const ins=e.target.closest("[data-gi-inscrever]"),end=e.target.closest("[data-gi-encerrar]");
+  if(ins){
+    const c=giCursos.find(x=>x.id===ins.dataset.giInscrever);
+    const r=await supabaseClient.from("instruction_enrollments").insert({course_id:c.id,profile_id:usuarioDemo.id,policial_nome:usuarioDemo.nome||"Policial",policial_patente:usuarioDemo.patente||"",matricula:usuarioDemo.matricula||""});
+    if(r.error)return alert(r.error.code==="23505"?"Você já está inscrito neste curso.":r.error.message);
+    await giCarregar();alert("Inscrição realizada com sucesso.");
+  }
+  if(end&&usuarioDemo?.isAdmin){
+    const r=await supabaseClient.from("instruction_courses").update({status:"Inscrições encerradas"}).eq("id",end.dataset.giEncerrar);
+    if(r.error)return alert(r.error.message);await giCarregar();
+  }
+});
+document.getElementById("giListaInscricoes").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-gi-avaliar]");if(!b||!usuarioDemo?.isAdmin)return;
+  const r=await supabaseClient.from("instruction_enrollments").update({status:b.dataset.status,avaliado_por:usuarioDemo.id,avaliado_em:new Date().toISOString()}).eq("id",b.dataset.giAvaliar);
+  if(r.error)return alert(r.error.message);await giCarregar();
+});
+document.querySelectorAll("[data-gi-tab]").forEach(b=>b.addEventListener("click",()=>{
+  const tab=b.dataset.giTab;
+  document.querySelectorAll("[data-gi-tab]").forEach(x=>x.classList.toggle("ativo",x===b));
+  document.getElementById("giCursos").hidden=tab!=="cursos";
+  document.getElementById("giInscricoes").hidden=tab!=="inscricoes";
+  document.getElementById("giAprovados").hidden=tab!=="aprovados";
+}));
+document.getElementById("giBusca").addEventListener("input",giRenderCursos);
+document.getElementById("giFiltroInscricoes").addEventListener("change",giRenderInscricoes);
+document.getElementById("giFiltroAprovados").addEventListener("change",giRenderAprovados);
+document.getElementById("giBuscaAprovados").addEventListener("input",giRenderAprovados);
 
     const paginasMenu = {
       "hierarquia":"paginaHierarquia",
