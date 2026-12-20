@@ -758,7 +758,12 @@
       .galeria-mosaico .galeria-item:first-child { grid-column: auto; min-height: 220px; }
     }
 
-    .galeria-destaques { min-height: 330px; }
+    body.galeria-em-pagina #paginaInicialPublica,
+    body.galeria-em-pagina #secaoResultadoOperacional,
+    body.galeria-em-pagina #secaoComunicados { display:none !important; }
+    body.galeria-em-pagina #galeriaCompleta { display:block; }
+    #galeriaCompleta[hidden] { display:none !important; }
+        .galeria-destaques { min-height: 330px; }
     .galeria-destaques .galeria-item { min-height: 330px; }
     .galeria-destaques .galeria-item:first-child { grid-row: auto; min-height: 330px; }
     .galeria-destaques .galeria-item .legenda { opacity: 1; }
@@ -1141,13 +1146,13 @@
       <a href="#">Diário Oficial</a>
       <a href="#">Editais</a>
       <a href="#">Serviços</a>
-      <a href="#galeriaCompleta">Galeria</a>
+      <a href="#galeriaCompleta" id="menuGaleriaPublica">Galeria</a>
     </nav>
 
     <a href="#portal-pm" class="portal-topo abrir-login">Portal do PM ↗</a>
   </header>
 
-  <main class="hero">
+  <main class="hero" id="paginaInicialPublica">
     <!-- Camadas do slideshow: ficam atrás do conteúdo e recebem as fotos da Galeria -->
     <div class="hero-fundo ativo" id="heroFundoA" aria-hidden="true"></div>
     <div class="hero-fundo" id="heroFundoB" aria-hidden="true"></div>
@@ -1206,29 +1211,15 @@
     </div>
   </section>
 
-  <!-- Destaques rotativos da Galeria na página inicial -->
-  <section class="secao-galeria" id="secaoGaleria">
-    <div class="conteudo-secao">
-      <h2>Galeria do Batalhão</h2>
-      <p class="sub">Um pouco dos registros e atividades do 1º BPChq – ROTA</p>
-      <div class="galeria-mosaico galeria-destaques" id="galeriaPublica">
-        <div class="galeria-vazia">Carregando imagens da galeria...</div>
-      </div>
-      <div class="galeria-ver-todas-wrap">
-        <a class="galeria-ver-todas" href="#galeriaCompleta">VER TODAS AS FOTOS <span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
-  </section>
-
   <!-- Galeria completa: todas as fotos publicadas pelo P5 -->
-  <section class="secao-galeria galeria-completa" id="galeriaCompleta">
+  <section class="secao-galeria galeria-completa" id="galeriaCompleta" hidden>
     <div class="conteudo-secao">
       <div class="galeria-completa-cabecalho">
         <div>
           <h2>Galeria completa</h2>
           <p class="sub">Todos os registros fotográficos publicados do 1º BPChq – ROTA</p>
         </div>
-        <a class="galeria-voltar-inicio" href="#secaoGaleria">Voltar ao início ↑</a>
+        <a class="galeria-voltar-inicio" href="#" id="galeriaVoltarInicio">← Voltar à página inicial</a>
       </div>
       <div class="galeria-mosaico galeria-todas" id="galeriaCompletaPublica">
         <div class="galeria-vazia">Carregando imagens da galeria...</div>
@@ -3247,26 +3238,34 @@ Comando de Policiamento de Choque
         img.onerror=()=>{fotoFundoIdx=(fotoFundoIdx+1)%fotoFundoUrls.length;};img.src=fotoFundoUrls[fotoFundoIdx];
       },5000);
     }
-    let galeriaDestaquesTimer=null,galeriaDestaquesInicio=0;
     function renderGaleriaPublica(){
-      const fotos=fotoLer(),grid=document.getElementById("galeriaPublica"),completa=document.getElementById("galeriaCompletaPublica");
+      const fotos=fotoLer(),completa=document.getElementById("galeriaCompletaPublica");
       const card=f=>`<article class="galeria-item"><img src="${escapeHTML(f.url)}" alt="${escapeHTML(f.legenda||"Foto do batalhão")}" loading="lazy">${f.legenda?`<div class="legenda">${escapeHTML(f.legenda)}</div>`:""}</article>`;
-      if(galeriaDestaquesTimer){clearInterval(galeriaDestaquesTimer);galeriaDestaquesTimer=null;}
+      if(!completa)return;
       if(!fotos.length){
-        const vazio='<div class="galeria-vazia">Nenhuma foto cadastrada ainda.<br>As imagens publicadas no Portal do PM (P5 · Fotos) aparecerão aqui.</div>';
-        if(grid)grid.innerHTML=vazio;if(completa)completa.innerHTML=vazio;
-        atualizarFundoGaleria();return;
+        completa.innerHTML='<div class="galeria-vazia">Nenhuma foto cadastrada ainda.<br>As imagens publicadas no Portal do PM (P5 · Fotos) aparecerão aqui.</div>';
+      } else {
+        completa.innerHTML=fotos.map(card).join("");
       }
-      const mostrarDestaques=()=>{
-        const quantidade=Math.min(4,fotos.length),inicio=galeriaDestaquesInicio%fotos.length;
-        const destaques=Array.from({length:quantidade},(_,i)=>fotos[(inicio+i)%fotos.length]);
-        if(grid)grid.innerHTML=destaques.map(card).join("");
-      };
-      mostrarDestaques();
-      if(completa)completa.innerHTML=fotos.map(card).join("");
-      if(fotos.length>4)galeriaDestaquesTimer=setInterval(()=>{galeriaDestaquesInicio=(galeriaDestaquesInicio+1)%fotos.length;mostrarDestaques();},5000);
       atualizarFundoGaleria();
     }
+    function abrirGaleriaPublica(){
+      document.body.classList.add("galeria-em-pagina");
+      const galeria=document.getElementById("galeriaCompleta");
+      if(galeria)galeria.hidden=false;
+      renderGaleriaPublica();
+      window.scrollTo({top:0,behavior:"instant"});
+      history.replaceState(null,"","#galeriaCompleta");
+    }
+    function fecharGaleriaPublica(){
+      document.body.classList.remove("galeria-em-pagina");
+      const galeria=document.getElementById("galeriaCompleta");
+      if(galeria)galeria.hidden=true;
+      history.replaceState(null,"",location.pathname+location.search);
+      window.scrollTo({top:0,behavior:"instant"});
+    }
+    document.getElementById("menuGaleriaPublica")?.addEventListener("click",event=>{event.preventDefault();abrirGaleriaPublica();});
+    document.getElementById("galeriaVoltarInicio")?.addEventListener("click",event=>{event.preventDefault();fecharGaleriaPublica();});
     function renderFotosAdmin(){
       const fotos=fotoLer();document.getElementById("totalFotosBatalhao").textContent=fotos.length;
       const lista=document.getElementById("listaFotosAdmin");
