@@ -1117,6 +1117,8 @@
 
     /* Correção V4.1: overlays de formulários e visualização iniciam sempre fechados. */
     section.bi-modal:not(.aberto), section.bopm-modal:not(.aberto) { display: none !important; }
+
+.gi-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.gi-tab{padding:13px;background:#222;border:1px solid #555;color:#ddd;font-weight:800;cursor:pointer}.gi-tab.ativo{background:#85202a;color:#fff}.gi-form{padding:18px;margin:15px 0;background:#151517;border:1px solid #444}.gi-form[hidden]{display:none}.gi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gi-grid label{display:flex;flex-direction:column;gap:6px;color:#ddd;font-size:12px}.gi-grid input,.gi-grid textarea,.gi-grid select{padding:10px;background:#0c0c0e;border:1px solid #45454b;color:white}.gi-wide{grid-column:1/-1}.gi-lista{display:grid;gap:12px}.gi-card{padding:17px;background:#151517;border:1px solid #424248;border-left:3px solid #a32330;color:#ddd}.gi-card h3{color:#fff}.gi-table{width:100%;border-collapse:collapse;background:#151517;color:#ddd}.gi-table td,.gi-table th{padding:10px;border-bottom:1px solid #444;text-align:left}.gi-table th{color:#fff}.gi-btn{padding:8px 12px;background:#85202a;color:white;border:0;cursor:pointer;margin:3px}.gi-empty{padding:22px;border:1px dashed #555;text-align:center;color:#aaa}@media(max-width:600px){.gi-grid{grid-template-columns:1fr}.gi-wide{grid-column:auto}}
 </style>
 </head>
 
@@ -1325,6 +1327,7 @@
             <button class="menu-subitem" type="button" data-pagina="relatorio-patrulha">Relatório de Patrulha</button>
             <button class="menu-subitem" type="button" data-pagina="bopm">BOPM</button>
             <button class="menu-subitem" type="button" data-pagina="oficios">Ofícios</button>
+<button class="menu-subitem" type="button" data-pagina="gabinete-instrucao">Gabinete de Instrução</button>
           </div>
         </div>
 
@@ -1609,7 +1612,8 @@
           <div class="bopm-lista" id="oficioLista"><div class="bi-vazio">Carregando Ofícios...</div></div>
         </section>
 
-        <section id="paginaHierarquia" data-page-view hidden>
+        <section id="paginaGabineteInstrucao" data-page-view hidden><div class="bi-breadcrumb">DOCUMENTAÇÃO › GABINETE DE INSTRUÇÃO</div><h1 class="bi-titulo">GABINETE DE INSTRUÇÃO</h1><p class="bi-descricao">Cursos, inscrições e divulgação dos policiais aprovados.</p><div class="gi-tabs"><button class="gi-tab ativo" data-gi-tab="cursos" type="button">CURSOS</button><button class="gi-tab" data-gi-tab="inscricoes" type="button">INSCRIÇÕES</button><button class="gi-tab" data-gi-tab="aprovados" type="button">APROVADOS</button></div><div id="giCursos"><div class="bi-acoes"><input id="giBusca" class="bi-busca" placeholder="Buscar curso"><button id="giNovo" class="bi-botao" type="button">＋ PUBLICAR CURSO</button></div><form id="giForm" class="gi-form" hidden><h2>Novo curso</h2><div class="gi-grid"><label>Nome do curso<input name="titulo" required></label><label>Instrutor<input name="instrutor" required></label><label>Início das inscrições<input name="data_inicio" type="date"></label><label>Fim das inscrições<input name="data_fim" type="date"></label><label class="gi-wide">Chamada / apresentação<textarea name="descricao" required rows="3"></textarea></label><label class="gi-wide">Estrutura e conteúdo programático<textarea name="conteudo" rows="5"></textarea></label><label class="gi-wide">Requisitos<textarea name="requisitos" rows="3"></textarea></label><label>Situação<select name="status"><option>Inscrições abertas</option><option>Rascunho</option><option>Inscrições encerradas</option><option>Concluído</option></select></label></div><button class="bi-botao" type="submit">SALVAR CURSO</button><button id="giCancelar" class="bi-botao" type="button">CANCELAR</button></form><div id="giLista" class="gi-lista"></div></div><div id="giInscricoes" hidden><select id="giFiltroInscricoes"><option value="">Todos os cursos</option></select><div id="giListaInscricoes"></div></div><div id="giAprovados" hidden><select id="giFiltroAprovados"><option value="">Todos os cursos</option></select><input id="giBuscaAprovados" placeholder="Buscar policial"><div id="giListaAprovados"></div></div></section>
+<section id="paginaHierarquia" data-page-view hidden>
           <div class="bi-breadcrumb">P1 · PESSOAL › HIERARQUIA</div><h1 class="bi-titulo">HIERARQUIA</h1>
           <p class="bi-descricao">Efetivo do servidor Discord organizado pelas patentes configuradas.</p>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0">
@@ -3013,6 +3017,7 @@ Comando de Policiamento de Choque
       "boletim-interno":"paginaBoletins",
       "bopm":"paginaBOPM",
       "oficios":"paginaOficios",
+      "gabinete-instrucao":"paginaGabineteInstrucao",
       "p2Painel":"p2Painel",
       "p2Individuos":"p2Individuos",
       "p2Organizacoes":"p2Organizacoes",
