@@ -427,6 +427,18 @@
     .pm-skeleton:nth-child(2) { width:95%; }.pm-skeleton:nth-child(3) { width:72%; }
     .pm-person { padding:9px 0; border-bottom:1px solid #333; font-size:11px; }
     .pm-person strong { display:block; color:#eee; }.pm-person span { color:#999; }
+    .pmesp-dashboard-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0 16px}
+    .pmesp-kpi{position:relative;overflow:hidden;min-height:125px;padding:18px 19px;border:1px solid #34343a;border-top:3px solid var(--vermelho);border-radius:10px;background:linear-gradient(145deg,#222226,#151518);box-shadow:0 8px 22px rgba(0,0,0,.16)}
+    .pmesp-kpi:after{content:"";position:absolute;width:90px;height:90px;right:-35px;bottom:-45px;border-radius:50%;background:rgba(190,35,48,.10)}
+    .pmesp-kpi small{display:block;color:#a5a5ad;font-size:10px;font-weight:800;letter-spacing:1px;line-height:1.4}
+    .pmesp-kpi strong{display:block;margin:12px 0 5px;color:#fff;font-size:clamp(25px,3vw,34px);font-weight:900;line-height:1}
+    .pmesp-kpi span{color:#85858d;font-size:10px}
+    .pmesp-chart-principal{margin-bottom:14px}
+    .pmesp-graficos-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .pmesp-graficos-grid>.ap-chart-card{min-width:0}
+    .pmesp-documentos-kpis{margin-top:16px!important}
+    @media(max-width:850px){.pmesp-dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pmesp-graficos-grid{grid-template-columns:1fr}}
+    @media(max-width:480px){.pmesp-dashboard-kpis{gap:8px}.pmesp-kpi{min-height:108px;padding:13px}.pmesp-kpi strong{font-size:25px}}
     .pm-stats { display:grid; grid-template-columns:repeat(4,1fr); margin-top:22px; border-top:1px solid #444; border-left:1px solid #333; }
     .pm-stat { min-height:66px; padding:10px; border-right:1px solid #333; border-bottom:1px solid #333; }
     .pm-stat small { display:block; color:#999; font-size:9px; letter-spacing:.7px; }.pm-stat strong { display:block; margin-top:6px; font-size:21px; }
@@ -1409,10 +1421,20 @@
       </aside>
       <main class="painel-conteudo">
         <section id="painelInicio" data-page-view>
-          <div class="pm-page-heading"><div><div class="bi-breadcrumb">1º BPChq · ROTA › VISÃO GERAL</div><h1>PAINEL GERAL PMSP</h1><p class="pm-muted">Resumo operacional e documentos recentemente registrados pela unidade.</p></div><span class="pm-badge">PMESP</span></div>
-          <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>PAINEL GERAL DE APREENSÕES</h3><small>Consolidado de todos os RSOs registrados no Supabase</small></div><span class="pm-badge">GERAL</span></div><div id="apGraficoGeral" class="ap-chart-bars" aria-label="Gráfico geral de apreensões"></div><div id="apTotaisGerais" class="ap-total-strip"></div></section>
-          <div class="pm-stats" style="margin-top:16px">
-            <div class="pm-stat"><small>RSOs REGISTRADOS</small><strong id="pmespTotalRsos">0</strong></div><div class="pm-stat"><small>BOPMs REGISTRADOS</small><strong id="pmespTotalBopms">0</strong></div><div class="pm-stat"><small>OFÍCIOS EXPEDIDOS</small><strong id="pmespTotalOficios">0</strong></div><div class="pm-stat"><small>BOLETINS INTERNOS</small><strong id="pmespTotalBoletins">0</strong></div>
+          <div class="pm-page-heading"><div><div class="bi-breadcrumb">1º BPChq · ROTA › VISÃO GERAL</div><h1>PAINEL GERAL PMSP</h1><p class="pm-muted">Indicadores operacionais e documentos recentemente registrados pela unidade.</p></div><span class="pm-badge">PMESP</span></div>
+          <section class="pmesp-dashboard-kpis" aria-label="Indicadores operacionais consolidados">
+            <div class="pmesp-kpi"><small>ITENS APREENDIDOS</small><strong id="pmespKpiItens">0</strong><span>Quantidade total registrada</span></div>
+            <div class="pmesp-kpi"><small>PESSOAS APREENDIDAS</small><strong id="pmespKpiPresos">0</strong><span>Conforme os RSOs</span></div>
+            <div class="pmesp-kpi"><small>PESSOAS CONDUZIDAS</small><strong id="pmespKpiConduzidos">0</strong><span>Encaminhadas à delegacia</span></div>
+            <div class="pmesp-kpi"><small>RSOs REGISTRADOS</small><strong id="pmespKpiRsos">0</strong><span>Registros operacionais</span></div>
+          </section>
+          <section class="ap-chart-card pmesp-chart-principal"><div class="ap-chart-head"><div><h3>ITENS APREENDIDOS POR SEMANA</h3><small>Últimas 7 semanas · quantidade de itens identificados nos RSOs</small></div><span class="pm-badge">OPERAÇÕES</span></div><div id="pmespGraficoSemanal" class="ap-chart-bars" aria-label="Gráfico semanal de itens apreendidos"></div></section>
+          <div class="pmesp-graficos-grid">
+            <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>APREENSÕES POR CATEGORIA</h3><small>Consolidação dos itens informados nos RSOs</small></div></div><div id="pmespGraficoCategorias" class="ap-chart-bars" aria-label="Gráfico de apreensões por categoria"></div></section>
+            <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>PESSOAS APREENDIDAS E CONDUZIDAS</h3><small>Comparativo dos totais registrados</small></div></div><div id="pmespGraficoPessoas" class="ap-chart-bars" aria-label="Gráfico de pessoas apreendidas e conduzidas"></div></section>
+          </div>
+          <div class="pm-stats pmesp-documentos-kpis" style="margin-top:16px">
+            <div class="pm-stat"><small>BOPMs REGISTRADOS</small><strong id="pmespTotalBopms">0</strong></div><div class="pm-stat"><small>OFÍCIOS EXPEDIDOS</small><strong id="pmespTotalOficios">0</strong></div><div class="pm-stat"><small>BOLETINS INTERNOS</small><strong id="pmespTotalBoletins">0</strong></div>
           </div>
           <div class="pm-layout" style="margin-top:18px">
             <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>OFÍCIOS RECENTES</h3><small>Últimos 5 lançados · histórico completo em Ofícios</small></div><span class="pm-badge">DOCUMENTOS</span></div><div id="pmespOficiosRecentes"><div class="bi-vazio">Carregando ofícios...</div></div></section>
@@ -2738,9 +2760,14 @@ Comando de Policiamento de Choque
       const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=String(value??0);};
       const rsos=pmLerRsos(),totais=apSomarCategorias(rsos),cat=["drogas","armas","municoes","explosivos","dinheiro","veiculos","outros"];
       const nomes={drogas:"Drogas",armas:"Armamento",municoes:"Munições",explosivos:"Explosivos",dinheiro:"Dinheiro",veiculos:"Veículos",outros:"Outros ilícitos"};
-      apRenderBarras("apGraficoGeral",cat.map(k=>nomes[k]),cat.map(k=>totais[k]||0));
-      const strip=document.getElementById("apTotaisGerais");if(strip)strip.innerHTML=cat.map(k=>'<div class="ap-total"><small>'+nomes[k].toUpperCase()+'</small><strong>'+escapeHTML(totais[k]||0)+'</strong></div>').join("");
-      setText("pmespTotalRsos",rsos.length);setText("pmespTotalBopms",bopmRegistros.length);setText("pmespTotalOficios",oficioRegistros.length);setText("pmespTotalBoletins",boletinsMemoria.length);
+      const totalItens=apItens(rsos).reduce((n,i)=>n+(Number(i.quantidade)||0),0);
+      const totalPresos=rsos.reduce((n,r)=>n+(Number(r.presos)||0),0),totalConduzidos=rsos.reduce((n,r)=>n+(Number(r.conduzidos)||0),0);
+      setText("pmespKpiItens",totalItens.toLocaleString("pt-BR"));setText("pmespKpiPresos",totalPresos.toLocaleString("pt-BR"));setText("pmespKpiConduzidos",totalConduzidos.toLocaleString("pt-BR"));setText("pmespKpiRsos",rsos.length.toLocaleString("pt-BR"));
+      const agora=new Date(),inicioAtual=new Date(agora),dia=(inicioAtual.getDay()+6)%7;inicioAtual.setDate(inicioAtual.getDate()-dia);inicioAtual.setHours(0,0,0,0);
+      const labels=[],valores=[];
+      for(let w=6;w>=0;w--){const ini=new Date(inicioAtual);ini.setDate(ini.getDate()-w*7);const fim=new Date(ini);fim.setDate(fim.getDate()+7);const total=apItens(rsos.filter(r=>{const d=new Date((r.data||"")+"T12:00:00");return !isNaN(d)&&d>=ini&&d<fim;})).reduce((n,i)=>n+(Number(i.quantidade)||0),0);labels.push(String(ini.getDate()).padStart(2,"0")+"/"+String(ini.getMonth()+1).padStart(2,"0"));valores.push(total);}
+      apRenderBarras("pmespGraficoSemanal",labels,valores);apRenderBarras("pmespGraficoCategorias",cat.map(k=>nomes[k]),cat.map(k=>totais[k]||0));apRenderBarras("pmespGraficoPessoas",["Pessoas apreendidas","Pessoas conduzidas"],[totalPresos,totalConduzidos]);
+      setText("pmespTotalBopms",bopmRegistros.length);setText("pmespTotalOficios",oficioRegistros.length);setText("pmespTotalBoletins",boletinsMemoria.length);
       const render=(id,items,empty,html)=>{const el=document.getElementById(id);if(!el)return;el.classList.add("pmesp-recentes");el.innerHTML=items.length?items.map(html).join(""):'<div class="bi-vazio">'+empty+'</div>';};
       const recentesOficios=[...oficioRegistros].sort((a,b)=>(Number(b.numero)||0)-(Number(a.numero)||0)).slice(0,5);
       render("pmespOficiosRecentes",recentesOficios,"Nenhum ofício registrado.",r=>'<button class="pmesp-recente" type="button" data-pmesp-oficio="'+escapeHTML(r.id)+'"><strong>Ofício Nº '+escapeHTML(r.numero)+'</strong><small>'+escapeHTML(bopmDataHora(r.created_at))+' · '+escapeHTML(r.registrado_por_nome||"Policial")+'</small><p>'+escapeHTML(r.assunto||"Sem assunto informado")+' · Ao: '+escapeHTML(r.ao||"—")+'</p></button>');
