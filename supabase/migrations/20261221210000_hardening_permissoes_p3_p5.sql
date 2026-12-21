@@ -47,8 +47,15 @@ as $$
         and lower(coalesce(re.status, 'ativo')) in ('ativo','active')
         and lower(coalesce(re.funcao,'')) ~
           '(^|[^a-z0-9])(p5|ccomsoc|cco|msoc)([^a-z0-9]|$)'
+    )
+    or exists (
+      select 1
+      from public.profiles p
+      where p.id = auth.uid()
+        and lower(coalesce(p.secao,'') || ' ' || coalesce(p.funcao,'')) ~
+          '(^|[^a-z0-9])(p5|ccomsoc|cco|msoc)([^a-z0-9]|$)'
     );
-$$;
+$;
 grant execute on function public.p5_usuario_autorizado() to authenticated;
 
 -- Álbuns: somente equipe autorizada controla criação, edição e exclusão.
