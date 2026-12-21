@@ -91,6 +91,10 @@ begin
     execute format('drop policy %I on public.fotos_batalhao', p.policyname);
   end loop;
 end $$;
+drop policy if exists fotos_batalhao_select_autenticado on public.fotos_batalhao;
+create policy fotos_batalhao_select_autenticado
+on public.fotos_batalhao for select to authenticated
+using (true);
 create policy fotos_batalhao_insert_autenticado
 on public.fotos_batalhao for insert to authenticated
 with check (auth.uid() is not null);
