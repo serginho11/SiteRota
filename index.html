@@ -2677,16 +2677,34 @@ Comando de Policiamento de Choque
     async function p3InserirRelacionado(tipo,os,operacao,resultado){
       const {data,error}=await supabaseClient.from("p3_planejamento_registros").select("id,vinculos").eq("tipo",tipo);if(error)throw error;if((data||[]).some(x=>x.vinculos?.os_id===os.id))return;
       const od=operacao?.dados||{},d=os.dados||{};
-      const dados=tipo==="historico"?{nome:od.nome||"Registro de OS",data:d.data||od.data,equipe:d.equipes||od.equipe||"",area:od.area||"",resultado,observacoes:"Histórico gerado automaticamente a partir do resultado da Ordem de Serviço.",numero_os:d.numero||os.numero,status:"Concluída"}:{data:d.data||od.data,categoria:"Ordem de Serviço",referencia:d.numero||String(os.numero||""),equipe:d.equipes||od.equipe||"",area:od.area||"",descricao:d.detalhamento||d.assunto||"",resultado,status:"Resultado consolidado automaticamente"};
+      const dados={nome:od.nome||"Registro de OS",data:d.data||od.data,equipe:d.equipes||od.equipe||"",area:od.area||"",resultado,observacoes:"Histórico gerado automaticamente a partir do resultado da Ordem de Serviço.",numero_os:d.numero||os.numero,status:"Concluída"};
       const {error:ins}=await supabaseClient.from("p3_planejamento_registros").insert({tipo,dados,vinculos:{os_id:os.id,operacao_id:operacao?.id||null},autor_id:usuarioDemo.id,autor_nome:usuarioDemo.nome||"Policial"});if(ins)throw ins;
+    }
+    async function p3AtualizarRelatorioConsolidado(operacao,ordens){
+      if(!operacao)return;
+      const vinculadas=(ordens||[]).filter(x=>x.vinculos?.operacao_id===operacao.id),concluidas=vinculadas.filter(x=>["Concluída","Cancelada"].includes(x.dados?.status)).length;
+      const status=vinculadas.length&&concluidas===vinculadas.length?"Concluída":"Em andamento";
+      const resultado=vinculadas.map(x=>"OS "+(x.dados?.numero||x.numero||"—")+": "+(x.dados?.resultado||"Aguardando resultado")).join("\n");
+      const dados={data:operacao.dados?.data,categoria:"Operação",referencia:operacao.dados?.nome||"Operação",equipe:operacao.dados?.equipe||"",area:operacao.dados?.area||"",descricao:operacao.dados?.objetivos||"",resultado:resultado||"Nenhuma Ordem de Serviço vinculada.",status:"Relatório consolidado · "+status,ordens_total:vinculadas.length,ordens_concluidas:concluidas};
+      const {data:relatorios,error}=await supabaseClient.from("p3_planejamento_registros").select("id,vinculos").eq("tipo","relatorio");if(error)throw error;
+      const existente=(relatorios||[]).find(x=>x.vinculos?.operacao_id===operacao.id);
+      const payload={dados,vinculos:{operacao_id:operacao.id,mapa_forca_id:operacao.vinculos?.mapa_forca_id||null},autor_id:usuarioDemo.id,autor_nome:usuarioDemo.nome||"P3"};
+      const res=existente?await supabaseClient.from("p3_planejamento_registros").update(payload).eq("id",existente.id):await supabaseClient.from("p3_planejamento_registros").insert({tipo:"relatorio",...payload});
+      if(res.error)throw res.error;
     }
     async function p3RegistrarResultado(id){
       const os=p3Cache.os.find(x=>x.id===id);if(!os)return;const atual=os.dados||{},resultado=prompt("Informe o resultado da Ordem de Serviço:",atual.resultado||"");if(resultado===null)return;if(!resultado.trim()){alert("Descreva o resultado antes de salvar.");return;}
-      const op=p3Cache.operacao.find(x=>x.id===os.vinculos?.operacao_id)||null,dados={...atual,resultado:resultado.trim(),status:"Concluída",resultado_data:new Date().toISOString()};
+      const operacao=p3Cache.operacao.find(x=>x.id===os.vinculos?.operacao_id)||null,dados={...atual,resultado:resultado.trim(),status:"Concluída",resultado_data:new Date().toISOString()};
       const {error}=await supabaseClient.from("p3_planejamento_registros").update({dados,resultado:resultado.trim(),resultado_em:new Date().toISOString(),resultado_por:usuarioDemo.id}).eq("id",id);if(error)throw error;
-      await p3InserirRelacionado("historico",os,op,resultado.trim());await p3InserirRelacionado("relatorio",os,op,resultado.trim());
-      if(op){const {data:ordens,error:oe}=await supabaseClient.from("p3_planejamento_registros").select("id,dados,vinculos").eq("tipo","os");if(oe)throw oe;const vinculadas=(ordens||[]).filter(x=>x.vinculos?.operacao_id===op.id),concluidas=vinculadas.filter(x=>["Concluída","Cancelada"].includes(x.dados?.status)).length;const opDados={...op.dados,status:vinculadas.length&&concluidas===vinculadas.length?"Concluída":"Em andamento",ordens_total:vinculadas.length,ordens_concluidas:concluidas,ultimo_resultado:resultado.trim()};const {error:up}=await supabaseClient.from("p3_planejamento_registros").update({dados:opDados}).eq("id",op.id);if(up)throw up;}
-      await Promise.all(["operacao","os","historico","relatorio"].map(p3Carregar));alert("Resultado salvo. O histórico e o relatório consolidado foram atualizados automaticamente.");
+      await p3InserirRelacionado("historico",os,operacao,resultado.trim());
+      if(operacao){
+        const {data:ordens,error:oe}=await supabaseClient.from("p3_planejamento_registros").select("id,dados,vinculos").eq("tipo","os");if(oe)throw oe;
+        const vinculadas=(ordens||[]).filter(x=>x.vinculos?.operacao_id===operacao.id),concluidas=vinculadas.filter(x=>["Concluída","Cancelada"].includes(x.dados?.status)).length;
+        const opDados={...operacao.dados,status:vinculadas.length&&concluidas===vinculadas.length?"Concluída":"Em andamento",ordens_total:vinculadas.length,ordens_concluidas:concluidas,ultimo_resultado:resultado.trim()};
+        const {error:up}=await supabaseClient.from("p3_planejamento_registros").update({dados:opDados}).eq("id",operacao.id);if(up)throw up;
+        await p3AtualizarRelatorioConsolidado(operacao,ordens||[]);
+      }
+      await Promise.all(["operacao","os","historico","relatorio"].map(p3Carregar));alert("Resultado salvo. O histórico foi atualizado e o relatório consolidado da operação foi gerado/atualizado.");
     }
     document.addEventListener("click",async e=>{
       const o=e.target.closest("[data-p3-open]");if(o){const t=o.dataset.p3Open,b=document.getElementById("p3Box-"+t);b.hidden=!b.hidden;if(!b.hidden){p3PrepararSeletores(b.querySelector("form"));b.scrollIntoView({behavior:"smooth",block:"start"});}return;}
