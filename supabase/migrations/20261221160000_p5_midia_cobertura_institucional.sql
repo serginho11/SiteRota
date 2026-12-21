@@ -115,14 +115,14 @@ drop policy if exists p5_albuns_update_authenticated on public.p5_albuns;
 create policy p5_albuns_update_authenticated
 on public.p5_albuns for update
 to authenticated
-using (true)
-with check (true);
+using (auth.uid() = criado_por)
+with check (auth.uid() = criado_por);
 
 drop policy if exists p5_albuns_delete_authenticated on public.p5_albuns;
 create policy p5_albuns_delete_authenticated
 on public.p5_albuns for delete
 to authenticated
-using (true);
+using (auth.uid() = criado_por);
 
 
 drop policy if exists fotos_batalhao_update_authenticated on public.fotos_batalhao;
