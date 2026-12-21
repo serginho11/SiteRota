@@ -122,5 +122,13 @@ on public.p5_albuns for delete
 to authenticated
 using (true);
 
+
+drop policy if exists fotos_batalhao_update_authenticated on public.fotos_batalhao;
+create policy fotos_batalhao_update_authenticated
+on public.fotos_batalhao for update
+to authenticated
+using (true)
+with check (true);
+
 grant select, insert, update, delete on public.p5_albuns to authenticated;
 grant select, insert, update, delete on public.fotos_batalhao to authenticated;
