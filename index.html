@@ -3611,8 +3611,8 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
         document.getElementById("menuInicioPublica")?.addEventListener("click",event=>{event.preventDefault();fecharGaleriaPublica();});
     document.getElementById("galeriaVoltarInicio")?.addEventListener("click",event=>{event.preventDefault();fecharGaleriaPublica();});
     function renderFotosAdmin(){
-      const fotos=fotoLer();document.getElementById("totalFotosBatalhao").textContent=fotos.length;
-      const lista=document.getElementById("listaFotosAdmin");
+      const fotos=fotoLer();const total=document.getElementById("totalFotosBatalhao");if(total)total.textContent=fotos.length;
+      const lista=document.getElementById("listaFotosAdmin");if(!lista)return;
       if(!fotos.length){lista.innerHTML='<div class="galeria-vazia" style="grid-column:1/-1;background:#151517;color:#aaa;border-color:#555">Nenhuma foto cadastrada. Envie a primeira imagem para a galeria.</div>';return;}
       lista.innerHTML=fotos.map(f=>`<article class="foto-admin-item"><img src="${escapeHTML(f.url)}" alt="${escapeHTML(f.legenda||"Foto do batalhão")}" loading="lazy"><div class="foto-info"><strong>${escapeHTML(f.legenda||"Sem legenda")}</strong><span>${new Date(f.criadoEm).toLocaleDateString("pt-BR")}</span>${usuarioPodeGerenciarFotos()?`<button class="btn-remover" type="button" data-foto-id="${escapeHTML(f.id)}">Remover</button>`:'<span class="pm-muted">Gerenciamento exclusivo P5 · CCOMSOC</span>'}</div></article>`).join("");
       if(!usuarioPodeGerenciarFotos())return;
