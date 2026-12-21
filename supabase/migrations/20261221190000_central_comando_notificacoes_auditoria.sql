@@ -74,7 +74,11 @@ begin
     coalesce(v_row->>'titulo',v_row->>'nome',v_row->>'numero',v_row->>'prefixo',v_row->>'descricao','Registro alterado'),
     v_old,v_new);
 
-  if tg_op='INSERT' then
+  if tg_op='INSERT' and (
+    (tg_table_name='p3_planejamento_registros' and v_row->>'tipo' in ('os','operacao')) or
+    tg_table_name in ('rsos','comunicados','mural_avisos','gi_cursos','cursos','boletins_internos','oficios','bopms')
+  ) then
+    if v_row->>'publicado'='false' then return new; end if;
     v_modulo:=case
       when tg_table_name in ('p3_planejamento_registros') then 'P3 · Planejamento'
       when tg_table_name='rsos' then 'P3 · RSO'
@@ -121,7 +125,8 @@ begin
     'p3_planejamento_registros','rsos','p4_viaturas','p4_movimentacoes',
     'p4_devolucoes','p4_ocorrencias_perda','comunicados','mural_avisos',
     'boletins_internos','oficios','bopms','gi_cursos','cursos',
-    'registro_efetivo','ausencias','mapas_forca','fotos_batalhao'
+    'registro_efetivo','ausencias','mapas_forca','fotos_batalhao',
+    'p2_individuos','p2_organizacoes','p2_investigacoes','p2_relatorios_inteligencia','p2_anexos'
   ] loop
     if to_regclass('public.'||t) is not null then
       execute format('drop trigger if exists rota_auditoria_notificacao_trg on public.%I',t);
