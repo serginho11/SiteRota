@@ -1,5 +1,33 @@
 -- ROTA | Alinhamento das autorizações P4 e Storage P5
 
+-- Garante que a função P5 exista mesmo se a migração de reforço P3/P5
+-- ainda não tiver sido concluída no banco.
+create or replace function public.p5_usuario_autorizado()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select coalesce(public.usuario_admin(), false)
+    or exists (
+      select 1
+      from public.registro_efetivo re
+      where re.profile_id = auth.uid()
+        and lower(coalesce(re.status, 'ativo')) in ('ativo','active')
+        and lower(coalesce(re.funcao,'')) ~
+          '(^|[^a-z0-9])(p5|ccomsoc|cco|msoc)([^a-z0-9]|$)'
+    )
+    or exists (
+      select 1
+      from public.profiles p
+      where p.id = auth.uid()
+        and lower(coalesce(to_jsonb(p)->>'secao','') || ' ' || coalesce(to_jsonb(p)->>'funcao','')) ~
+          '(^|[^a-z0-9])(p5|ccomsoc|cco|msoc)([^a-z0-9]|$)'
+    );
+$;
+grant execute on function public.p5_usuario_autorizado() to authenticated;
+
 -- O mesmo critério de acesso P4 usado pelo menu/RPC também autoriza operações no banco.
 create or replace function public.p4_usuario_autorizado()
 returns boolean
