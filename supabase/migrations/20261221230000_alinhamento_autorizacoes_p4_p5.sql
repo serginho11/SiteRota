@@ -8,7 +8,7 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $$
   select coalesce(public.usuario_admin(), false)
     or exists (
       select 1
@@ -25,7 +25,7 @@ as $
         and lower(coalesce(to_jsonb(p)->>'secao','') || ' ' || coalesce(to_jsonb(p)->>'funcao','')) ~
           '(^|[^a-z0-9])(p5|ccomsoc|cco|msoc)([^a-z0-9]|$)'
     );
-$;
+$$;
 grant execute on function public.p5_usuario_autorizado() to authenticated;
 
 -- O mesmo critério de acesso P4 usado pelo menu/RPC também autoriza operações no banco.
