@@ -2556,7 +2556,7 @@ Comando de Policiamento de Choque
     }
     async function pmSalvarRsoBanco(rso) {
       const row = {
-        numero:rso.numero || pmProximoNumero().numero,
+        numero:rso.numero || null,
         companhia:rso.companhia || null, pelotao:rso.pelotao || null,
         data_operacao:rso.data, prefixo:rso.prefixo || null,
         horario_inicio:rso.inicio || null, horario_fim:rso.fim || null,
@@ -3097,8 +3097,7 @@ Comando de Policiamento de Choque
       if(submit){submit.disabled=true;submit.textContent="SALVANDO...";}
       try {
         const dados=Object.fromEntries(new FormData(pmRsoForm).entries());
-        const proximo=pmProximoNumero();
-        const rso={...dados,...proximo,apreensoesDetalhadas:apIdentificarItens(dados.apreensoes),registradoPor:usuarioDemo.nome || "Policial",criadoEm:new Date().toISOString()};
+        const rso={...dados,apreensoesDetalhadas:apIdentificarItens(dados.apreensoes),registradoPor:usuarioDemo.nome || "Policial",criadoEm:new Date().toISOString()};
         const salvo=await pmSalvarRsoBanco(rso);
         await pmCarregarRsos();
         pmVoltarListaRso();
