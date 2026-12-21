@@ -3633,7 +3633,7 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
 
     // ——— Fotos do Batalhão (P5): arquivos no Supabase Storage e metadados no banco.
     const fotoBucket="fotos-batalhao";
-    const usuarioPodeGerenciarFotos=()=>/^(p5|p5ccomsoc|ccomsoc)$/.test(String(usuarioDemo.secao||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,""));
+    const usuarioPodeGerenciarFotos=()=>{const t=[usuarioDemo?.secao,usuarioDemo?.funcao].join(" ").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();return !!usuarioDemo?.isAdmin||/(^|[^a-z0-9])(p5|ccomsoc|cco|msoc)([^a-z0-9]|$)/.test(t);};
     let fotosMemoria=[];
     const fotoLer=()=>fotosMemoria;
     async function fotoMigrarLegadas(){
