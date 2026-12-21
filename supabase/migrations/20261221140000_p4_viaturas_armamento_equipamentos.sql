@@ -10,7 +10,7 @@ stable
 security definer
 set search_path = public
 as $$
-  select exists (
+  select coalesce(public.usuario_admin(), false) or exists (
     select 1
     from public.registro_efetivo re
     where re.profile_id = auth.uid()
