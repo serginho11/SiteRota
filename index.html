@@ -1848,44 +1848,44 @@
           </div>
         </section>
         <section id="p2Individuos" data-page-view hidden>
-          <div class="bi-breadcrumb">P2 · INTELIGÊNCIA › INDIVÍDUOS</div><h1 class="bi-titulo">CADASTRO DE INDIVÍDUOS</h1><p class="bi-descricao">Cadastro interno de referência, com identificações, vínculos e histórico. Registre apenas informações pertinentes ao projeto e com acesso autorizado.</p>
-          <form id="p2FormIndividuo" class="ap-chart-card p2-form">
+          <div class="p2-section-head"><div><div class="bi-breadcrumb">P2 · INTELIGÊNCIA › INDIVÍDUOS</div><h1 class="bi-titulo">CADASTRO DE INDIVÍDUOS</h1><p class="bi-descricao">Cadastro interno de referência, com identificações, vínculos e histórico. Registre apenas informações pertinentes ao projeto e com acesso autorizado.</p></div><button class="bi-botao p2-abrir-form" type="button" data-p2-open="p2FormIndividuo">＋ REGISTRAR INDIVÍDUO</button></div>
+          <form id="p2FormIndividuo" class="ap-chart-card p2-form" hidden>
             <input type="hidden" name="id"><div class="p2-form-grid">
               <label>Nome / identificação<input name="nome" required maxlength="180"></label><label>Apelido<input name="apelido" maxlength="120"></label><label>Documento / identificação<input name="identificacao" maxlength="120"></label>
               <label>Data de nascimento (opcional)<input name="data_nascimento" type="date"></label><label>Situação<select name="situacao"><option>Em análise</option><option>Monitoramento interno</option><option>Vínculo confirmado</option><option>Arquivado</option></select></label>
               <label class="p2-wide">Observações<textarea name="observacoes" rows="3"></textarea></label>
             </div><div class="p2-actions"><button class="bi-botao" type="submit">SALVAR INDIVÍDUO</button><button class="bi-botao secundario" type="reset">LIMPAR</button></div>
-          </form><div id="p2ListaIndividuos" class="p2-record-list"><div class="bi-vazio">Carregando indivíduos...</div></div>
+          <div class="p2-actions p2-cancelar-wrap"><button class="bi-botao secundario" type="button" data-p2-cancel="p2FormIndividuo">CANCELAR</button></div></form><div id="p2ListaIndividuos" class="p2-record-list"><div class="bi-vazio">Carregando indivíduos...</div></div>
         </section>
         <section id="p2Organizacoes" data-page-view hidden>
-          <div class="bi-breadcrumb">P2 · INTELIGÊNCIA › ORGANIZAÇÕES</div><h1 class="bi-titulo">ORGANIZAÇÕES</h1><p class="bi-descricao">Registros de organizações, estruturas, integrantes e informações associadas.</p>
-          <form id="p2FormOrganizacao" class="ap-chart-card p2-form"><input type="hidden" name="id"><div class="p2-form-grid">
+          <div class="p2-section-head"><div><div class="bi-breadcrumb">P2 · INTELIGÊNCIA › ORGANIZAÇÕES</div><h1 class="bi-titulo">ORGANIZAÇÕES</h1><p class="bi-descricao">Registros de organizações, estruturas, integrantes e informações associadas.</p></div><button class="bi-botao p2-abrir-form" type="button" data-p2-open="p2FormOrganizacao">＋ REGISTRAR ORGANIZAÇÃO</button></div>
+          <form id="p2FormOrganizacao" class="ap-chart-card p2-form" hidden><input type="hidden" name="id"><div class="p2-form-grid">
             <label>Nome da organização<input name="nome" required maxlength="180"></label><label>Identificação / sigla<input name="sigla" maxlength="80"></label><label>Situação<select name="situacao"><option>Em análise</option><option>Ativa no registro</option><option>Arquivada</option></select></label>
             <label class="p2-wide">Lideranças / integrantes (referências)<textarea name="integrantes" rows="3" placeholder="Identifique registros já cadastrados, quando aplicável."></textarea></label>
             <label class="p2-wide">Informações e histórico<textarea name="informacoes" rows="4"></textarea></label>
-          </div><div class="p2-actions"><button class="bi-botao" type="submit">SALVAR ORGANIZAÇÃO</button><button class="bi-botao secundario" type="reset">LIMPAR</button></div></form><div id="p2ListaOrganizacoes" class="p2-record-list"><div class="bi-vazio">Carregando organizações...</div></div>
+          </div><div class="p2-actions"><button class="bi-botao" type="submit">SALVAR ORGANIZAÇÃO</button><button class="bi-botao secundario" type="reset">LIMPAR</button></div><div class="p2-actions p2-cancelar-wrap"><button class="bi-botao secundario" type="button" data-p2-cancel="p2FormOrganizacao">CANCELAR</button></div></form><div id="p2ListaOrganizacoes" class="p2-record-list"><div class="bi-vazio">Carregando organizações...</div></div>
         </section>
         <section id="p2Investigacoes" data-page-view hidden>
-          <div class="bi-breadcrumb">P2 · INTELIGÊNCIA › INVESTIGAÇÕES</div><h1 class="bi-titulo">INVESTIGAÇÕES</h1><p class="bi-descricao">Criação, acompanhamento, responsáveis, envolvidos, histórico e situação.</p>
-          <form id="p2FormInvestigacao" class="ap-chart-card p2-form"><input type="hidden" name="id"><div class="p2-form-grid">
+          <div class="p2-section-head"><div><div class="bi-breadcrumb">P2 · INTELIGÊNCIA › INVESTIGAÇÕES</div><h1 class="bi-titulo">INVESTIGAÇÕES</h1><p class="bi-descricao">Criação, acompanhamento, responsáveis, envolvidos, histórico e situação.</p></div><button class="bi-botao p2-abrir-form" type="button" data-p2-open="p2FormInvestigacao">＋ NOVA INVESTIGAÇÃO</button></div>
+          <form id="p2FormInvestigacao" class="ap-chart-card p2-form" hidden><input type="hidden" name="id"><div class="p2-form-grid">
             <label>Título / referência<input name="titulo" required maxlength="180"></label><label>Responsável<input name="responsavel" maxlength="160"></label><label>Situação<select name="situacao"><option>Aberta</option><option>Em andamento</option><option>Concluída</option><option>Suspensa</option><option>Arquivada</option></select></label>
             <label>Indivíduos relacionados (IDs ou nomes)<input name="individuos" placeholder="Referências dos cadastros"></label><label>Organizações relacionadas<input name="organizacoes" placeholder="Referências dos cadastros"></label>
             <label class="p2-wide">Objeto, histórico e atualizações<textarea name="historico" rows="5"></textarea></label>
-          </div><div class="p2-actions"><button class="bi-botao" type="submit">SALVAR INVESTIGAÇÃO</button><button class="bi-botao secundario" type="reset">LIMPAR</button></div></form><div id="p2ListaInvestigacoes" class="p2-record-list"><div class="bi-vazio">Carregando investigações...</div></div>
+          </div><div class="p2-actions"><button class="bi-botao" type="submit">SALVAR INVESTIGAÇÃO</button><button class="bi-botao secundario" type="reset">LIMPAR</button></div><div class="p2-actions p2-cancelar-wrap"><button class="bi-botao secundario" type="button" data-p2-cancel="p2FormInvestigacao">CANCELAR</button></div></form><div id="p2ListaInvestigacoes" class="p2-record-list"><div class="bi-vazio">Carregando investigações...</div></div>
         </section>
         <section id="p2Relatorios" data-page-view hidden>
-          <div class="bi-breadcrumb">P2 · INTELIGÊNCIA › RELATÓRIOS</div><h1 class="bi-titulo">RELATÓRIOS DE INTELIGÊNCIA</h1><p class="bi-descricao">Crie, edite e consulte relatórios vinculados a investigações, indivíduos ou organizações.</p>
-          <form id="p2FormRelatorio" class="ap-chart-card p2-form"><input type="hidden" name="id"><div class="p2-form-grid">
+          <div class="p2-section-head"><div><div class="bi-breadcrumb">P2 · INTELIGÊNCIA › RELATÓRIOS</div><h1 class="bi-titulo">RELATÓRIOS DE INTELIGÊNCIA</h1><p class="bi-descricao">Crie, edite e consulte relatórios vinculados a investigações, indivíduos ou organizações.</p></div><button class="bi-botao p2-abrir-form" type="button" data-p2-open="p2FormRelatorio">＋ NOVO RELATÓRIO</button></div>
+          <form id="p2FormRelatorio" class="ap-chart-card p2-form" hidden><input type="hidden" name="id"><div class="p2-form-grid">
             <label>Título<input name="titulo" required maxlength="180"></label><label>Número / referência<input name="referencia" maxlength="80"></label><label>Investigação vinculada (ID / referência)<input name="investigacao_ref" maxlength="120"></label>
             <label class="p2-wide">Conteúdo do relatório<textarea name="conteudo" rows="7" required></textarea></label>
-          </div><div class="p2-actions"><button class="bi-botao" type="submit">SALVAR RELATÓRIO</button><button class="bi-botao secundario" type="reset">LIMPAR</button></div></form><div id="p2ListaRelatorios" class="p2-record-list"><div class="bi-vazio">Carregando relatórios...</div></div>
+          </div><div class="p2-actions"><button class="bi-botao" type="submit">SALVAR RELATÓRIO</button><button class="bi-botao secundario" type="reset">LIMPAR</button></div><div class="p2-actions p2-cancelar-wrap"><button class="bi-botao secundario" type="button" data-p2-cancel="p2FormRelatorio">CANCELAR</button></div></form><div id="p2ListaRelatorios" class="p2-record-list"><div class="bi-vazio">Carregando relatórios...</div></div>
         </section>
         <section id="p2Banco" data-page-view hidden>
-          <div class="bi-breadcrumb">P2 · INTELIGÊNCIA › BANCO DE INFORMAÇÕES</div><h1 class="bi-titulo">BANCO DE INFORMAÇÕES</h1><p class="bi-descricao">Central de arquivos e referências vinculados a indivíduos, organizações ou investigações.</p>
-          <form id="p2FormAnexo" class="ap-chart-card p2-form"><div class="p2-form-grid">
+          <div class="p2-section-head"><div><div class="bi-breadcrumb">P2 · INTELIGÊNCIA › BANCO DE INFORMAÇÕES</div><h1 class="bi-titulo">BANCO DE INFORMAÇÕES</h1><p class="bi-descricao">Central de arquivos e referências vinculados a indivíduos, organizações ou investigações.</p></div><button class="bi-botao p2-abrir-form" type="button" data-p2-open="p2FormAnexo">＋ ADICIONAR INFORMAÇÃO</button></div>
+          <form id="p2FormAnexo" class="ap-chart-card p2-form" hidden><div class="p2-form-grid">
             <label>Vínculo do arquivo<select name="tipo_vinculo"><option value="individuo">Indivíduo</option><option value="organizacao">Organização</option><option value="investigacao">Investigação</option></select></label><label>ID do registro vinculado<input name="registro_id" required placeholder="Cole o ID do cadastro"></label><label>Descrição<input name="descricao" required maxlength="180"></label>
             <label>Arquivo (foto, vídeo ou documento)<input name="arquivo" type="file" required accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"></label>
-          </div><div class="p2-actions"><button class="bi-botao" type="submit">ENVIAR ARQUIVO</button></div></form>
+          </div><div class="p2-actions"><button class="bi-botao" type="submit">ENVIAR ARQUIVO</button></div><div class="p2-actions p2-cancelar-wrap"><button class="bi-botao secundario" type="button" data-p2-cancel="p2FormAnexo">CANCELAR</button></div></form>
           <div class="pm-notice">Os arquivos serão armazenados em bucket privado. O acesso exige autorização P2. Use o ID do cadastro correspondente para manter o vínculo correto.</div>
           <div id="p2ListaAnexos" class="p2-record-list"><div class="bi-vazio">Carregando arquivos...</div></div>
         </section>
@@ -3991,6 +3991,14 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
       }
       p2RenderTudo();
     }
+
+const p2CleanStyle=document.createElement("style");
+p2CleanStyle.textContent=".p2-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:16px}.p2-section-head .bi-descricao{margin-bottom:0}.p2-abrir-form{white-space:nowrap;align-self:center}.p2-form[hidden]{display:none!important}.p2-cancelar-wrap{margin-top:0;padding:0 14px 14px}@media(max-width:680px){.p2-section-head{flex-direction:column}.p2-abrir-form{width:100%}}";
+document.head.appendChild(p2CleanStyle);
+function p2AbrirFormulario(id){const f=document.getElementById(id);if(!f)return;f.hidden=false;f.scrollIntoView({behavior:"smooth",block:"start"});}
+function p2FecharFormulario(id){const f=document.getElementById(id);if(!f)return;f.reset();const h=f.querySelector('[name="id"]');if(h)h.value="";f.hidden=true;}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-p2-open]");if(a){p2AbrirFormulario(a.dataset.p2Open);return;}const c=e.target.closest("[data-p2-cancel]");if(c)p2FecharFormulario(c.dataset.p2Cancel);});
+
     function p2RenderLista(id,items,kind){
       const el=document.getElementById(id);if(!el)return;
       if(!items.length){el.innerHTML='<div class="bi-vazio">Nenhum registro cadastrado.</div>';return;}
@@ -4020,7 +4028,7 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
       try{
         let q=supabaseClient.from(table);
         if(id)q=q.update(obj).eq("id",id);else q=q.insert({...obj,created_by:usuarioDemo.id});
-        const {error}=await q;if(error)throw error;form.reset();form.querySelector('[name="id"]').value="";await p2CarregarTudo();alert("Registro salvo com sucesso.");
+        const {error}=await q;if(error)throw error;form.reset();form.querySelector('[name="id"]').value="";form.hidden=true;await p2CarregarTudo();alert("Registro salvo com sucesso.");
       }catch(e){console.error("P2 save:",e);alert("Não foi possível salvar. "+(e.message||"Verifique a migration e as permissões P2."));}
     }
     document.getElementById("p2FormIndividuo")?.addEventListener("submit",e=>{e.preventDefault();p2SalvarFormulario(e.currentTarget,p2Tabelas.individuos,"individuos");});
@@ -4030,7 +4038,7 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
     document.addEventListener("click",async e=>{
       const edit=e.target.closest("[data-p2-edit]");if(edit){
         const k=edit.dataset.p2Edit,x=p2Cache[k].find(v=>v.id===edit.dataset.p2Id),form=document.getElementById({individuos:"p2FormIndividuo",organizacoes:"p2FormOrganizacao",investigacoes:"p2FormInvestigacao",relatorios:"p2FormRelatorio"}[k]);if(!x||!form)return;
-        Object.entries(x).forEach(([key,val])=>{const input=form.elements.namedItem(key);if(input&&typeof val!=="object")input.value=val??"";});form.scrollIntoView({behavior:"smooth",block:"start"});
+        Object.entries(x).forEach(([key,val])=>{const input=form.elements.namedItem(key);if(input&&typeof val!=="object")input.value=val??"";});p2AbrirFormulario(form.id);
       }
       const file=e.target.closest("[data-p2-file]");if(file){const x=p2Cache.anexos.find(v=>v.id===file.dataset.p2File);if(!x)return;const {data,error}=await supabaseClient.storage.from("p2-arquivos").createSignedUrl(x.storage_path,180);if(error){alert("Não foi possível abrir o arquivo: "+error.message);return;}window.open(data.signedUrl,"_blank","noopener");}
     });
@@ -4043,7 +4051,7 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
         const {error:upErr}=await supabaseClient.storage.from("p2-arquivos").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});if(upErr)throw upErr;
         const {error}=await supabaseClient.from("p2_anexos").insert({tipo_vinculo:d.tipo_vinculo,registro_id:d.registro_id,descricao:d.descricao,storage_path:path,file_name:file.name,mime_type:file.type,created_by:usuarioDemo.id});
         if(error){await supabaseClient.storage.from("p2-arquivos").remove([path]);throw error;}
-        form.reset();await p2CarregarTudo();alert("Arquivo vinculado com sucesso.");
+        form.reset();form.hidden=true;await p2CarregarTudo();alert("Arquivo vinculado com sucesso.");
       }catch(err){console.error(err);alert("Falha ao enviar arquivo: "+(err.message||""));}
     });
 
