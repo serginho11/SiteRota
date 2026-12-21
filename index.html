@@ -931,6 +931,7 @@
     }
 
     .pmesp-recentes{display:grid;gap:8px}.pmesp-recente{display:block;width:100%;text-align:left;padding:12px 14px;border:1px solid #34343a;border-radius:8px;background:#17171a;color:#eee;cursor:pointer}.pmesp-recente:hover{border-color:#8f252d;background:#1d1b1d}.pmesp-recente strong{display:block;font-size:14px;color:#fff}.pmesp-recente small{display:block;margin-top:5px;color:#aaa;font-size:11px}.pmesp-recente p{margin:6px 0 0;color:#ccc;font-size:12px;line-height:1.5}@media(max-width:800px){#painelInicio .pm-layout{grid-template-columns:1fr!important}}
+.pmesp-escala-resumo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.pmesp-escala-numero{background:#17171a;border:1px solid #343438;border-radius:10px;padding:14px}.pmesp-escala-numero strong{display:block;font-size:27px;color:#fff}.pmesp-escala-numero span{display:block;color:#aaa;font-size:10px;font-weight:800;letter-spacing:.08em;margin-top:4px}.pmesp-escala-grupo{border-top:1px solid #343438;padding:12px 2px}.pmesp-escala-grupo h4{margin:0 0 8px;color:#fff;font-size:13px}.pmesp-escala-grupo ul{margin:0;padding-left:19px;color:#ccc;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 18px;font-size:13px}.pmesp-escala-vazia{color:#aaa;padding:12px 0;font-size:13px}@media(max-width:600px){.pmesp-escala-grupo ul{grid-template-columns:1fr}}
     /* Gestão de fotos — P5 */
     .foto-upload-box {
       margin: 18px 0 24px;
@@ -1451,6 +1452,7 @@
           <div class="pm-page-heading"><div><div class="bi-breadcrumb">1º BPChq · ROTA › VISÃO GERAL</div><h1>PAINEL GERAL PMSP</h1><p class="pm-muted">Indicadores operacionais e documentos recentemente registrados pela unidade.</p></div><span class="pm-badge">PMESP</span></div>
 
           <section class="cc-panel" id="ccNotificacoesPainel"><div class="ap-chart-head"><div><h3>CENTRAL DE NOTIFICAÇÕES</h3><small>Ordens de Serviço, operações, comunicados, cursos e atualizações</small></div><button class="bi-botao secundario" id="ccAtualizarNotificacoes" type="button">ATUALIZAR</button></div><div id="ccNotificacoesLista" class="cc-list"><div class="bi-vazio">Carregando notificações...</div></div></section>
+          <section class="ap-chart-card pmesp-escala-card" id="pmespEscalaCard" style="margin:18px 0"><div class="ap-chart-head"><div><h3>ESCALA DE SERVIÇO</h3><small id="pmespEscalaData">Escala prevista para hoje</small></div><span class="pm-badge">EFETIVO ESCALADO</span></div><div class="pmesp-escala-resumo"><div class="pmesp-escala-numero"><strong id="pmespEscalaViaturas">0</strong><span>VIATURAS ESCALADAS</span></div><div class="pmesp-escala-numero"><strong id="pmespEscalaPoliciais">0</strong><span>POLICIAIS ESCALADOS</span></div></div><div id="pmespEscalaLista" class="pmesp-escala-lista"><div class="bi-vazio">Carregando escala...</div></div></section>
           <section class="pmesp-dashboard-kpis" aria-label="Indicadores operacionais consolidados">
             <div class="pmesp-kpi"><small>ITENS APREENDIDOS</small><strong id="pmespKpiItens">0</strong><span>Quantidade total registrada</span></div>
             <div class="pmesp-kpi"><small>PESSOAS APREENDIDAS</small><strong id="pmespKpiPresos">0</strong><span>Conforme os RSOs</span></div>
@@ -2687,6 +2689,23 @@ Comando de Policiamento de Choque
         }).join("");
       }catch(error){console.error("P3 "+tipo,error);alvo.innerHTML='<div class="p3-vazio">Não foi possível carregar. Confira a migration e as permissões da P3 no Supabase.</div>';}
     }
+    async function pmespCarregarEscala(){
+      const lista=document.getElementById("pmespEscalaLista");if(!lista)return;
+      const agora=new Date(),hoje=[agora.getFullYear(),String(agora.getMonth()+1).padStart(2,"0"),String(agora.getDate()).padStart(2,"0")].join("-");
+      const dataLabel=document.getElementById("pmespEscalaData");if(dataLabel)dataLabel.textContent="Escala de "+pmDataBR(hoje);
+      lista.innerHTML='<div class="bi-vazio">Carregando escala...</div>';
+      try{
+        const {data,error}=await supabaseClient.from("p3_planejamento_registros").select("id,dados,numero").eq("tipo","escala").order("created_at",{ascending:false}).limit(300);
+        if(error)throw error;
+        const registros=(data||[]).filter(r=>String(r.dados?.data||"").slice(0,10)===hoje);
+        const grupos=new Map();
+        registros.forEach(r=>{const d=r.dados||{},viatura=String(d.viatura||"Viatura não informada").trim(),equipe=String(d.equipe||"").trim(),chave=viatura+"||"+equipe;const nomes=[d.chefe,d.motorista,d.terceiro,d.quarto].map(x=>String(x||"").trim()).filter(Boolean);if(!grupos.has(chave))grupos.set(chave,{viatura,equipe,nomes:[]});grupos.get(chave).nomes.push(...nomes);});
+        const todos=[...grupos.values()].flatMap(g=>g.nomes);const total=new Set(todos.map(n=>n.toLocaleLowerCase("pt-BR"))).size;
+        const viaturas=document.getElementById("pmespEscalaViaturas"),policiais=document.getElementById("pmespEscalaPoliciais");if(viaturas)viaturas.textContent=String(grupos.size);if(policiais)policiais.textContent=String(total);
+        if(!grupos.size){lista.innerHTML='<div class="pmesp-escala-vazia">Nenhuma escala cadastrada para esta data.</div>';return;}
+        lista.innerHTML=[...grupos.values()].map(g=>'<article class="pmesp-escala-grupo"><h4>'+escapeHTML(g.viatura)+(g.equipe?' · '+escapeHTML(g.equipe):'')+'</h4><ul>'+g.nomes.map(n=>'<li>'+escapeHTML(n)+'</li>').join("")+'</ul></article>').join("");
+      }catch(e){console.error("Falha ao carregar escala do Painel PMESP:",e);lista.innerHTML='<div class="pmesp-escala-vazia">Não foi possível consultar a escala. Verifique a conexão e as permissões da P3.</div>';}
+    }
     async function p3InserirRelacionado(tipo,os,operacao,resultado){
       const {data,error}=await supabaseClient.from("p3_planejamento_registros").select("id,vinculos").eq("tipo",tipo);if(error)throw error;if((data||[]).some(x=>x.vinculos?.os_id===os.id))return;
       const od=operacao?.dados||{},d=os.dados||{};
@@ -3207,6 +3226,7 @@ Comando de Policiamento de Choque
       if (id === "paginaRSO") { document.getElementById("pmRsoFormView").hidden=true; document.getElementById("pmRsoLista").hidden=false; pmCarregarRsos().catch(error=>{console.error("Falha ao carregar RSOs:",error);const alvo=document.getElementById("pmListaRsos");if(alvo)alvo.innerHTML='<tr><td colspan="6">Falha ao carregar os RSOs: '+escapeHTML(error?.message||"erro desconhecido")+'</td></tr>';}); }
       if(id==="paginaCentralComando")ccCarregarCentral().catch(e=>console.warn(e));if(id==="paginaAuditoriaGeral"){if(!usuarioDemo?.isAdmin){alert("Acesso exclusivo do Administrador Geral.");mostrarPagina("painelInicio");return;}ccCarregarAuditoria();}if (id === "painelInicio") ccCarregarNotificacoes();
       if(id==="paginaCentralComando")ccCarregarCentral().catch(e=>console.warn(e));if(id==="paginaAuditoriaGeral"){if(!usuarioDemo?.isAdmin){alert("Acesso exclusivo do Administrador Geral.");return;}ccCarregarAuditoria();}if(id==="painelInicio")ccCarregarNotificacoes();
+      if (id === "painelInicio") pmespCarregarEscala();
       if (id === "painelInicio") Promise.allSettled([carregarBoletins(),bopmCarregar(),oficioCarregar()]).then(()=>pmespRenderRecentes());
       if (id === "painelInicio") muralCarregarAvisos().catch(e=>console.error("Mural de avisos:",e));
       if (id === "painelInicio" || id === "paginaApreensoes" || id === "paginaPainelPM") {
