@@ -17,6 +17,7 @@ create table if not exists public.p5_albuns (
 
 alter table public.p5_albuns
   add column if not exists destaque boolean not null default false,
+  add column if not exists cover_storage_path text,
   add column if not exists criado_por uuid,
   add column if not exists criado_por_nome text not null default 'Equipe institucional',
   add column if not exists updated_at timestamptz not null default now();
