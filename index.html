@@ -450,6 +450,7 @@
     .pmesp-chart-principal{margin-bottom:14px}
     .pmesp-graficos-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
     .pmesp-graficos-grid>.ap-chart-card{min-width:0}
+    .pmesp-paineis-apoio{margin-top:18px}.pmesp-paineis-apoio>#ccNotificacoesPainel,.pmesp-paineis-apoio>#pmespEscalaCard{min-width:0;width:100%;margin:0!important}
     .pmesp-documentos-kpis{margin-top:16px!important}
     @media(max-width:850px){.pmesp-dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pmesp-graficos-grid{grid-template-columns:1fr}}
     @media(max-width:480px){.pmesp-dashboard-kpis{gap:8px}.pmesp-kpi{min-height:108px;padding:13px}.pmesp-kpi strong{font-size:25px}}
@@ -1449,10 +1450,8 @@
       </aside>
       <main class="painel-conteudo">
         <section id="painelInicio" data-page-view>
-          <div class="pm-page-heading"><div><div class="bi-breadcrumb">1º BPChq · ROTA › VISÃO GERAL</div><h1>PAINEL GERAL PMSP</h1><p class="pm-muted">Indicadores operacionais e documentos recentemente registrados pela unidade.</p></div><span class="pm-badge">PMESP</span></div>
+          <div class="pm-page-heading"><div><div class="bi-breadcrumb">1º BPChq · ROTA › VISÃO GERAL</div><h1>PAINEL GERAL PMESP</h1><p class="pm-muted">Indicadores operacionais e documentos recentemente registrados pela unidade.</p></div><span class="pm-badge">PMESP</span></div>
 
-          <section class="cc-panel" id="ccNotificacoesPainel"><div class="ap-chart-head"><div><h3>CENTRAL DE NOTIFICAÇÕES</h3><small>Ordens de Serviço, operações, comunicados, cursos e atualizações</small></div><button class="bi-botao secundario" id="ccAtualizarNotificacoes" type="button">ATUALIZAR</button></div><div id="ccNotificacoesLista" class="cc-list"><div class="bi-vazio">Carregando notificações...</div></div></section>
-          <section class="ap-chart-card pmesp-escala-card" id="pmespEscalaCard" style="margin:18px 0"><div class="ap-chart-head"><div><h3>ESCALA DE SERVIÇO</h3><small id="pmespEscalaData">Escala prevista para hoje</small></div><span class="pm-badge">EFETIVO ESCALADO</span></div><div class="pmesp-escala-resumo"><div class="pmesp-escala-numero"><strong id="pmespEscalaViaturas">0</strong><span>VIATURAS ESCALADAS</span></div><div class="pmesp-escala-numero"><strong id="pmespEscalaPoliciais">0</strong><span>POLICIAIS ESCALADOS</span></div></div><div id="pmespEscalaLista" class="pmesp-escala-lista"><div class="bi-vazio">Carregando escala...</div></div></section>
           <section class="pmesp-dashboard-kpis" aria-label="Indicadores operacionais consolidados">
             <div class="pmesp-kpi"><small>ITENS APREENDIDOS</small><strong id="pmespKpiItens">0</strong><span>Quantidade total registrada</span></div>
             <div class="pmesp-kpi"><small>PESSOAS APREENDIDAS</small><strong id="pmespKpiPresos">0</strong><span>Conforme os RSOs</span></div>
@@ -1463,6 +1462,10 @@
           <div class="pmesp-graficos-grid">
             <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>APREENSÕES POR CATEGORIA</h3><small>Consolidação dos itens informados nos RSOs</small></div></div><div id="pmespGraficoCategorias" class="ap-chart-bars" aria-label="Gráfico de apreensões por categoria"></div></section>
             <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>PESSOAS APREENDIDAS E CONDUZIDAS</h3><small>Comparativo dos totais registrados</small></div></div><div id="pmespGraficoPessoas" class="ap-chart-bars" aria-label="Gráfico de pessoas apreendidas e conduzidas"></div></section>
+          </div>
+          <div class="pmesp-graficos-grid pmesp-paineis-apoio">
+          <section class="ap-chart-card pmesp-escala-card" id="pmespEscalaCard" style="margin:18px 0"><div class="ap-chart-head"><div><h3>ESCALA DE SERVIÇO</h3><small id="pmespEscalaData">Escala prevista para hoje</small></div><span class="pm-badge">EFETIVO ESCALADO</span></div><div class="pmesp-escala-resumo"><div class="pmesp-escala-numero"><strong id="pmespEscalaViaturas">0</strong><span>VIATURAS ESCALADAS</span></div><div class="pmesp-escala-numero"><strong id="pmespEscalaPoliciais">0</strong><span>POLICIAIS ESCALADOS</span></div></div><div id="pmespEscalaLista" class="pmesp-escala-lista"><div class="bi-vazio">Carregando escala...</div></div></section>
+          <section class="cc-panel" id="ccNotificacoesPainel"><div class="ap-chart-head"><div><h3>CENTRAL DE NOTIFICAÇÕES</h3><small>Ordens de Serviço, operações, comunicados, cursos e atualizações</small></div><button class="bi-botao secundario" id="ccAtualizarNotificacoes" type="button">ATUALIZAR</button></div><div id="ccNotificacoesLista" class="cc-list"><div class="bi-vazio">Carregando notificações...</div></div></section>
           </div>
           <div class="pm-layout" style="margin-top:18px">
             <section class="ap-chart-card"><div class="ap-chart-head"><div><h3>OFÍCIOS RECENTES</h3><small>Últimos 5 lançados · histórico completo em Ofícios</small></div><span class="pm-badge">DOCUMENTOS</span></div><div id="pmespOficiosRecentes"><div class="bi-vazio">Carregando ofícios...</div></div></section>
