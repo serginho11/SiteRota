@@ -1486,7 +1486,7 @@
         </section>
 
         <section id="paginaCentralComando" data-page-view hidden><div class="pm-page-heading"><div><div class="bi-breadcrumb">ROTA › COMANDO</div><h1>CENTRAL DE COMANDO ROTA</h1><p class="pm-muted">Visão consolidada do efetivo, operações, serviço e logística do batalhão.</p></div><span class="pm-badge">COMANDO</span></div><div class="cc-grid"><article class="cc-card"><small>EFETIVO CADASTRADO</small><strong id="ccEfetivo">—</strong><span class="cc-muted">Registros ativos</span></article><article class="cc-card"><small>VIATURAS CADASTRADAS</small><strong id="ccViaturas">—</strong><span class="cc-muted">Controle P4</span></article><article class="cc-card"><small>OPERAÇÕES</small><strong id="ccOperacoes">—</strong><span class="cc-muted">Registros no P3</span></article><article class="cc-card"><small>ORDENS DE SERVIÇO</small><strong id="ccOS">—</strong><span class="cc-muted">Registros no P3</span></article><article class="cc-card"><small>RSOs</small><strong id="ccRSO">—</strong><span class="cc-muted">Relatórios registrados</span></article><article class="cc-card"><small>PENDÊNCIAS P4</small><strong id="ccPendencias">—</strong><span class="cc-muted">Retiradas aguardando autorização</span></article></div><div class="cc-panel"><div class="ap-chart-head"><div><h3>ACESSO RÁPIDO</h3><small>Atalhos para os módulos de gestão</small></div></div><div class="cc-actions"><button class="bi-botao secundario" data-cc-go="paginaOperacoes">OPERAÇÕES</button><button class="bi-botao secundario" data-cc-go="paginaOrdemServico">ORDENS DE SERVIÇO</button><button class="bi-botao secundario" data-cc-go="paginaHistoricoOperacoes">HISTÓRICO</button><button class="bi-botao secundario" data-cc-go="paginaControleViaturas">VIATURAS</button><button class="bi-botao secundario" data-cc-go="paginaControleEquipamentos">EQUIPAMENTOS</button></div></div><div class="cc-panel"><div class="ap-chart-head"><div><h3>ATIVIDADE RECENTE</h3><small>Eventos recentes registrados no portal</small></div></div><div id="ccAtividadeRecente" class="cc-list"><div class="bi-vazio">Carregando...</div></div></div></section>
-        <section id="paginaAuditoriaGeral" data-page-view hidden><div class="pm-page-heading"><div><div class="bi-breadcrumb">ADMINISTRAÇÃO › SEGURANÇA</div><h1> AUDITORIA GERAL</h1><p class="pm-muted">Consulta restrita ao Administrador Geral. Registro de criação, edição e exclusão de dados.</p></div><span class="pm-badge">ADMINISTRADOR</span></div><div class="cc-panel"><div class="cc-actions"><input id="ccAuditoriaBusca" class="bi-busca" type="search" placeholder="Buscar usuário, módulo ou ação"><button id="ccAuditoriaAtualizar" class="bi-botao" type="button">ATUALIZAR</button></div><div id="ccAuditoriaLista" class="cc-list"><div class="bi-vazio">Carregando auditoria...</div></div></div></section>
+        <section id="paginaAuditoriaGeral" data-page-view hidden><div class="pm-page-heading"><div><div class="bi-breadcrumb">ADMINISTRAÇÃO › SEGURANÇA</div><h1> AUDITORIA GERAL</h1><p class="pm-muted">Consulta restrita ao Administrador Geral. Registro de criação, edição e exclusão de dados.</p></div><span class="pm-badge">ADMINISTRADOR</span></div><div class="cc-panel"><div class="cc-actions"><input id="ccAuditoriaBusca" class="bi-busca" type="search" placeholder="Buscar usuário, módulo, ação ou resumo"><select id="ccAuditoriaAcao" aria-label="Filtrar ação"><option value="">Todas as ações</option><option value="insert">Criação</option><option value="update">Edição</option><option value="delete">Exclusão</option></select><select id="ccAuditoriaTabela" aria-label="Filtrar setor"><option value="">Todos os módulos</option></select><button id="ccAuditoriaAtualizar" class="bi-botao" type="button">PESQUISAR</button></div><div id="ccAuditoriaLista" class="cc-list"><div class="bi-vazio">Carregando auditoria...</div></div><div class="cc-actions" style="justify-content:space-between;align-items:center;margin-top:14px"><small id="ccAuditoriaResumo" class="cc-muted">Página 1</small><div class="cc-actions"><button id="ccAuditoriaAnterior" class="bi-botao secundario" type="button" disabled>ANTERIOR</button><button id="ccAuditoriaProxima" class="bi-botao secundario" type="button" disabled>PRÓXIMA</button></div></div></div></section>
         <section id="paginaRSO" data-page-view hidden>
           <div id="paginaRSOConteudo">
                       <div id="pmRsoLista">
@@ -4464,8 +4464,53 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-p2-open]")
     async function ccCarregarCentral(){if(!ccPodeComando())return;const jobs=[["ccEfetivo",()=>ccContar("registro_efetivo","status","ativo")],["ccViaturas",()=>ccContar("p4_viaturas")],["ccOperacoes",()=>ccContar("p3_planejamento_registros","tipo","operacao")],["ccOS",()=>ccContar("p3_planejamento_registros","tipo","os")],["ccRSO",()=>ccContar("rsos")],["ccPendencias",()=>ccContar("p4_movimentacoes","status","aguardando_autorizacao")]];await Promise.all(jobs.map(async([id,fn])=>{try{const n=await fn(),e=document.getElementById(id);if(e)e.textContent=n.toLocaleString("pt-BR");}catch(err){const e=document.getElementById(id);if(e)e.textContent="—";console.warn("Central:",id,err.message);}}));await ccCarregarNotificacoes(true);}
     async function ccCarregarNotificacoes(paraCentral=false){const alvo=document.getElementById("ccNotificacoesLista");if(!alvo)return;const {data,error}=await supabaseClient.from("notificacoes_portal").select("id,titulo,descricao,modulo,destino,created_at,ator_nome").order("created_at",{ascending:false}).limit(30);if(error){alvo.innerHTML='<div class="bi-vazio">Notificações indisponíveis. Execute a migração da Central no Supabase.</div>';return;}const itens=data||[];alvo.innerHTML=itens.length?itens.map(n=>'<article class="cc-item"><div><strong>'+escapeHTML(n.titulo||"Atualização no portal")+'</strong><div class="cc-muted">'+escapeHTML(n.descricao||"")+'</div><small class="cc-muted">'+escapeHTML(n.modulo||"Portal")+' · '+escapeHTML(n.ator_nome||"Sistema")+' · '+new Date(n.created_at).toLocaleString("pt-BR")+'</small></div><button class="bi-botao secundario" type="button" data-cc-destino="'+escapeHTML(n.destino||"")+'">ABRIR</button></article>').join(""):'<div class="bi-vazio">Nenhuma notificação registrada.</div>';const rec=document.getElementById("ccAtividadeRecente");if(rec&&paraCentral)rec.innerHTML=itens.slice(0,8).map(n=>'<article class="cc-item"><div><strong>'+escapeHTML(n.titulo||"Atualização")+'</strong><div class="cc-muted">'+escapeHTML(n.modulo||"Portal")+' · '+new Date(n.created_at).toLocaleString("pt-BR")+'</div></div></article>').join("")||'<div class="bi-vazio">Sem atividade recente.</div>';}
     document.getElementById("ccAtualizarNotificacoes")?.addEventListener("click",()=>ccCarregarNotificacoes());document.addEventListener("click",e=>{const b=e.target.closest("[data-cc-destino]");if(!b)return;const d=b.dataset.ccDestino,map={"paginaOrdemServico":"ordem-servico","paginaOperacoes":"operacoes","paginaComunicados":"comunicados","paginaGabineteInstrucao":"gabinete-instrucao","paginaBoletins":"boletim-interno","paginaRSO":"rso","paginaControleEquipamentos":"controle-equipamentos","paginaOficios":"oficios","paginaBOPM":"bopm"};if(map[d])mostrarPagina(d,document.querySelector('[data-pagina="'+map[d]+'"]'));else mostrarPagina("painelInicio");});
-    async function ccCarregarAuditoria(){const alvo=document.getElementById("ccAuditoriaLista");if(!alvo||!usuarioDemo?.isAdmin)return;const {data,error}=await supabaseClient.from("auditoria_geral").select("id,acao,tabela,registro_id,ator_nome,ator_email,created_at,resumo").order("created_at",{ascending:false}).limit(250);if(error){alvo.innerHTML='<div class="bi-vazio">Auditoria indisponível. Execute a migração correspondente no Supabase.</div>';return;}const termo=ccNormalizar(document.getElementById("ccAuditoriaBusca")?.value||""),rows=(data||[]).filter(x=>ccNormalizar([x.acao,x.tabela,x.ator_nome,x.ator_email,x.resumo].join(" ")).includes(termo));alvo.innerHTML=rows.length?rows.map(x=>'<article class="cc-item"><div><strong>'+escapeHTML(x.acao.toUpperCase())+' · '+escapeHTML(x.tabela)+'</strong><div class="cc-muted">'+escapeHTML(x.resumo||"Registro alterado")+'</div><small class="cc-muted">Responsável: '+escapeHTML(x.ator_nome||x.ator_email||"Conta não identificada")+' · '+new Date(x.created_at).toLocaleString("pt-BR")+' · ID: '+escapeHTML(x.registro_id||"—")+'</small></div></article>').join(""):'<div class="bi-vazio">Nenhum evento encontrado.</div>';}
-    document.getElementById("ccAuditoriaAtualizar")?.addEventListener("click",ccCarregarAuditoria);document.getElementById("ccAuditoriaBusca")?.addEventListener("input",ccCarregarAuditoria);
+    let ccAuditoriaPagina=0,ccAuditoriaTotal=0,ccAuditoriaPorPagina=50;
+    async function ccCarregarAuditoria(){
+      const alvo=document.getElementById("ccAuditoriaLista");
+      if(!alvo||!usuarioDemo?.isAdmin)return;
+      alvo.innerHTML='<div class="bi-vazio">Consultando registros...</div>';
+      const termo=(document.getElementById("ccAuditoriaBusca")?.value||"").trim().replace(/[,%()]/g," ").replace(/\s+/g," ").slice(0,80);
+      const acao=document.getElementById("ccAuditoriaAcao")?.value||"";
+      const tabela=document.getElementById("ccAuditoriaTabela")?.value||"";
+      try{
+        let q=supabaseClient.from("auditoria_geral")
+          .select("id,acao,tabela,registro_id,ator_nome,ator_email,created_at,resumo",{count:"exact"})
+          .order("created_at",{ascending:false});
+        if(acao)q=q.eq("acao",acao);
+        if(tabela)q=q.eq("tabela",tabela);
+        if(termo)q=q.or("ator_nome.ilike.%"+termo+"%,ator_email.ilike.%"+termo+"%,tabela.ilike.%"+termo+"%,acao.ilike.%"+termo+"%,resumo.ilike.%"+termo+"%");
+        const inicio=ccAuditoriaPagina*ccAuditoriaPorPagina;
+        const {data,error,count}=await q.range(inicio,inicio+ccAuditoriaPorPagina-1);
+        if(error)throw error;
+        ccAuditoriaTotal=count||0;
+        const itens=data||[];
+        if(!itens.length){alvo.innerHTML='<div class="bi-vazio">Nenhum evento encontrado para os filtros informados.</div>';}
+        else alvo.innerHTML=itens.map(x=>'<article class="cc-item"><div><strong>'+escapeHTML(String(x.acao||"").toUpperCase())+' · '+escapeHTML(x.tabela||"")+'</strong><div class="cc-muted">'+escapeHTML(x.resumo||"Registro alterado")+'</div><small class="cc-muted">Responsável: '+escapeHTML(x.ator_nome||x.ator_email||"Conta não identificada")+' · '+new Date(x.created_at).toLocaleString("pt-BR")+' · ID: '+escapeHTML(x.registro_id||"—")+'</small></div></article>').join("");
+        const totalPaginas=Math.max(1,Math.ceil(ccAuditoriaTotal/ccAuditoriaPorPagina));
+        const resumo=document.getElementById("ccAuditoriaResumo");
+        if(resumo)resumo.textContent="Página "+(ccAuditoriaPagina+1)+" de "+totalPaginas+" · "+ccAuditoriaTotal.toLocaleString("pt-BR")+" evento(s)";
+        const ant=document.getElementById("ccAuditoriaAnterior"),prox=document.getElementById("ccAuditoriaProxima");
+        if(ant)ant.disabled=ccAuditoriaPagina===0;
+        if(prox)prox.disabled=ccAuditoriaPagina+1>=totalPaginas;
+      }catch(error){console.error("Auditoria Geral:",error);alvo.innerHTML='<div class="bi-vazio">Não foi possível consultar a auditoria. Confira a migração e as permissões no Supabase.</div>';}
+    }
+    async function ccPrepararFiltroAuditoria(){
+      const sel=document.getElementById("ccAuditoriaTabela");if(!sel)return;
+      try{
+        const {data,error}=await supabaseClient.from("auditoria_geral").select("tabela").order("tabela");
+        if(error)throw error;
+        const atual=sel.value,nomes=[...new Set((data||[]).map(x=>x.tabela).filter(Boolean))].sort();
+        sel.innerHTML='<option value="">Todos os módulos</option>'+nomes.map(n=>'<option value="'+escapeHTML(n)+'">'+escapeHTML(n)+'</option>').join("");
+        sel.value=atual;
+      }catch(error){console.warn("Filtro de auditoria:",error);}
+    }
+    document.getElementById("ccAuditoriaAtualizar")?.addEventListener("click",()=>{ccAuditoriaPagina=0;ccCarregarAuditoria();});
+    document.getElementById("ccAuditoriaBusca")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();ccAuditoriaPagina=0;ccCarregarAuditoria();}});
+    document.getElementById("ccAuditoriaAcao")?.addEventListener("change",()=>{ccAuditoriaPagina=0;ccCarregarAuditoria();});
+    document.getElementById("ccAuditoriaTabela")?.addEventListener("change",()=>{ccAuditoriaPagina=0;ccCarregarAuditoria();});
+    document.getElementById("ccAuditoriaAnterior")?.addEventListener("click",()=>{if(ccAuditoriaPagina>0){ccAuditoriaPagina--;ccCarregarAuditoria();}});
+    document.getElementById("ccAuditoriaProxima")?.addEventListener("click",()=>{if((ccAuditoriaPagina+1)*ccAuditoriaPorPagina<ccAuditoriaTotal){ccAuditoriaPagina++;ccCarregarAuditoria();}});
+    
 
 </script>
 </body>
