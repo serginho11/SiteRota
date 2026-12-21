@@ -2539,6 +2539,7 @@ Comando de Policiamento de Choque
     const pmRsoStorageKey="rota_demo_rsos_v1";
     const pmRsoForm=document.getElementById("pmFormRso");
     let pmRsosCarregados=false;
+    let pmRsosPromise=null;
     let pmRsosMemoria=[];
     function pmLerRsos(){return pmRsosMemoria;}
     function pmSalvarRsos(lista){pmRsosMemoria=Array.isArray(lista)?lista:[];}
@@ -2561,13 +2562,18 @@ Comando de Policiamento de Choque
       };
     }
     async function pmCarregarRsos() {
-      const { data, error } = await supabaseClient.from("rsos").select("*").order("data_operacao", {ascending:false}).order("created_at", {ascending:false});
-      if (error) throw error;
-      const lista = (data || []).map(pmRsoDoBanco);
-      pmSalvarRsos(lista);
-      pmRsosCarregados = true;
-      pmRenderRsos();
-      return lista;
+      // Evita duas consultas completas simultâneas quando login e abertura do painel coincidem.
+      if(pmRsosPromise)return pmRsosPromise;
+      pmRsosPromise=(async()=>{
+        const { data, error } = await supabaseClient.from("rsos").select("*").order("data_operacao", {ascending:false}).order("created_at", {ascending:false});
+        if (error) throw error;
+        const lista = (data || []).map(pmRsoDoBanco);
+        pmSalvarRsos(lista);
+        pmRsosCarregados = true;
+        pmRenderRsos();
+        return lista;
+      })();
+      try{return await pmRsosPromise;}finally{pmRsosPromise=null;}
     }
     async function pmSalvarRsoBanco(rso) {
       const row = {
