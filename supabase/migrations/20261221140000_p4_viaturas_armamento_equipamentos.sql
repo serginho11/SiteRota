@@ -86,6 +86,15 @@ create table if not exists public.p4_movimentacoes (
   constraint p4_movimentacao_saldo_valido check (quantidade_devolvida + quantidade_perdida <= quantidade_retirada)
 );
 
+create table if not exists public.p4_devolucoes (
+  id uuid primary key default gen_random_uuid(),
+  movimentacao_id uuid not null references public.p4_movimentacoes(id) on delete restrict,
+  policial_id uuid not null references auth.users(id) on delete restrict,
+  policial_nome text not null,
+  quantidade integer not null check (quantidade > 0),
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.p4_ocorrencias_perda (
   id uuid primary key default gen_random_uuid(),
   movimentacao_id uuid not null references public.p4_movimentacoes(id) on delete restrict,
@@ -166,6 +175,14 @@ create policy p4_mov_update on public.p4_movimentacoes for update to authenticat
 using (policial_id = auth.uid() or public.p4_usuario_autorizado())
 with check (policial_id = auth.uid() or public.p4_usuario_autorizado());
 
+alter table public.p4_devolucoes enable row level security;
+drop policy if exists p4_devolucoes_select on public.p4_devolucoes;
+create policy p4_devolucoes_select on public.p4_devolucoes for select to authenticated
+using (policial_id = auth.uid() or public.p4_usuario_autorizado());
+drop policy if exists p4_devolucoes_insert on public.p4_devolucoes;
+create policy p4_devolucoes_insert on public.p4_devolucoes for insert to authenticated
+with check (policial_id = auth.uid());
+
 drop policy if exists p4_perdas_select on public.p4_ocorrencias_perda;
 create policy p4_perdas_select on public.p4_ocorrencias_perda for select to authenticated
 using (policial_id = auth.uid() or public.p4_usuario_autorizado());
@@ -183,4 +200,5 @@ grant select, insert on public.p4_viaturas_historico to authenticated;
 grant select, insert, update, delete on public.p4_itens_catalogo to authenticated;
 grant select, insert, update on public.p4_movimentacoes to authenticated;
 grant select, insert, update on public.p4_ocorrencias_perda to authenticated;
+grant select, insert on public.p4_devolucoes to authenticated;
 grant execute on function public.p4_usuario_autorizado() to authenticated;
