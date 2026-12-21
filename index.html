@@ -2678,7 +2678,7 @@ Comando de Policiamento de Choque
       const {data,error}=await supabaseClient.from("p3_planejamento_registros").select("id,vinculos").eq("tipo",tipo);if(error)throw error;if((data||[]).some(x=>x.vinculos?.os_id===os.id))return;
       const od=operacao?.dados||{},d=os.dados||{};
       const dados={nome:od.nome||"Registro de OS",data:d.data||od.data,equipe:d.equipes||od.equipe||"",area:od.area||"",resultado,observacoes:"Histórico gerado automaticamente a partir do resultado da Ordem de Serviço.",numero_os:d.numero||os.numero,status:"Concluída"};
-      const {error:ins}=await supabaseClient.from("p3_planejamento_registros").insert({tipo,dados,vinculos:{os_id:os.id,operacao_id:operacao?.id||null},autor_id:usuarioDemo.id,autor_nome:usuarioDemo.nome||"Policial"});if(ins)throw ins;
+      const {error:ins}=await supabaseClient.from("p3_planejamento_registros").insert({tipo,dados,operacao_id:operacao?.id||null,vinculos:{os_id:os.id,operacao_id:operacao?.id||null},autor_id:usuarioDemo.id,autor_nome:usuarioDemo.nome||"Policial"});if(ins)throw ins;
     }
     async function p3AtualizarRelatorioConsolidado(operacao,ordens){
       if(!operacao)return;
@@ -2688,7 +2688,7 @@ Comando de Policiamento de Choque
       const dados={data:operacao.dados?.data,categoria:"Operação",referencia:operacao.dados?.nome||"Operação",equipe:operacao.dados?.equipe||"",area:operacao.dados?.area||"",descricao:operacao.dados?.objetivos||"",resultado:resultado||"Nenhuma Ordem de Serviço vinculada.",status:"Relatório consolidado · "+status,ordens_total:vinculadas.length,ordens_concluidas:concluidas};
       const {data:relatorios,error}=await supabaseClient.from("p3_planejamento_registros").select("id,vinculos").eq("tipo","relatorio");if(error)throw error;
       const existente=(relatorios||[]).find(x=>x.vinculos?.operacao_id===operacao.id);
-      const payload={dados,vinculos:{operacao_id:operacao.id,mapa_forca_id:operacao.vinculos?.mapa_forca_id||null},autor_id:usuarioDemo.id,autor_nome:usuarioDemo.nome||"P3"};
+      const payload={dados,operacao_id:operacao.id,mapa_forca_id:operacao.vinculos?.mapa_forca_id||null,vinculos:{operacao_id:operacao.id,mapa_forca_id:operacao.vinculos?.mapa_forca_id||null},autor_id:usuarioDemo.id,autor_nome:usuarioDemo.nome||"P3"};
       const res=existente?await supabaseClient.from("p3_planejamento_registros").update(payload).eq("id",existente.id):await supabaseClient.from("p3_planejamento_registros").insert({tipo:"relatorio",...payload});
       if(res.error)throw res.error;
     }
@@ -2718,7 +2718,7 @@ Comando de Policiamento de Choque
         const dados=Object.fromEntries(new FormData(form).entries()),tipo=form.dataset.p3Form,vinculos={};
         if(tipo==="operacao"){dados.viaturas_ids=Array.from(form.querySelector('[name="viaturas_ids"]')?.selectedOptions||[]).map(x=>x.value);vinculos.mapa_forca_id=dados.mapa_forca_id||null;vinculos.viaturas_ids=dados.viaturas_ids;}
         if(tipo==="os"){vinculos.operacao_id=dados.operacao_id||null;const op=p3Cache.operacao.find(x=>x.id===dados.operacao_id);if(op){vinculos.mapa_forca_id=op.vinculos?.mapa_forca_id||null;vinculos.viaturas_ids=op.vinculos?.viaturas_ids||[];}}
-        const {error}=await supabaseClient.from("p3_planejamento_registros").insert({tipo,numero:null,dados,vinculos,autor_id:usuarioDemo.id,autor_nome:usuarioDemo.nome||"Policial"});if(error)throw error;
+        const registro={tipo,numero:null,dados,vinculos,autor_id:usuarioDemo.id,autor_nome:usuarioDemo.nome||"Policial"};if(tipo==="operacao")registro.mapa_forca_id=dados.mapa_forca_id||null;if(tipo==="os")registro.operacao_id=dados.operacao_id||null;const {error}=await supabaseClient.from("p3_planejamento_registros").insert(registro);if(error)throw error;
         form.reset();form.closest(".com-form").hidden=true;await p3Carregar(tipo);if(tipo==="operacao")await p3Carregar("os");alert("Registro salvo e vinculado ao planejamento operacional.");
       }catch(err){console.error(err);alert("Não foi possível salvar: "+(err.message||"verifique a migration e as permissões da P3."));}
       finally{btn.disabled=false;btn.textContent="SALVAR REGISTRO";}
