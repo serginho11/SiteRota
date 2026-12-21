@@ -1,3 +1,5 @@
+create extension if not exists pgcrypto;
+
 -- P5 | Mídia e Cobertura Institucional
 -- Mantém fotos_batalhao e o bucket fotos-batalhao já utilizados pela página inicial.
 -- Fotografias antigas são agrupadas em "Arquivo histórico", sem remover arquivos.
