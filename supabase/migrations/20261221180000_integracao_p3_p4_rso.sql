@@ -13,7 +13,10 @@ create index if not exists p3_registros_operacao_idx on public.p3_planejamento_r
 create index if not exists p3_registros_mapa_forca_idx on public.p3_planejamento_registros(mapa_forca_id);
 create unique index if not exists p3_registro_relacionado_os_uidx
   on public.p3_planejamento_registros(tipo,(vinculos->>'os_id'))
-  where tipo in ('historico','relatorio') and vinculos ? 'os_id';
+  where tipo='historico' and vinculos ? 'os_id';
+create unique index if not exists p3_relatorio_operacao_uidx
+  on public.p3_planejamento_registros(operacao_id)
+  where tipo='relatorio' and operacao_id is not null;
 
 alter table public.p3_planejamento_registros enable row level security;
 drop policy if exists "P3 registros leitura autenticados" on public.p3_planejamento_registros;
@@ -121,11 +124,11 @@ alter table public.rso_contadores enable row level security;
 revoke all on public.rso_contadores from anon,authenticated;
 
 insert into public.rso_contadores(ano,ultimo_numero)
-select (m[2])::integer,max((m[1])::bigint)
+select (mm.parts[2])::integer,max((mm.parts[1])::bigint)
 from public.rsos r
-cross join lateral regexp_match(coalesce(r.numero,''),'ROTA-([0-9]+)/([0-9]{4})') as m
-where m is not null
-group by (m[2])::integer
+cross join lateral (select regexp_match(coalesce(r.numero,''),'ROTA-([0-9]+)/([0-9]{4})') as parts) mm
+where mm.parts is not null
+group by (mm.parts[2])::integer
 on conflict(ano) do update
 set ultimo_numero=greatest(public.rso_contadores.ultimo_numero,excluded.ultimo_numero),updated_at=now();
 
