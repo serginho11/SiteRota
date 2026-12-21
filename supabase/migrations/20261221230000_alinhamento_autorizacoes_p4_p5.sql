@@ -34,7 +34,7 @@ end $$;
 -- Permite excluir o arquivo do Storage somente a quem pode gerenciar o acervo P5.
 drop policy if exists fotos_batalhao_storage_delete_p5 on storage.objects;
 create policy fotos_batalhao_storage_delete_p5
-on storage.objects for delete to authenticated
+on storage.objects as restrictive for delete to authenticated
 using (
   bucket_id = 'fotos-batalhao'
   and public.p5_usuario_autorizado()
