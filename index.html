@@ -4365,7 +4365,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-p2-open]")
         if(loss){
           const saldo=Number(loss.dataset.p4Balance),q=Number(prompt("Quantidade (saldo pendente: "+saldo+")",String(saldo)));if(!Number.isFinite(q)||q<=0||q>saldo)return;
           const mov=p4Movs.find(x=>x.id===loss.dataset.p4Loss);if(!mov)return;
-          const avaria=confirm("OK = AVARIA. Cancelar = PERDA / EXTRAVIO."),tipo=avaria?"avaria":"perda";
+          const tipoTexto=prompt("Tipo de ocorrência: digite AVARIA ou PERDA.","PERDA");if(!tipoTexto)return;const tipo=tipoTexto.trim().toLowerCase();if(!["avaria","perda"].includes(tipo)){alert("Informe AVARIA ou PERDA.");return;}const avaria=tipo==="avaria";
           const motivo=prompt("Motivo do registro:","Outro");if(!motivo)return;const descricao=prompt("Descreva o ocorrido:");if(!descricao)return;
           const {error}=await supabaseClient.from("p4_ocorrencias_perda").insert({movimentacao_id:mov.id,policial_id:usuarioDemo.id,policial_nome:usuarioDemo.nome,item_nome:mov.item_nome,quantidade:q,tipo,motivo,descricao,viatura_id:mov.viatura_id,equipe:mov.equipe,status:"pendente_analise"});if(error)throw error;
           const novoPerdido=Number(mov.quantidade_perdida||0)+(avaria?0:q),novoAvariado=Number(mov.quantidade_avariada||0)+(avaria?q:0),resto=Number(mov.quantidade_retirada)-Number(mov.quantidade_devolvida||0)-novoPerdido-novoAvariado;
