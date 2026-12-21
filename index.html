@@ -11,6 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700;900&display=swap" rel="stylesheet">
 
   <style>
+
+    .p5-acervo-topo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}.p5-acervo-topo>div{background:linear-gradient(135deg,#181818,#303030);border:1px solid #454545;border-radius:12px;padding:18px;color:#fff;display:flex;flex-direction:column;gap:4px}.p5-acervo-topo span{font-size:10px;letter-spacing:1.2px;color:#bbb;font-weight:800}.p5-acervo-topo strong{font-size:30px}.p5-acervo-topo small{color:#aaa}.p5-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}.p5-toolbar input,.p5-toolbar select{padding:11px 12px;border:1px solid #ccc;border-radius:7px;min-width:180px;flex:1;background:#fff;color:#222}.p5-form{background:#f5f5f5;border:1px solid #ddd;border-radius:12px;padding:18px;margin:14px 0;color:#222}.p5-form h3{font-size:17px;margin-bottom:14px}.p5-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.p5-form-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800}.p5-form-grid input,.p5-form-grid select,.p5-form-grid textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;background:#fff;color:#222;font:inherit}.p5-form-grid .p5-span{grid-column:1/-1}.p5-form-grid .p5-check{flex-direction:row;align-items:center}.p5-form-actions{display:flex;gap:8px;margin-top:14px}.p5-cancelar{border:1px solid #bbb;background:#fff;padding:10px 14px;border-radius:6px;font-weight:800;cursor:pointer}.p5-destaques{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:18px 0}.p5-destaque-card,.p5-album-card{background:#fff;border:1px solid #ddd;border-radius:12px;overflow:hidden;color:#222;box-shadow:0 4px 16px #0000000b}.p5-destaque-card img,.p5-album-card img{width:100%;height:190px;object-fit:cover;display:block}.p5-destaque-card div,.p5-album-card div{padding:13px}.p5-destaque-card small,.p5-album-card small{color:#777;font-size:11px}.p5-destaque-card h3,.p5-album-card h3{font-size:16px;margin:5px 0}.p5-albuns-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:18px 0}.p5-album-card{cursor:pointer;transition:transform .18s,box-shadow .18s}.p5-album-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px #0002}.p5-album-card .p5-album-meta{display:flex;justify-content:space-between;gap:8px;align-items:center}.p5-tag{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;color:#a51d2d}.p5-detalhe{background:#f7f7f7;color:#222;border:1px solid #ddd;border-radius:12px;padding:18px;margin:20px 0}.p5-detalhe-topo{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.p5-fotos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:16px}.p5-foto-item{position:relative;background:#fff;border:1px solid #ddd;border-radius:8px;overflow:hidden}.p5-foto-item img{width:100%;height:160px;object-fit:cover;display:block}.p5-foto-item p{padding:8px;font-size:12px}.p5-foto-item button{margin:0 8px 8px}.p5-detalhe-acoes{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.p5-detalhe-acoes input{max-width:100%;padding:9px;background:#fff;border:1px solid #ccc;border-radius:6px}.p5-autor{font-size:11px;color:#777;margin-top:6px}@media(max-width:650px){.p5-acervo-topo{grid-template-columns:1fr}.p5-form-grid{grid-template-columns:1fr}.p5-form-grid .p5-span{grid-column:auto}}
     .p4-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}.p4-toolbar .bi-busca{flex:1;min-width:180px}
     .p4-panel{background:#fff;color:#202020;border:1px solid #ddd;border-radius:10px;padding:18px;margin:16px 0;box-shadow:0 3px 12px #0000000a}
     .p4-panel h3{font-size:15px;font-weight:900;margin-bottom:14px;color:#202020}
@@ -1842,24 +1844,34 @@
           <div class="p4-panel"><h3>ANÁLISE DE OCORRÊNCIAS</h3><p class="pm-muted">Área de consulta e providências para responsáveis autorizados da P4 e administração.</p><div id="p4AnaliseLista"><div class="bi-vazio">Carregando...</div></div></div>
         </section>
         <section id="paginaFotos" data-page-view hidden>
-          <div class="bi-breadcrumb">P5 · CCOMSOC › FOTOS</div><h1 class="bi-titulo">FOTOS DO BATALHÃO</h1>
-          <p class="bi-descricao">Todos os policiais ativos podem adicionar imagens. A equipe P5 · CCOMSOC é responsável por remover fotos da galeria pública.</p>
-          <div class="foto-upload-box">
-            <label>Adicionar foto (todos os policiais ativos podem enviar · até 4 MB)
-              <input type="file" id="inputFotoBatalhao" accept="image/*">
-            </label>
-            <label>Legenda / título (opcional)
-              <input type="text" id="legendaFotoBatalhao" placeholder="Ex.: Guarnição em treinamento — Base Aguiar">
-            </label>
-            <button class="bi-botao" type="button" id="btnSalvarFoto" style="margin-top:12px">＋ Adicionar à galeria</button>
+          <div class="bi-breadcrumb">P5 · CCOMSOC › ACERVO INSTITUCIONAL</div>
+          <h1 class="bi-titulo">MÍDIA E COBERTURA INSTITUCIONAL</h1>
+          <p class="bi-descricao">Acervo visual e histórico oficial do 1º BPChq · ROTA. Organize fotografias por acontecimento, preserve os registros e destaque os principais momentos do batalhão.</p>
+          <div class="p5-acervo-topo">
+            <div><span>ACERVO HISTÓRICO</span><strong id="p5TotalAlbuns">0</strong><small>Álbuns publicados</small></div>
+            <div><span>REGISTRO FOTOGRÁFICO</span><strong id="p5TotalFotos">0</strong><small>Fotografias armazenadas</small></div>
+            <div><span>DESTAQUES</span><strong id="p5TotalDestaques">0</strong><small>Acontecimentos em evidência</small></div>
           </div>
-          <div class="bi-acoes" style="margin-top:0">
-            <span class="bi-contador">FOTOS<strong id="totalFotosBatalhao">0</strong></span>
+          <div class="p5-toolbar">
+            <input id="p5Busca" type="search" placeholder="Pesquisar evento, categoria ou data...">
+            <select id="p5FiltroCategoria"><option value="">Todas as categorias</option><option>Operação</option><option>Formatura</option><option>Treinamento</option><option>Evento do batalhão</option><option>Instrução</option><option>Institucional</option><option>Outros</option></select>
+            <button class="bi-botao" id="p5NovoAlbum" type="button">＋ Criar álbum</button>
           </div>
-          <div class="foto-admin-grid" id="listaFotosAdmin">
-            <div class="galeria-vazia" style="grid-column:1/-1;background:#151517;color:#aaa;border-color:#555">Nenhuma foto cadastrada. Selecione uma imagem acima.</div>
-          </div>
-          <p class="painel-nota" style="margin-top:20px">As imagens são armazenadas no Supabase Storage e ficam disponíveis para todos os usuários autorizados. Use apenas imagens autorizadas e sem dados sensíveis.</p>
+          <form id="p5FormAlbum" class="p5-form" hidden>
+            <h3 id="p5FormTitulo">Novo álbum institucional</h3>
+            <div class="p5-form-grid">
+              <label>Nome do acontecimento<input id="p5AlbumNome" required maxlength="120" placeholder="Ex.: Operação Impacto"></label>
+              <label>Categoria<select id="p5AlbumCategoria" required><option value="">Selecione</option><option>Operação</option><option>Formatura</option><option>Treinamento</option><option>Evento do batalhão</option><option>Instrução</option><option>Institucional</option><option>Outros</option></select></label>
+              <label>Data do acontecimento<input id="p5AlbumData" type="date" required></label>
+              <label class="p5-span">Descrição<textarea id="p5AlbumDescricao" rows="3" placeholder="Conte um pouco sobre o acontecimento..."></textarea></label>
+              <label class="p5-check"><input id="p5AlbumDestaque" type="checkbox"> Destacar este acontecimento na área institucional</label>
+            </div>
+            <div class="p5-form-actions"><button class="bi-botao" type="submit">Salvar álbum</button><button class="p5-cancelar" id="p5CancelarAlbum" type="button">Cancelar</button></div>
+          </form>
+          <div id="p5Destaques" class="p5-destaques"></div>
+          <div id="p5AlbunsGrid" class="p5-albuns-grid"><div class="bi-vazio">Carregando acervo...</div></div>
+          <div id="p5AlbumDetalhe" class="p5-detalhe" hidden></div>
+          <p class="painel-nota" style="margin-top:20px">As fotografias ficam armazenadas no Supabase Storage e os álbuns no banco de dados. Vídeos não são aceitos. A galeria pública da página inicial continua recebendo as fotografias publicadas, sem alteração no seu funcionamento.</p>
         </section>
         <section id="paginaComunicados" data-page-view hidden>
           <div class="bi-breadcrumb">P5 · CCOMSOC › COMUNICADOS</div><h1 class="bi-titulo">COMUNICADOS</h1>
@@ -3124,7 +3136,7 @@ Comando de Policiamento de Choque
         });
       }
       if (id === "paginaControleViaturas" || id === "paginaControleEquipamentos") p4CarregarTudo().catch(p4Aviso);
-      if (id === "paginaFotos") fotoCarregar().catch(error=>{console.error("Erro ao carregar fotos:",error);document.getElementById("listaFotosAdmin").innerHTML='<div class="galeria-vazia">Não foi possível carregar as fotos. Verifique o bucket e as permissões do Storage.</div>';});
+      if (id === "paginaFotos") p5CarregarTudo().catch(error=>{console.error("Erro ao carregar acervo P5:",error);document.getElementById("p5AlbunsGrid").innerHTML='<div class="bi-vazio">Não foi possível carregar o acervo. Execute a migration da P5 no Supabase.</div>';});
       if (id === "paginaComunicados") renderComunicadosAdmin();
       if (id === "paginaEstatisticas") carregarFormResultado();
       if (id === "paginaHierarquia") carregarHierarquia();
@@ -3529,9 +3541,9 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
     }
     async function fotoCarregar(){
       await fotoMigrarLegadas();
-      const {data,error}=await supabaseClient.from("fotos_batalhao").select("id,legenda,storage_path,publicado,enviado_por,created_at").eq("publicado",true).order("created_at",{ascending:false});
+      const {data,error}=await supabaseClient.from("fotos_batalhao").select("id,legenda,storage_path,publicado,enviado_por,created_at,album_id,destaque,ordem").eq("publicado",true).order("created_at",{ascending:false});
       if(error)throw error;
-      fotosMemoria=(data||[]).map(f=>({id:f.id,legenda:f.legenda||"",storage_path:f.storage_path,url:supabaseClient.storage.from(fotoBucket).getPublicUrl(f.storage_path).data.publicUrl,criadoEm:f.created_at}));
+      fotosMemoria=(data||[]).map(f=>({id:f.id,legenda:f.legenda||"",storage_path:f.storage_path,url:supabaseClient.storage.from(fotoBucket).getPublicUrl(f.storage_path).data.publicUrl,criadoEm:f.created_at,album_id:f.album_id,destaque:!!f.destaque,ordem:f.ordem||0}));
       renderFotosAdmin();renderGaleriaPublica();return fotosMemoria;
     }
     let fotoFundoIdx=0,fotoFundoTimer=null,fotoFundoCamadaAtiva="A",fotoFundoUrls=[];
@@ -3614,23 +3626,115 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
         }catch(error){console.error("Erro ao remover foto:",error);alert("Não foi possível remover a foto. "+(error.message||""));}
       }));
     }
-    document.getElementById("btnSalvarFoto").addEventListener("click",async()=>{
-      const input=document.getElementById("inputFotoBatalhao"),legenda=document.getElementById("legendaFotoBatalhao").value.trim(),arquivo=input.files&&input.files[0];
-      if(!usuarioDemo?.id){alert("Entre no portal para adicionar uma foto.");return;}
-      if(!arquivo){alert("Selecione uma imagem primeiro.");return;}
-      if(!["image/jpeg","image/png","image/webp","image/gif"].includes(arquivo.type)){alert("Formato não permitido. Envie JPG, PNG, WEBP ou GIF.");return;}
-      if(arquivo.size>4*1024*1024){alert("Imagem muito grande. Use arquivos de até 4 MB.");return;}
-      const nomeSeguro=arquivo.name.replace(/[^a-zA-Z0-9._-]/g,"_"),caminho=`${usuarioDemo.id}/${Date.now()}-${nomeSeguro}`;
-      const botao=document.getElementById("btnSalvarFoto");botao.disabled=true;botao.textContent="ENVIANDO...";
+    // ——— P5: Mídia e Cobertura Institucional (álbuns + fotos, sem vídeos).
+    let p5AlbunsMemoria=[],p5AlbumAberto=null,p5AlbumEdicao=null;
+    const p5NomeUsuario=()=>usuarioDemo?.nome||usuarioDemo?.nome_completo||usuarioDemo?.matricula||"Policial identificado pelo login";
+    const p5DataBR=v=>v?new Date(v+"T12:00:00").toLocaleDateString("pt-BR"):"Data não informada";
+    const p5Esc=v=>escapeHTML(String(v??""));
+    async function p5CarregarTudo(){
+      await fotoCarregar();
+      const {data,error}=await supabaseClient.from("p5_albuns").select("*").order("data_evento",{ascending:false}).order("created_at",{ascending:false});
+      if(error)throw error;p5AlbunsMemoria=data||[];
+      p5AtualizarResumo();p5RenderizarAlbuns();p5RenderizarDestaques();
+    }
+    function p5AtualizarResumo(){
+      const el=(id,v)=>{const n=document.getElementById(id);if(n)n.textContent=v;};
+      el("p5TotalAlbuns",p5AlbunsMemoria.length);el("p5TotalFotos",fotosMemoria.length);el("p5TotalDestaques",p5AlbunsMemoria.filter(a=>a.destaque).length);
+    }
+    function p5Capa(album){
+      const f=fotosMemoria.find(x=>x.id===album.capa_foto_id)||fotosMemoria.find(x=>x.album_id===album.id);
+      return f?.url||"";
+    }
+    function p5Card(album,destaque=false){
+      const url=p5Capa(album),n=fotosMemoria.filter(f=>f.album_id===album.id).length;
+      return '<article class="'+(destaque?'p5-destaque-card':'p5-album-card')+'" data-p5-abrir="'+p5Esc(album.id)+'">'+(url?'<img src="'+p5Esc(url)+'" alt="'+p5Esc(album.nome)+'" loading="lazy">':'<div style="height:190px;background:linear-gradient(135deg,#171717,#555);display:grid;place-items:center;color:#ddd;font-size:13px">ÁLBUM INSTITUCIONAL</div>')+'<div><span class="p5-tag">'+p5Esc(album.categoria)+'</span><h3>'+p5Esc(album.nome)+'</h3><div class="p5-album-meta"><small>'+p5DataBR(album.data_evento)+'</small><small>'+n+' foto(s)</small></div>'+(destaque?'<small>★ Acontecimento em destaque</small>':'')+'</div></article>';
+    }
+    function p5RenderizarDestaques(){
+      const alvo=document.getElementById("p5Destaques");if(!alvo)return;
+      const destaques=p5AlbunsMemoria.filter(a=>a.destaque).slice(0,3);
+      alvo.innerHTML=destaques.length?'<h2 style="grid-column:1/-1;font-size:16px">Acontecimentos em destaque</h2>'+destaques.map(a=>p5Card(a,true)).join(""):"";
+      p5VincularAbrir(alvo);
+    }
+    function p5RenderizarAlbuns(){
+      const alvo=document.getElementById("p5AlbunsGrid");if(!alvo)return;
+      const busca=(document.getElementById("p5Busca")?.value||"").toLowerCase().trim(),cat=document.getElementById("p5FiltroCategoria")?.value||"";
+      const filtrados=p5AlbunsMemoria.filter(a=>(!cat||a.categoria===cat)&&(!busca||[a.nome,a.categoria,a.descricao,a.data_evento].some(v=>String(v||"").toLowerCase().includes(busca))));
+      alvo.innerHTML=filtrados.length?filtrados.map(a=>p5Card(a)).join(""):'<div class="bi-vazio" style="grid-column:1/-1">Nenhum álbum encontrado. Crie um álbum para iniciar o acervo histórico.</div>';
+      p5VincularAbrir(alvo);
+    }
+    function p5VincularAbrir(alvo){alvo.querySelectorAll("[data-p5-abrir]").forEach(el=>el.addEventListener("click",()=>p5AbrirAlbum(el.dataset.p5Abrir)));}
+    async function p5AbrirAlbum(id){
+      const album=p5AlbunsMemoria.find(a=>a.id===id);if(!album)return;p5AlbumAberto=id;
+      const fotos=fotosMemoria.filter(f=>f.album_id===id),alvo=document.getElementById("p5AlbumDetalhe");
+      alvo.hidden=false;
+      const pode=usuarioPodeGerenciarFotos();
+      alvo.innerHTML='<div class="p5-detalhe-topo"><div><span class="p5-tag">'+p5Esc(album.categoria)+'</span><h2>'+p5Esc(album.nome)+'</h2><p>'+p5DataBR(album.data_evento)+' · Publicado por '+p5Esc(album.criado_por_nome||"Equipe institucional")+'</p><p style="margin-top:8px">'+p5Esc(album.descricao||"Sem descrição.")+'</p></div><button class="p5-cancelar" id="p5FecharDetalhe" type="button">Fechar álbum</button></div>'+
+      (pode?'<div class="p5-detalhe-acoes"><button class="bi-botao" id="p5EditarAlbum" type="button">Editar informações</button><label class="p5-cancelar">＋ Adicionar fotografias <input id="p5AdicionarFotos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></label></div>':'')+
+      '<div class="p5-fotos-grid">'+(fotos.length?fotos.map(f=>'<article class="p5-foto-item"><img src="'+p5Esc(f.url)+'" alt="'+p5Esc(f.legenda||album.nome)+'" loading="lazy"><p>'+p5Esc(f.legenda||"Registro fotográfico")+(f.destaque?' · ★ Destaque':'')+'</p>'+(pode?'<button class="p5-cancelar" data-p5-destacar="'+p5Esc(f.id)+'" type="button">'+(f.destaque?'Retirar destaque':'Destacar foto')+'</button> <button class="p5-cancelar" data-p5-remover="'+p5Esc(f.id)+'" type="button">Retirar</button>':'')+'</article>').join(""):'<div class="bi-vazio">Este álbum ainda não possui fotografias.</div>')+'</div>';
+      document.getElementById("p5FecharDetalhe").onclick=()=>{alvo.hidden=true;p5AlbumAberto=null;};
+      if(pode){
+        document.getElementById("p5EditarAlbum").onclick=()=>p5AbrirFormAlbum(album);
+        document.getElementById("p5AdicionarFotos").onchange=e=>p5EnviarFotos(album.id,e.target.files);
+        alvo.querySelectorAll("[data-p5-destacar]").forEach(btn=>btn.onclick=()=>p5AlternarDestaqueFoto(btn.dataset.p5Destacar));
+        alvo.querySelectorAll("[data-p5-remover]").forEach(btn=>btn.onclick=()=>p5RemoverFoto(btn.dataset.p5Remover));
+      }
+    }
+    function p5AbrirFormAlbum(album=null){
+      if(!usuarioPodeGerenciarFotos()){alert("A criação e edição de álbuns é exclusiva da equipe P5 · CCOMSOC.");return;}
+      p5AlbumEdicao=album?.id||null;const f=document.getElementById("p5FormAlbum");f.hidden=false;
+      document.getElementById("p5FormTitulo").textContent=album?"Editar álbum institucional":"Novo álbum institucional";
+      document.getElementById("p5AlbumNome").value=album?.nome||"";document.getElementById("p5AlbumCategoria").value=album?.categoria||"";
+      document.getElementById("p5AlbumData").value=album?.data_evento||new Date().toISOString().slice(0,10);
+      document.getElementById("p5AlbumDescricao").value=album?.descricao||"";document.getElementById("p5AlbumDestaque").checked=!!album?.destaque;
+      f.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    document.getElementById("p5NovoAlbum").addEventListener("click",()=>p5AbrirFormAlbum());
+    document.getElementById("p5CancelarAlbum").addEventListener("click",()=>{document.getElementById("p5FormAlbum").reset();document.getElementById("p5FormAlbum").hidden=true;p5AlbumEdicao=null;});
+    document.getElementById("p5FormAlbum").addEventListener("submit",async e=>{
+      e.preventDefault();if(!usuarioPodeGerenciarFotos()){alert("Somente P5 · CCOMSOC pode salvar álbuns.");return;}
+      const payload={nome:document.getElementById("p5AlbumNome").value.trim(),categoria:document.getElementById("p5AlbumCategoria").value,data_evento:document.getElementById("p5AlbumData").value,descricao:document.getElementById("p5AlbumDescricao").value.trim(),destaque:document.getElementById("p5AlbumDestaque").checked};
       try{
-        const {error:erroUpload}=await supabaseClient.storage.from(fotoBucket).upload(caminho,arquivo,{contentType:arquivo.type,upsert:false});if(erroUpload)throw erroUpload;
-        const {error}=await supabaseClient.from("fotos_batalhao").insert({legenda,storage_path:caminho,publicado:true,enviado_por:usuarioDemo.id});
-        if(error){await supabaseClient.storage.from(fotoBucket).remove([caminho]);throw error;}
-        input.value="";document.getElementById("legendaFotoBatalhao").value="";await fotoCarregar();alert("Foto enviada e publicada na galeria do 1º BPChq · ROTA.");
-      }catch(error){console.error("Erro ao enviar foto:",error);const detalhe=[error?.message,error?.details,error?.hint,error?.code].filter(Boolean).join(" · ");alert("Não foi possível enviar a foto. "+(detalhe||"Verifique as permissões do Supabase Storage e da tabela fotos_batalhao."));}
-      finally{botao.disabled=false;botao.textContent="＋ Adicionar à galeria";}
+        let resp;if(p5AlbumEdicao)resp=await supabaseClient.from("p5_albuns").update(payload).eq("id",p5AlbumEdicao);else resp=await supabaseClient.from("p5_albuns").insert({...payload,criado_por:usuarioDemo.id,criado_por_nome:p5NomeUsuario()});
+        if(resp.error)throw resp.error;document.getElementById("p5FormAlbum").reset();document.getElementById("p5FormAlbum").hidden=true;p5AlbumEdicao=null;await p5CarregarTudo();alert("Álbum salvo no acervo institucional.");
+      }catch(err){alert("Não foi possível salvar o álbum: "+(err.message||"Verifique a migration e as permissões da P5."));}
     });
-
+    async function p5EnviarFotos(albumId,arquivos){
+      if(!arquivos?.length)return;if(!usuarioDemo?.id){alert("Entre no portal para enviar fotografias.");return;}
+      const permitidos=["image/jpeg","image/png","image/webp","image/gif"];
+      try{
+        for(const arquivo of Array.from(arquivos)){
+          if(!permitidos.includes(arquivo.type))throw new Error("Somente JPG, PNG, WEBP ou GIF são aceitos. Vídeos não são permitidos.");
+          if(arquivo.size>4*1024*1024)throw new Error("Cada fotografia deve ter até 4 MB.");
+          const nome=arquivo.name.replace(/[^a-zA-Z0-9._-]/g,"_"),caminho=usuarioDemo.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+"-"+nome;
+          const up=await supabaseClient.storage.from(fotoBucket).upload(caminho,arquivo,{contentType:arquivo.type,upsert:false});if(up.error)throw up.error;
+          const ins=await supabaseClient.from("fotos_batalhao").insert({legenda:arquivo.name.replace(/\.[^.]+$/,""),storage_path:caminho,publicado:true,enviado_por:usuarioDemo.id,album_id:albumId});
+          if(ins.error){await supabaseClient.storage.from(fotoBucket).remove([caminho]);throw ins.error;}
+        }
+        await p5CarregarTudo();if(p5AlbumAberto)await p5AbrirAlbum(p5AlbumAberto);alert("Fotografias adicionadas ao álbum. Elas também continuam disponíveis na galeria da página inicial.");
+      }catch(err){alert("Falha ao enviar fotografias: "+(err.message||"erro desconhecido"));}
+    }
+    async function p5AlternarDestaqueFoto(id){
+      const foto=fotosMemoria.find(f=>f.id===id);if(!foto)return;
+      const {error}=await supabaseClient.from("fotos_batalhao").update({destaque:!foto.destaque}).eq("id",id);if(error){alert(error.message);return;}
+      await p5CarregarTudo();if(p5AlbumAberto)await p5AbrirAlbum(p5AlbumAberto);
+    }
+    async function p5RemoverFoto(id){
+      if(!usuarioPodeGerenciarFotos()||!confirm("Retirar esta fotografia do álbum e da galeria pública?"))return;
+      const foto=fotosMemoria.find(f=>f.id===id);if(!foto)return;
+      try{const {error}=await supabaseClient.from("fotos_batalhao").delete().eq("id",id);if(error)throw error;await supabaseClient.storage.from(fotoBucket).remove([foto.storage_path]);await p5CarregarTudo();if(p5AlbumAberto)await p5AbrirAlbum(p5AlbumAberto);}
+      catch(err){alert("Não foi possível retirar a fotografia: "+err.message);}
+    }
+    document.getElementById("p5Busca").addEventListener("input",p5RenderizarAlbuns);
+    document.getElementById("p5FiltroCategoria").addEventListener("change",p5RenderizarAlbuns);
+    // Mantém compatibilidade com imagens legadas: fotos sem álbum continuam na galeria pública.
+    document.getElementById("btnSalvarFoto")?.addEventListener("click",async()=>{
+      const input=document.getElementById("inputFotoBatalhao"),legenda=document.getElementById("legendaFotoBatalhao")?.value.trim()||"",arquivo=input?.files?.[0];
+      if(!arquivo)return;if(!usuarioDemo?.id){alert("Entre no portal para adicionar uma foto.");return;}
+      if(!["image/jpeg","image/png","image/webp","image/gif"].includes(arquivo.type)||arquivo.size>4*1024*1024){alert("Envie JPG, PNG, WEBP ou GIF de até 4 MB.");return;}
+      const caminho=usuarioDemo.id+"/"+Date.now()+"-"+arquivo.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      try{const up=await supabaseClient.storage.from(fotoBucket).upload(caminho,arquivo,{contentType:arquivo.type,upsert:false});if(up.error)throw up.error;const ins=await supabaseClient.from("fotos_batalhao").insert({legenda,storage_path:caminho,publicado:true,enviado_por:usuarioDemo.id});if(ins.error)throw ins.error;input.value="";await fotoCarregar();alert("Fotografia publicada.");}catch(err){alert("Não foi possível publicar: "+err.message);}
+    });
+    
     // ——— Mural interno de avisos do Painel PMSP ———
     let muralAvisosMemoria=[];
     async function muralCarregarAvisos(){
