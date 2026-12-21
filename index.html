@@ -2131,7 +2131,7 @@ Comando de Policiamento de Choque
         if(p1)p1.hidden=false;
         if(p3)p3.hidden=false;
         document.querySelectorAll('#menuGrupoP1 [data-pagina="hierarquia"],#menuGrupoP1 [data-pagina="registro-efetivo"],#menuGrupoP1 [data-pagina="transferencia"]').forEach(b=>b.hidden=!usuarioSalasAcesso.includes("P1"));
-        const mapa=document.querySelector('#menuGrupoP3 [data-pagina="mapa-forca"]');if(mapa)mapa.hidden=!usuarioSalasAcesso.includes("P3");
+        const p3Permitido=usuarioSalasAcesso.includes("P3");document.querySelectorAll('#menuGrupoP3 [data-pagina="mapa-forca"],#menuGrupoP3 [data-pagina="escala-servico"],#menuGrupoP3 [data-pagina="operacoes"],#menuGrupoP3 [data-pagina="ordem-servico"],#menuGrupoP3 [data-pagina="planejamento-operacional"],#menuGrupoP3 [data-pagina="relatorios-operacionais"],#menuGrupoP3 [data-pagina="historico-operacoes"]').forEach(b=>b.hidden=!p3Permitido);
       }
     }
 
