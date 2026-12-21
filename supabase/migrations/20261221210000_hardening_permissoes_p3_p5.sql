@@ -52,7 +52,7 @@ as $$
       select 1
       from public.profiles p
       where p.id = auth.uid()
-        and lower(coalesce(p.secao,'') || ' ' || coalesce(p.funcao,'')) ~
+        and lower(coalesce(to_jsonb(p)->>'secao','') || ' ' || coalesce(to_jsonb(p)->>'funcao','')) ~
           '(^|[^a-z0-9])(p5|ccomsoc|cco|msoc)([^a-z0-9]|$)'
     );
 $;
