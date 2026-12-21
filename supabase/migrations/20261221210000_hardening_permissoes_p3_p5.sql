@@ -55,7 +55,7 @@ as $$
         and lower(coalesce(to_jsonb(p)->>'secao','') || ' ' || coalesce(to_jsonb(p)->>'funcao','')) ~
           '(^|[^a-z0-9])(p5|ccomsoc|cco|msoc)([^a-z0-9]|$)'
     );
-$;
+$$;
 grant execute on function public.p5_usuario_autorizado() to authenticated;
 
 -- Álbuns: somente equipe autorizada controla criação, edição e exclusão.
