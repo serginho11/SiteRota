@@ -3635,6 +3635,7 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
       await fotoCarregar();
       const {data,error}=await supabaseClient.from("p5_albuns").select("*").order("data_evento",{ascending:false}).order("created_at",{ascending:false});
       if(error)throw error;p5AlbunsMemoria=data||[];
+      const arquivo=p5AlbunsMemoria.find(a=>a.categoria==="Arquivo histórico");if(arquivo){const {error:erroOrfas}=await supabaseClient.from("fotos_batalhao").update({album_id:arquivo.id}).is("album_id",null);if(erroOrfas)console.warn("Não foi possível agrupar fotos legadas:",erroOrfas.message);}
       p5AtualizarResumo();p5RenderizarAlbuns();p5RenderizarDestaques();
     }
     function p5AtualizarResumo(){
@@ -3643,7 +3644,7 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
     }
     function p5Capa(album){
       const f=fotosMemoria.find(x=>x.id===album.capa_foto_id)||fotosMemoria.find(x=>x.album_id===album.id);
-      return f?.url||"";
+      return album.cover_storage_path?supabaseClient.storage.from(fotoBucket).getPublicUrl(album.cover_storage_path).data.publicUrl:(f?.url||"");
     }
     function p5Card(album,destaque=false){
       const url=p5Capa(album),n=fotosMemoria.filter(f=>f.album_id===album.id).length;
@@ -3669,11 +3670,14 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
       alvo.hidden=false;
       const pode=usuarioPodeGerenciarFotos();
       alvo.innerHTML='<div class="p5-detalhe-topo"><div><span class="p5-tag">'+p5Esc(album.categoria)+'</span><h2>'+p5Esc(album.nome)+'</h2><p>'+p5DataBR(album.data_evento)+' · Publicado por '+p5Esc(album.criado_por_nome||"Equipe institucional")+'</p><p style="margin-top:8px">'+p5Esc(album.descricao||"Sem descrição.")+'</p></div><button class="p5-cancelar" id="p5FecharDetalhe" type="button">Fechar álbum</button></div>'+
-      (pode?'<div class="p5-detalhe-acoes"><button class="bi-botao" id="p5EditarAlbum" type="button">Editar informações</button><label class="p5-cancelar">＋ Adicionar fotografias <input id="p5AdicionarFotos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></label></div>':'')+
-      '<div class="p5-fotos-grid">'+(fotos.length?fotos.map(f=>'<article class="p5-foto-item"><img src="'+p5Esc(f.url)+'" alt="'+p5Esc(f.legenda||album.nome)+'" loading="lazy"><p>'+p5Esc(f.legenda||"Registro fotográfico")+(f.destaque?' · ★ Destaque':'')+'</p>'+(pode?'<button class="p5-cancelar" data-p5-destacar="'+p5Esc(f.id)+'" type="button">'+(f.destaque?'Retirar destaque':'Destacar foto')+'</button> <button class="p5-cancelar" data-p5-remover="'+p5Esc(f.id)+'" type="button">Retirar</button>':'')+'</article>').join(""):'<div class="bi-vazio">Este álbum ainda não possui fotografias.</div>')+'</div>';
+      (usuarioDemo?.id?'<div class="p5-detalhe-acoes">'+(pode?'<button class="bi-botao" id="p5EditarAlbum" type="button">Editar informações</button>':'')+'<label class="p5-cancelar">＋ Adicionar fotografias <input id="p5AdicionarFotos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden></label></div>':'')+
+      '<div class="p5-fotos-grid">'+(fotos.length?fotos.map(f=>'<article class="p5-foto-item"><img src="'+p5Esc(f.url)+'" alt="'+p5Esc(f.legenda||album.nome)+'" loading="lazy"><p>'+p5Esc(f.legenda||"Registro fotográfico")+(f.destaque?' · ★ Destaque':'')+'</p>'+(pode?'<button class="p5-cancelar" data-p5-capa="'+p5Esc(f.id)+'" type="button">Definir como capa</button> <button class="p5-cancelar" data-p5-destacar="'+p5Esc(f.id)+'" type="button">'+(f.destaque?'Retirar destaque':'Destacar foto')+'</button> <button class="p5-cancelar" data-p5-remover="'+p5Esc(f.id)+'" type="button">Retirar</button>':'')+'</article>').join(""):'<div class="bi-vazio">Este álbum ainda não possui fotografias.</div>')+'</div>';
       document.getElementById("p5FecharDetalhe").onclick=()=>{alvo.hidden=true;p5AlbumAberto=null;};
       if(pode){
         document.getElementById("p5EditarAlbum").onclick=()=>p5AbrirFormAlbum(album);
+        alvo.querySelectorAll("[data-p5-capa]").forEach(btn=>btn.onclick=()=>p5DefinirCapa(btn.dataset.p5Capa));
+      }
+      if(usuarioDemo?.id){
         document.getElementById("p5AdicionarFotos").onchange=e=>p5EnviarFotos(album.id,e.target.files);
         alvo.querySelectorAll("[data-p5-destacar]").forEach(btn=>btn.onclick=()=>p5AlternarDestaqueFoto(btn.dataset.p5Destacar));
         alvo.querySelectorAll("[data-p5-remover]").forEach(btn=>btn.onclick=()=>p5RemoverFoto(btn.dataset.p5Remover));
@@ -3713,6 +3717,7 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
         await p5CarregarTudo();if(p5AlbumAberto)await p5AbrirAlbum(p5AlbumAberto);alert("Fotografias adicionadas ao álbum. Elas também continuam disponíveis na galeria da página inicial.");
       }catch(err){alert("Falha ao enviar fotografias: "+(err.message||"erro desconhecido"));}
     }
+    async function p5DefinirCapa(id){const foto=fotosMemoria.find(f=>f.id===id);if(!foto||!p5AlbumAberto)return;const {error}=await supabaseClient.from("p5_albuns").update({cover_storage_path:foto.storage_path}).eq("id",p5AlbumAberto);if(error){alert(error.message);return;}await p5CarregarTudo();await p5AbrirAlbum(p5AlbumAberto);}
     async function p5AlternarDestaqueFoto(id){
       const foto=fotosMemoria.find(f=>f.id===id);if(!foto)return;
       const {error}=await supabaseClient.from("fotos_batalhao").update({destaque:!foto.destaque}).eq("id",id);if(error){alert(error.message);return;}
