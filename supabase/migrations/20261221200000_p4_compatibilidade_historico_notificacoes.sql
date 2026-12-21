@@ -14,7 +14,7 @@ alter table public.p4_movimentacoes
   drop constraint if exists p4_movimentacoes_status_check;
 alter table public.p4_movimentacoes
   add constraint p4_movimentacoes_status_check
-  check (status in ('aguardando_autorizacao','pendente','parcial','devolvido'));
+  check (status in ('aguardando_autorizacao','pendente','parcial','devolvido','baixado'));
 
 alter table public.p4_movimentacoes
   drop constraint if exists p4_movimentacao_saldo_valido;
@@ -94,9 +94,9 @@ begin
       v_titulo := 'Retirada autorizada pela P4';
       v_descricao := coalesce(new.item_nome,'Material') || ' · ' ||
         coalesce(new.policial_nome,'Policial') || '.';
-    elsif new.status in ('parcial','devolvido') then
+    elsif new.status in ('parcial','devolvido','baixado') then
       v_titulo := case when new.status = 'devolvido'
-        then 'Material devolvido' else 'Devolução parcial registrada' end;
+        then 'Material devolvido' when new.status = 'baixado' then 'Material baixado por perda/avaria' else 'Devolução parcial registrada' end;
       v_descricao := coalesce(new.item_nome,'Material') || ' · ' ||
         coalesce(new.policial_nome,'Policial') || '.';
     else
