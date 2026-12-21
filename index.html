@@ -2233,25 +2233,25 @@ Comando de Policiamento de Choque
       painelDemo.classList.add("aberto");
       try { await carregarPermissoesSalas(); }
       catch (permissaoErro) { console.warn("Não foi possível carregar as permissões das salas:",permissaoErro); ["P1","P2","P3","P4","P5"].forEach(sala=>{const menu=document.getElementById("menuGrupo"+sala);if(menu)menu.hidden=true;}); }
-      // Migrações antigas são auxiliares: uma falha nelas não pode impedir
-      // a abertura do painel nem a leitura dos RSOs já gravados no Supabase.
-      try {
-        await migrarDadosLocaisLegados();
-      } catch(error) {
-        console.error("Falha na migração de dados antigos (não bloqueante):",error);
-      }
-      try {
-        await pmMigrarRsosLocais();
-      } catch(error) {
-        console.error("Falha na migração de RSOs antigos (não bloqueante):",error);
-      }
-      try {
-        await pmCarregarRsos();
-      } catch(error) {
-        console.error("Falha ao consultar histórico de RSO no Supabase:",error);
-        const detalhe = error?.message || error?.details || error?.hint || "Erro sem detalhes retornados pelo Supabase.";
-        alert("O login foi realizado, mas a consulta do histórico de RSO falhou.\n\nDetalhe: " + detalhe);
-      }
+      // O painel já está aberto. Migrações antigas e histórico de RSO
+      // rodam em segundo plano para não prender a entrada do usuário.
+      Promise.allSettled([
+        migrarDadosLocaisLegados(),
+        pmMigrarRsosLocais()
+      ]).then(async resultados => {
+        resultados.forEach((r,i)=>{
+          if(r.status==="rejected")console.error(i===0?"Falha na migração de dados antigos (não bloqueante):":"Falha na migração de RSOs antigos (não bloqueante):",r.reason);
+        });
+        try {
+          await pmCarregarRsos();
+        } catch(error) {
+          console.error("Falha ao consultar histórico de RSO no Supabase:",error);
+          const detalhe=error?.message||error?.details||error?.hint||"Erro sem detalhes retornados pelo Supabase.";
+          const lista=document.getElementById("pmPainelListaRsos");
+          if(lista)lista.innerHTML='<tr><td colspan="6">Não foi possível carregar o histórico de RSO. Tente atualizar o painel.</td></tr>';
+          console.warn("Detalhe da consulta de RSO:",detalhe);
+        }
+      });
     }
 
     btnEntrarDiscord.addEventListener("click", async () => {
