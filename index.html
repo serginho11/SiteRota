@@ -2785,11 +2785,6 @@ Comando de Policiamento de Choque
       const [ano,mes,dia] = iso.split("-");
       return `${dia}/${mes}/${ano}`;
     }
-    function pmProximoNumero() {
-      const ano = new Date().getFullYear();
-      const maior = pmLerRsos().filter(r => r.ano === ano).reduce((n,r)=>Math.max(n,Number(r.sequencia)||0),0);
-      return { ano, sequencia: maior + 1, numero: `RSO-1BPCHQ-ROTA-${String(maior+1).padStart(3,"0")}/${ano}` };
-    }
     // Identificação automática dos itens informados no campo Ilícitos / Apreensões.
     const apCategorias = [
       {id:"drogas",label:"Drogas",keys:["cocaina","cocaína","maconha","crack","heroina","heroína","ecstasy","mdma","lsd"," lança","lanca","skank","haxixe","entorpecente","pino","bucha","papelote","tijolo de maconha"]},
