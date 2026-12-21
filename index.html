@@ -2578,6 +2578,11 @@ Comando de Policiamento de Choque
 
     const p3UiStyle=document.createElement("style");p3UiStyle.textContent=".p3-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 20px}.p3-form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.p3-lista{display:grid;gap:10px}.p3-item{border:1px solid #343a40;border-radius:10px;padding:14px;background:#111}.p3-item-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.p3-item h4{margin:0 0 6px}.p3-item small{color:#9da4ad}.p3-item p{white-space:pre-wrap;margin:8px 0 0;color:#ddd}.p3-vazio{padding:18px;color:#9da4ad;text-align:center}@media(max-width:600px){.p3-toolbar>.bi-botao{width:100%}}";document.head.appendChild(p3UiStyle);
     const p3Tipos=["escala","operacao","os","planejamento","relatorio","historico"];
+    async function p3NumeroProximo(tipo){const {data,error}=await supabaseClient.from("p3_planejamento_registros").select("numero").eq("tipo",tipo).order("numero",{ascending:false}).limit(1);if(error)throw error;return (Number(data&&data[0]&&data[0].numero)||0)+1;}
+    async function p3PrepararSeletores(form){
+      try{const pessoas=await rotaCarregarEfetivoAtivo();form.querySelectorAll('input[name="chefe"],input[name="motorista"],input[name="terceiro"],input[name="quarto"],input[name="responsavel"]').forEach(input=>{const sel=document.createElement("select");sel.name=input.name;sel.required=input.required;sel.innerHTML='<option value="">Selecione policial ativo</option>'+pessoas.map(p=>'<option value="'+p3Esc(p.nome)+'">'+p3Esc([p.patente,p.nome,p.companhia].filter(Boolean).join(" · "))+'</option>').join("");input.replaceWith(sel);});}catch(e){console.warn("Falha ao carregar efetivo ativo",e);}
+      try{const res=await supabaseClient.from("mapas_forca").select("id,data_operacao,area_patrulhamento,mapa_forca_viaturas(id,prefixo)").order("data_operacao",{ascending:false}).limit(100);if(!res.error){form.querySelectorAll('input[name="viatura_ref"]').forEach(input=>{const sel=document.createElement("select");sel.name=input.name;sel.innerHTML='<option value="">Selecione viatura do Mapa Força</option>';(res.data||[]).forEach(m=>(m.mapa_forca_viaturas||[]).forEach(v=>sel.insertAdjacentHTML("beforeend",'<option value="'+p3Esc(v.id)+'">'+p3Esc(m.data_operacao+" · "+m.area_patrulhamento+" · "+v.prefixo)+'</option>')));input.replaceWith(sel);});}}catch(e){console.warn("Falha ao carregar Mapa Força",e);}
+    }
     function p3Esc(v){return escapeHTML(String(v??""));}
     function p3Titulo(tipo,d){return ({escala:d.equipe+" · "+d.viatura,operacao:d.nome,os:d.numero+" · "+d.assunto,planejamento:d.area+" · "+d.periodo,relatorio:d.categoria+" · "+d.data,historico:d.nome})[tipo]||"Registro";}
     function p3Data(tipo,d){return d.data?pmDataBR(d.data):"Data não informada";}
@@ -2590,13 +2595,13 @@ Comando de Policiamento de Choque
       alvo.innerHTML=data.map(row=>{const d=row.dados||{};const linhas=Object.entries(d).filter(([k,v])=>v!==null&&v!==""&&v!==undefined).map(([k,v])=>'<p><strong>'+p3Esc(k.replace(/_/g," "))+'</strong>: '+p3Esc(v)+'</p>').join("");return '<article class="p3-item"><div class="p3-item-head"><div><h4>'+p3Esc(p3Titulo(tipo,d))+'</h4><small>'+p3Esc(p3Data(tipo,d))+' · Registrado por '+p3Esc(row.autor_nome||"Efetivo")+'</small></div><small>'+p3Esc(d.status||"")+'</small></div>'+linhas+'</article>';}).join("");
     }
     document.addEventListener("click",e=>{
-      const o=e.target.closest("[data-p3-open]");if(o){const t=o.dataset.p3Open;const b=document.getElementById("p3Box-"+t);b.hidden=!b.hidden;if(!b.hidden)b.scrollIntoView({behavior:"smooth",block:"start"});return;}
+      const o=e.target.closest("[data-p3-open]");if(o){const t=o.dataset.p3Open;const b=document.getElementById("p3Box-"+t);b.hidden=!b.hidden;if(!b.hidden){p3PrepararSeletores(b.querySelector("form"));b.scrollIntoView({behavior:"smooth",block:"start"});}return;}
       const c=e.target.closest("[data-p3-cancel]");if(c){const t=c.dataset.p3Cancel,box=document.getElementById("p3Box-"+t),f=box.querySelector("form");f.reset();box.hidden=true;return;}
       const u=e.target.closest("[data-p3-refresh]");if(u)p3Carregar(u.dataset.p3Refresh);
     });
     document.querySelectorAll("[data-p3-form]").forEach(form=>form.addEventListener("submit",async e=>{
       e.preventDefault();const btn=form.querySelector('[type="submit"]');btn.disabled=true;btn.textContent="SALVANDO...";
-      try{const dados=Object.fromEntries(new FormData(form).entries());const {error}=await supabaseClient.from("p3_planejamento_registros").insert({tipo:form.dataset.p3Form,dados,autor_id:usuarioDemo.id,autor_nome:usuarioDemo.nome||"Policial"});if(error)throw error;form.reset();form.closest(".com-form").hidden=true;await p3Carregar(form.dataset.p3Form);alert("Registro salvo com sucesso.");}
+      try{const dados=Object.fromEntries(new FormData(form).entries());const tipo=form.dataset.p3Form;const numero=await p3NumeroProximo(tipo);const {error}=await supabaseClient.from("p3_planejamento_registros").insert({tipo,numero,dados,autor_id:usuarioDemo.id,autor_nome:usuarioDemo.nome||"Policial",vinculos:{viatura_id:dados.viatura_ref||null}});if(error)throw error;form.reset();form.closest(".com-form").hidden=true;await p3Carregar(form.dataset.p3Form);alert("Registro salvo com sucesso.");}
       catch(err){console.error(err);alert("Não foi possível salvar: "+(err.message||"verifique a migration e as permissões da P3."));}
       finally{btn.disabled=false;btn.textContent="SALVAR REGISTRO";}
     }));
