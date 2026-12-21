@@ -6,6 +6,9 @@
 drop policy if exists "P3 registros insercao autenticados" on public.p3_planejamento_registros;
 drop policy if exists "P3 registros atualizacao autenticados" on public.p3_planejamento_registros;
 drop policy if exists "P3 registros exclusao autenticados" on public.p3_planejamento_registros;
+drop policy if exists "P3 registros insercao autorizados" on public.p3_planejamento_registros;
+drop policy if exists "P3 registros atualizacao autorizados" on public.p3_planejamento_registros;
+drop policy if exists "P3 registros exclusao autorizados" on public.p3_planejamento_registros;
 
 create policy "P3 registros insercao autorizados"
 on public.p3_planejamento_registros for insert to authenticated
