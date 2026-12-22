@@ -2236,10 +2236,10 @@ Comando de Policiamento de Choque
       if (postoPerfilEl) postoPerfilEl.textContent = `${posto} · Matrícula: ${perfil.matricula}`;
       fecharLogin();
       painelDemo.classList.add("aberto");
+      // A consulta do Painel Geral roda em paralelo à leitura das permissões dos menus.
+      pmespCarregarDocumentos();
       try { await carregarPermissoesSalas(); }
       catch (permissaoErro) { console.warn("Não foi possível carregar as permissões das salas:",permissaoErro); ["P1","P2","P3","P4","P5"].forEach(sala=>{const menu=document.getElementById("menuGrupo"+sala);if(menu)menu.hidden=true;}); }
-      // Carrega os documentos do painel geral assim que a sessão estiver pronta.
-      pmespCarregarDocumentos();
       // O painel já está aberto. Migrações antigas e histórico de RSO
       // rodam em segundo plano para não prender a entrada do usuário.
       Promise.allSettled([
@@ -3693,7 +3693,7 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
       const camadaA=document.getElementById("heroFundoA"),camadaB=document.getElementById("heroFundoB");if(!camadaA||!camadaB)return;
       fotoFundoUrls=obterImagensGaleriaParaFundo();if(fotoFundoTimer){clearInterval(fotoFundoTimer);fotoFundoTimer=null;}
       if(!fotoFundoUrls.length){camadaA.style.backgroundImage='url("hero.jpg")';camadaA.classList.add("ativo");camadaB.classList.remove("ativo");return;}
-      fotoFundoIdx=0;fotoFundoCamadaAtiva="A";camadaA.classList.add("ativo");camadaB.classList.remove("ativo");
+      fotoFundoIdx=0;fotoFundoCamadaAtiva="A";camadaA.style.backgroundImage='url("hero.jpg")';camadaA.classList.add("ativo");camadaB.classList.remove("ativo");
       const primeiraImagem=new Image();
       primeiraImagem.fetchPriority="high";
       primeiraImagem.onload=()=>{camadaA.style.backgroundImage=`url("${fotoFundoUrls[0]}")`;};
