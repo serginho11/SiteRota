@@ -2701,7 +2701,7 @@ Comando de Policiamento de Choque
           const opLink=tipo==="os"?(op?'<p><strong>Operação vinculada:</strong> '+p3Esc(op.dados?.nome||"Operação")+'</p>':'<p><strong>Operação:</strong> não vinculada</p>'):"";
           const mapa=tipo==="operacao"&&v.mapa_forca_id?'<p><strong>Mapa Força:</strong> '+p3Esc(p3MapasCache.find(m=>m.id===v.mapa_forca_id)?.area_patrulhamento||"Mapa vinculado")+' · '+p3Esc((v.viaturas_ids||[]).length)+' viatura(s)</p>':"";
           const acao=tipo==="os"?'<div class="p3-item-actions"><button type="button" data-p3-result="'+p3Esc(row.id)+'">'+(d.resultado?"ATUALIZAR RESULTADO":"REGISTRAR RESULTADO DA OS")+'</button></div>':"";
-          return '<article class="p3-item"><div class="p3-item-head"><div><h4>'+p3Esc(p3Titulo(tipo,d))+'</h4><small>'+p3Esc(p3Data(tipo,d))+' · Nº '+p3Esc(String(d.numero||row.numero||"—").padStart(5,"0"))+' · Registrado por '+p3Esc(row.autor_nome||"Efetivo")+'</small></div><small>'+p3Esc(d.status||"")+'</small></div>'+opLink+mapa+linhas+acao+'</article>';
+          return '<article class="p3-item"><div class="p3-item-head"><div><h4>'+p3Esc(p3Titulo(tipo,d))+'</h4><small>'+p3Esc(p3Data(tipo,d))+' · Nº '+p3Esc((d.numero||row.numero)?String(d.numero||row.numero).padStart(5,"0"):"—")+' · Registrado por '+p3Esc(row.autor_nome||"Efetivo")+'</small></div><small>'+p3Esc(d.status||"")+'</small></div>'+opLink+mapa+linhas+acao+'</article>';
         }).join("");
       }catch(error){console.error("P3 "+tipo,error);alvo.innerHTML='<div class="p3-vazio">Não foi possível carregar. Confira a migration e as permissões da P3 no Supabase.</div>';}
     }
