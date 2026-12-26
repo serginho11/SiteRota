@@ -4650,7 +4650,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-p2-open]")
 
     // Central de Comando, notificações e auditoria
     const ccNormalizar=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
-    function ccPodeComando(){const t=ccNormalizar([usuarioDemo?.posto,usuarioDemo?.funcao,usuarioDemo?.secao].join(" "));return !!usuarioDemo?.isAdmin||/comando aguiar|subcomando aguiar|subcomandante|cordop|coordenador operacional/.test(t);}
+    function ccPodeComando(){const t=ccNormalizar([usuarioDemo?.posto,usuarioDemo?.funcao,usuarioDemo?.secao].join(" "));return !!usuarioDemo?.isAdmin||usuarioConjuntosAcesso?.includes("Comandante")||usuarioConjuntosAcesso?.includes("Subcomandante")||/comando aguiar|subcomando aguiar|subcomandante|cordop|coordenador operacional/.test(t);}
     function ccAtualizarMenus(){const c=document.getElementById("ccAbrirCentral"),a=document.getElementById("ccAbrirAuditoria");if(c)c.hidden=!ccPodeComando();if(a)a.hidden=!usuarioDemo?.isAdmin;}
     document.getElementById("ccAbrirCentral")?.addEventListener("click",()=>mostrarPagina("paginaCentralComando"));document.getElementById("ccAbrirAuditoria")?.addEventListener("click",()=>mostrarPagina("paginaAuditoriaGeral"));document.getElementById("ccAbrirPendencias")?.addEventListener("click",()=>mostrarPagina("paginaCentralPendencias"));document.getElementById("ccAbrirRelatoriosGerenciais")?.addEventListener("click",()=>mostrarPagina("paginaRelatorioGerencial"));document.addEventListener("click",e=>{const b=e.target.closest("[data-cc-go]");if(b)mostrarPagina(b.dataset.ccGo);});
     let rgRegistros=[];
