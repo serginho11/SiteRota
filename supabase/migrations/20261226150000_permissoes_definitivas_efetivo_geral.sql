@@ -79,7 +79,7 @@ begin
   if v_funcoes like '%chefe de secao%' or v_funcoes like '%chefe de seção%' then
     insert into public.usuario_conjuntos_acesso values (p_user_id,'Chefe de Seções','registro_efetivo',now()) on conflict do nothing;
   end if;
-  if v_funcoes like '%comando aguiar%' or v_funcoes like '%comandante%' then
+  if v_funcoes like '%comando aguiar%' or (v_funcoes like '%comandante%' and v_funcoes not like '%subcomandante%') then
     insert into public.usuario_conjuntos_acesso values (p_user_id,'Comandante','registro_efetivo',now()) on conflict do nothing;
   end if;
   if v_funcoes like '%subcomando aguiar%' or v_funcoes like '%subcomandante%' then
@@ -96,7 +96,7 @@ begin
     if old.profile_id is not null then perform public.rota_sincronizar_conjuntos_usuario(old.profile_id); end if;
     return old;
   end if;
-  if new.profile_id is not null then perform public.rota_sincronizar_conjuntos_usuario(new.profile_id); end if;
+  if new.profile_id is not null then perform public.rota_sincronizar_conjuntos_usuario(new.profile_id); elsif new.discord_id is not null then perform public.rota_sincronizar_conjuntos_usuario((select id from public.profiles where discord_user_id=new.discord_id limit 1)); end if;
   return new;
 end;
 $$;
@@ -185,10 +185,12 @@ end $$;
 
 -- P3: leitura geral para autenticados; alterações operacionais apenas P3/Chefe/Admin.
 drop policy if exists rota_p3_escrita_definitiva on public.p3_planejamento_registros;
-create policy rota_p3_escrita_definitiva on public.p3_planejamento_registros
-as restrictive for all to authenticated
-using (auth.uid() is not null and (coalesce(public.usuario_admin(),false) or public.usuario_pode_acessar_sala('P3')))
-with check (auth.uid() is not null and (coalesce(public.usuario_admin(),false) or public.usuario_pode_acessar_sala('P3')));
+drop policy if exists rota_p3_insert_definitiva on public.p3_planejamento_registros;
+drop policy if exists rota_p3_update_definitiva on public.p3_planejamento_registros;
+drop policy if exists rota_p3_delete_definitiva on public.p3_planejamento_registros;
+create policy rota_p3_insert_definitiva on public.p3_planejamento_registros as restrictive for insert to authenticated with check (auth.uid() is not null and (coalesce(public.usuario_admin(),false) or public.usuario_pode_acessar_sala('P3')));
+create policy rota_p3_update_definitiva on public.p3_planejamento_registros as restrictive for update to authenticated using (auth.uid() is not null and (coalesce(public.usuario_admin(),false) or public.usuario_pode_acessar_sala('P3'))) with check (auth.uid() is not null and (coalesce(public.usuario_admin(),false) or public.usuario_pode_acessar_sala('P3')));
+create policy rota_p3_delete_definitiva on public.p3_planejamento_registros as restrictive for delete to authenticated using (auth.uid() is not null and (coalesce(public.usuario_admin(),false) or public.usuario_pode_acessar_sala('P3')));
 
 -- P4: consulta das viaturas, limites, histórico e catálogo para todos os autenticados;
 -- administração do material/viaturas somente P4/Chefe/Admin. A retirada/devolução individual
