@@ -3377,10 +3377,11 @@ document.getElementById("giForm").addEventListener("submit",async e=>{
     const r=await supabaseClient.from("instruction_courses").insert(p);
     if(r.error)throw r.error;
     form.reset();
-    await giCarregar();
     form.hidden=true;
     giStatusSalvarCurso("");
     alert("Curso cadastrado com sucesso!");
+    try{await giCarregar();}
+    catch(refreshError){console.error("Curso salvo, mas a listagem não atualizou:",refreshError);alert("O curso foi cadastrado com sucesso, mas não foi possível atualizar a listagem agora. Atualize a página para visualizar o curso.");}
   }catch(err){
     console.error("Gabinete de Instrução — salvar curso:",err);
     const motivo=err?.message||err?.details||"Erro desconhecido ao salvar no Supabase.";
