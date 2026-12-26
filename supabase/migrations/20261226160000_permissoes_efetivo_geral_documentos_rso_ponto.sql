@@ -75,7 +75,7 @@ end $$;
 
 -- Relatório de Patrulha: qualquer usuário pode registrar e consultar;
 -- somente o autor ou Administrador Geral pode editar/excluir o próprio registro.
-do $
+do $$
 begin
   if to_regclass('public.relatorios_patrulha') is not null then
     execute 'alter table public.relatorios_patrulha enable row level security';
@@ -89,7 +89,7 @@ begin
     execute 'create policy rota_relatorio_patrulha_exclusao on public.relatorios_patrulha for delete to authenticated using (registrado_por=auth.uid() or public.usuario_admin())';
     execute 'grant select, insert, update, delete on public.relatorios_patrulha to authenticated';
   end if;
-end $;
+end $$;
 
 -- Ponto: cada policial gerencia somente os próprios registros e pausas.
 do $$
