@@ -1401,7 +1401,6 @@
           <div class="menu-subitens">
             <button class="menu-subitem" type="button" data-pagina="hierarquia">Hierarquia</button>
             <button class="menu-subitem" type="button" data-pagina="registro-efetivo">Registro de Efetivo</button>
-            <button class="menu-subitem" type="button" data-pagina="transferencia">Transferência</button>
             <button class="menu-subitem" type="button" data-pagina="ausencia">Ausência</button>
              <button class="menu-subitem" type="button" data-pagina="controle-servico">Controle de Serviço</button>
           </div>
@@ -1721,11 +1720,6 @@
             <span class="bi-contador">FICHAS<strong id="reTotal">0</strong></span>
           </div>
           <div id="reLista"><div class="re-empty">Carregando registros do efetivo...</div></div>
-        </section>
-        <section id="paginaTransferencia" data-page-view hidden>
-          <div class="bi-breadcrumb">P1 · PESSOAL › TRANSFERÊNCIA</div><h1 class="bi-titulo">TRANSFERÊNCIA</h1>
-          <p class="bi-descricao">Área demonstrativa para solicitações e acompanhamento de transferências.</p>
-          <div class="modulo-placeholder"><h3>Transferência</h3>Espaço reservado para formulário de solicitação, origem, destino, justificativa e acompanhamento de status.</div>
         </section>
         <section id="paginaAusencia" data-page-view hidden>
           <div class="bi-breadcrumb">P1 · PESSOAL › AUSÊNCIA</div><h1 class="bi-titulo">AUSÊNCIA</h1>
@@ -2117,7 +2111,7 @@ Comando de Policiamento de Choque
     
     <h3 style="margin:18px 0 8px">HISTÓRICO FUNCIONAL</h3><div class="re-tabs" id="reHistoricoAbas"></div><div id="reHistoricoLista"></div></div></div>
   <div class="re-modal" id="reEventoModal" hidden><div class="re-modal-box" style="max-width:680px"><div class="re-modal-head"><h2>ADICIONAR AO HISTÓRICO</h2><button class="re-close" id="reFecharEvento" type="button">×</button></div>
-    <form id="reEventoForm"><div class="re-form-grid"><label>Tipo de registro<select id="reEventoTipo"><option value="Promocao">Promoção</option><option value="Transferencia">Transferência</option><option value="Curso">Curso concluído</option><option value="Medalha">Medalha / condecoração</option><option value="Disciplina">Registro disciplinar</option><option value="Anotacao">Anotação</option></select></label><label>Data *<input id="reEventoData" type="date" required></label><label class="wide">Título / identificação *<input id="reEventoTitulo" required placeholder="Ex.: Promoção a 2º Sargento / Curso POP"></label><div id="reEventoTransferenciaCampos" class="wide" hidden><label>Origem<input id="reEventoOrigem" placeholder="Batalhão / cidade de origem"></label><label>Destino<input id="reEventoDestino" placeholder="Batalhão / cidade de destino"></label></div><label class="wide">Detalhes<textarea id="reEventoDetalhes" placeholder="Informações complementares, instituição, resultado, motivo..."></textarea></label></div><div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR NO HISTÓRICO</button></div></form></div></div>
+    <form id="reEventoForm"><div class="re-form-grid"><label>Tipo de registro<select id="reEventoTipo"><option value="Promocao">Promoção</option><option value="Baixa">Baixa do efetivo</option><option value="Curso">Curso concluído</option><option value="Medalha">Medalha / condecoração</option><option value="Disciplina">Registro disciplinar</option><option value="Anotacao">Anotação</option></select></label><label>Data *<input id="reEventoData" type="date" required></label><label class="wide">Título / identificação *<input id="reEventoTitulo" required placeholder="Ex.: Promoção a 2º Sargento / Curso POP"></label><label class="wide">Detalhes<textarea id="reEventoDetalhes" placeholder="Informações complementares, instituição, resultado, motivo..."></textarea></label></div><div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR NO HISTÓRICO</button></div></form></div></div>
 
 <div class="rp-modal" id="rpDetalheModal" hidden><div class="rp-modal-box"><div class="re-modal-head"><div><h3>REGISTRO DE PONTO</h3><p id="rpDetalheStatus" class="re-help">Detalhes da jornada</p></div><button class="re-close" id="rpFecharDetalhe" type="button">×</button></div><div class="rp-detail-grid" id="rpDetalheDados"></div><h4 style="color:#fff;margin:16px 0 8px">PAUSAS E INTERVALOS</h4><div id="rpDetalhePausas" class="rp-lista"></div><div class="rp-acoes" style="margin-top:14px"><button class="rp-btn destaque" id="rpPausaDetalhe" type="button" hidden>REGISTRAR PAUSA</button><button class="rp-btn" id="rpCancelarDetalhe" type="button" hidden>CANCELAR PONTO</button><button class="rp-btn destaque" id="rpEncerrarDetalhe" type="button" hidden>ENCERRAR PONTO</button><button class="rp-btn" id="rpCorrigirPonto" type="button" hidden>CORRIGIR REGISTRO (P1)</button></div></div></div>
 <div class="rp-modal" id="rpCorrecaoModal" hidden><div class="rp-modal-box"><div class="re-modal-head"><h3>CORREÇÃO DE PONTO — P1</h3><button class="re-close" id="rpFecharCorrecao" type="button">×</button></div><form id="rpCorrecaoForm"><div class="re-form-grid"><label>Início<input type="datetime-local" id="rpCorrInicio" required></label><label>Encerramento<input type="datetime-local" id="rpCorrFim"></label><label class="wide">Motivo da correção<textarea id="rpCorrMotivo" required placeholder="Informe por que o horário está sendo corrigido."></textarea></label></div><p class="re-help">A correção ficará identificada no histórico com o usuário responsável, data e justificativa.</p><div class="pm-form-actions"><button class="bi-botao" type="submit">SALVAR CORREÇÃO</button></div></form></div></div>
@@ -2320,7 +2314,7 @@ Comando de Policiamento de Choque
       const {data,error}=await supabaseClient.from("boletins_internos").select("*").order("data_boletim",{ascending:false});
       if(error)throw error;
       boletinsMemoria=(data||[]).map(b=>({id:b.id,numero:b.numero,sequencia:Number(String(b.numero||"").match(/-(\d+)\//)?.[1])||0,
-        partes:[b.parte_1,b.parte_2,b.parte_3,b.parte_4,b.parte_5],nome:usuarioDemo.nome||"Policial",
+        partes:[b.parte_1,b.parte_2,b.parte_3,b.parte_4,b.parte_5],nome:b.registrado_por_nome||usuarioDemo.nome||"Policial",
         posto:b.assinatura||usuarioDemo.posto||"",data:b.data_boletim?new Date(b.data_boletim+"T12:00:00").toLocaleDateString("pt-BR"):"—",dataISO:b.data_boletim}));
       pmespDocsStatus.boletins="loaded";renderBoletins(document.getElementById("buscaBoletim")?.value||"");pmespRenderRecentes();return boletinsMemoria;
     }
@@ -2518,7 +2512,7 @@ Comando de Policiamento de Choque
     oficioVisualizarModal.addEventListener("click",e=>{if(e.target===oficioVisualizarModal)oficioVisualizarModal.classList.remove("aberto");});
     oficioForm.addEventListener("submit",async e=>{e.preventDefault();if(!usuarioDemo?.id){alert("É necessário estar autenticado para registrar um Ofício.");return;}const botao=document.getElementById("oficioSalvar");botao.disabled=true;botao.textContent="SALVANDO...";try{const v=Object.fromEntries(["ao","assunto","anexo","texto"].map(k=>[k,String(oficioForm.elements[k]?.value||"").trim()||null]));if(oficioSelecionado){if(!oficioEhAutor(oficioSelecionado)||Number(oficioSelecionado.numero)!==oficioUltimoNumero())throw new Error("Este Ofício não é mais o último registrado. Está disponível somente para visualização.");const {error}=await supabaseClient.from("oficios").update(v).eq("id",oficioSelecionado.id).eq("registrado_por",usuarioDemo.id);if(error)throw error;}else{const row={...v,do_texto:oficioNomeCompleto(),assinatura:oficioNomeCompleto(),posto_assinante:oficioFuncaoUsuario()||"",registrado_por:usuarioDemo.id,registrado_por_nome:usuarioDemo.nome||oficioNomeCompleto()};const {error}=await supabaseClient.from("oficios").insert(row);if(error)throw error;}oficioFormModal.classList.remove("aberto");await oficioCarregar();}catch(error){console.error("Erro ao salvar Ofício:",error);alert("Não foi possível salvar o Ofício. "+(error.message||"Verifique a migration e as permissões no Supabase."));}finally{botao.disabled=false;botao.textContent=oficioSelecionado?"SALVAR ALTERAÇÕES":"REGISTRAR OFÍCIO";}});
 
-    function mostrarDetalhe(id){ const b=lerBoletins().find(x=>x.id===id); if(!b)return; const win=window.open("","_blank"); if(!win){alert("Permita a abertura de nova janela para visualizar o boletim.");return;} win.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Boletim demonstrativo</title><body style="font:16px Arial;max-width:800px;margin:40px auto;line-height:1.6;color:#111;padding:20px"><div style="border:2px dashed #a22;padding:8px;text-align:center;color:#a22;font-weight:bold">MODELO DEMONSTRATIVO — SEM VALIDADE OFICIAL</div><h3 style="text-align:center">${escapeHTML("Bol Int Nº "+b.numero)}<br>Quartel do Comando Geral<br>Comando de Policiamento de Choque<br>1º Batalhão de Polícia de Choque - Rota</h3><pre style="white-space:pre-wrap;font:15px Arial">${escapeHTML(textoBoletim(b))}</pre><p>Quartel em São Paulo, ${escapeHTML(b.data)}</p><p>Assina: ${escapeHTML(b.nome)} | ${escapeHTML(b.posto)}</p></body></html>`); win.document.close(); }
+    function mostrarDetalhe(id){ const b=lerBoletins().find(x=>x.id===id); if(!b)return; const win=window.open("","_blank"); if(!win){alert("Permita a abertura de nova janela para visualizar o boletim.");return;} win.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Boletim demonstrativo</title><body style="font:16px Arial;max-width:800px;margin:40px auto;line-height:1.6;color:#111;padding:20px"><h3 style="text-align:center">${escapeHTML("Bol Int Nº "+b.numero)}<br>Quartel do Comando Geral<br>Comando de Policiamento de Choque<br>1º Batalhão de Polícia de Choque - Rota</h3><pre style="white-space:pre-wrap;font:15px Arial">${escapeHTML(textoBoletim(b))}</pre><p>Quartel em São Paulo, ${escapeHTML(b.data)}</p><p>Assina: ${escapeHTML(b.nome)} | ${escapeHTML(b.posto)}</p></body></html>`); win.document.close(); }
 
     // Lista única de policiais ativos do Registro de Efetivo para seleção padronizada.
     let rotaEfetivoAtivoCache=null;
@@ -3146,7 +3140,7 @@ Comando de Policiamento de Choque
       else if(tab==="p4") { document.getElementById("pmViewMinhasApreensoes").hidden=false; pmRenderRsos(); pmRenderMinhasApreensoes(pmLerRsos()); }
       else if(tab==="relatorios-patrulha") { document.getElementById("pmViewMeusRelatoriosPatrulha").hidden=false; rpCarregar().catch(error=>{console.error("Falha ao carregar meus relatórios:",error);const lista=document.getElementById("listaMeusRelatoriosPatrulha");if(lista)lista.innerHTML='<div class="bi-vazio">Não foi possível carregar seus relatórios: '+escapeHTML(error?.message||"erro desconhecido")+'</div>';}); }
       else {
-        const labels={p1:"P1 PESSOAL",p4:"P4 APREENSÕES",medalhas:"SUGESTÕES DE MEDALHA",boletim:"BOLETIM INTERNO",editais:"EDITAIS",transferencias:"TRANSFERÊNCIAS",os:"OS CONJUNTAS",apoio:"APOIO"};
+        const labels={p1:"P1 PESSOAL",p4:"P4 APREENSÕES",medalhas:"SUGESTÕES DE MEDALHA",boletim:"BOLETIM INTERNO",editais:"EDITAIS",os:"OS CONJUNTAS",apoio:"APOIO"};
         document.getElementById("pmPlaceholderCrumb").textContent="PAINEL PM › "+labels[tab];
         document.getElementById("pmPlaceholderTitle").textContent=labels[tab];
         document.getElementById("pmPlaceholderHeading").textContent=labels[tab]+" · EM PREPARAÇÃO";
@@ -3249,7 +3243,7 @@ Comando de Policiamento de Choque
     function mostrarPagina(id, botaoAtivo=null) {
       if(id==="paginaCentralComando"&&!ccPodeComando()){alert("A Central de Comando é restrita ao Comando Aguiar, Subcomando, CORDOP e Administrador Geral.");return;}
       if(id==="paginaAuditoriaGeral"&&!usuarioDemo?.isAdmin){alert("A Auditoria Geral é exclusiva do Administrador Geral.");return;}
-      const salaPorPagina={paginaHierarquia:"P1",paginaRegistroEfetivo:"P1",paginaTransferencia:"P1",p2Painel:"P2",p2Individuos:"P2",p2Organizacoes:"P2",p2Investigacoes:"P2",p2Relatorios:"P2",p2Banco:"P2",paginaMapaForca:"P3",paginaEscalaServico:"P3",paginaOperacoes:"P3",paginaOrdemServico:"P3",paginaPlanejamentoOperacional:"P3",paginaRelatoriosOperacionais:"P3",paginaHistoricoOperacoes:"P3",paginaEstatisticas:"P4",paginaApreensoes:"P4",paginaControleViaturas:"P4",paginaControleEquipamentos:"P4",paginaFotos:"P5",paginaComunicados:"P5"};
+      const salaPorPagina={paginaHierarquia:"P1",paginaRegistroEfetivo:"P1",p2Painel:"P2",p2Individuos:"P2",p2Organizacoes:"P2",p2Investigacoes:"P2",p2Relatorios:"P2",p2Banco:"P2",paginaMapaForca:"P3",paginaEscalaServico:"P3",paginaOperacoes:"P3",paginaOrdemServico:"P3",paginaPlanejamentoOperacional:"P3",paginaRelatoriosOperacionais:"P3",paginaHistoricoOperacoes:"P3",paginaEstatisticas:"P4",paginaApreensoes:"P4",paginaControleViaturas:"P4",paginaControleEquipamentos:"P4",paginaFotos:"P5",paginaComunicados:"P5"};
       const salaNecessaria=salaPorPagina[id];
       if(salaNecessaria&&!usuarioDemo?.isAdmin&&!usuarioSalasAcesso.includes(salaNecessaria)){alert("Seu usuário não possui autorização para acessar a sala "+salaNecessaria+". A função deve estar atribuída no Registro de Efetivo.");return;}
       document.querySelectorAll("[data-page-view]").forEach(secao => secao.hidden = secao.id !== id);
@@ -3468,7 +3462,6 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
     const paginasMenu = {
       "hierarquia":"paginaHierarquia",
       "registro-efetivo":"paginaRegistroEfetivo",
-      "transferencia":"paginaTransferencia",
       "ausencia":"paginaAusencia",
       "controle-servico":"paginaControleServico",
       "mapa-forca":"paginaMapaForca","escala-servico":"paginaEscalaServico","operacoes":"paginaOperacoes","ordem-servico":"paginaOrdemServico","planejamento-operacional":"paginaPlanejamentoOperacional","relatorios-operacionais":"paginaRelatoriosOperacionais","historico-operacoes":"paginaHistoricoOperacoes",
@@ -3503,17 +3496,19 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
     modalBoletim.addEventListener("click",e=>{if(e.target===modalBoletim)modalBoletim.classList.remove("aberto");});
     camposPartes.forEach(id=>document.getElementById(id).addEventListener("input",atualizarPreview));
     document.getElementById("buscaBoletim").addEventListener("input",e=>renderBoletins(e.target.value));
+    let boletimSalvando=false;
     document.getElementById("formBoletim").addEventListener("submit",async e=>{
-      e.preventDefault();
-      const submit=e.currentTarget.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.textContent="SALVANDO...";}
+      e.preventDefault();if(boletimSalvando)return;
+      const form=e.currentTarget,submit=form.querySelector('button[type="submit"]');boletimSalvando=true;if(submit){submit.disabled=true;submit.textContent="SALVANDO...";}
       try{
         await carregarBoletins();
         const numero=numeroNovo();const partes=camposPartes.map(id=>document.getElementById(id).value.trim());
         await salvarBoletimBanco({numero:numero.numero,partes});
-        await carregarBoletins();
         modalBoletim.classList.remove("aberto");
+        alert("Boletim Interno salvo com sucesso no banco de dados.");
+        await carregarBoletins();
       }catch(error){console.error("Erro ao salvar boletim:",error);alert("Não foi possível salvar o boletim no banco. "+(error.message||""));}
-      finally{if(submit){submit.disabled=false;submit.textContent="SALVAR BOLETIM";}}
+      finally{boletimSalvando=false;if(submit){submit.disabled=false;submit.textContent="SALVAR BOLETIM";}}
     });
 
 
@@ -4052,8 +4047,8 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
     let reSelecionado = null;
     let reHistorico = [];
     let reAba = "Todos";
-    const reTipos = ["Promocao","Transferencia","Curso","Medalha","Disciplina","Anotacao"];
-    const reRotulos = {Promocao:"Promoções",Transferencia:"Transferências",Curso:"Cursos",Medalha:"Medalhas e condecorações",Disciplina:"Histórico disciplinar",Anotacao:"Anotações"};
+    const reTipos = ["Promocao","Baixa","Curso","Medalha","Disciplina","Anotacao","Transferencia"];
+    const reRotulos = {Promocao:"Promoções",Baixa:"Baixas do efetivo",Transferencia:"Transferências antigas",Curso:"Cursos",Medalha:"Medalhas e condecorações",Disciplina:"Histórico disciplinar",Anotacao:"Anotações"};
     const reEsc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const reData = v => v ? new Date(v+"T12:00:00").toLocaleDateString("pt-BR") : "—";
     function reErro(e){console.error("Registro de Efetivo:",e);const el=document.getElementById("reLista");if(el)el.innerHTML='<div class="re-empty">Não foi possível carregar/salvar os registros. Confirme se o SQL de implantação foi executado no Supabase. '+reEsc(e?.message||"")+'</div>';}
@@ -4154,9 +4149,9 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
       area.innerHTML=hist.length?hist.map(h=>'<article class="re-history-item"><strong>'+reEsc(h.titulo)+'</strong><small>'+reEsc(reRotulos[h.tipo]||h.tipo)+' · '+reData(h.data_evento)+(h.tipo==='Curso'?' · '+String(h.data_evento||'').slice(0,4):'')+'</small>'+(h.origem||h.destino?'<small>Origem: '+reEsc(h.origem||'—')+' · Destino: '+reEsc(h.destino||'—')+'</small>':'')+'<p>'+reEsc(h.detalhes||'')+'</p></article>').join(''):'<div class="re-empty">Nenhum item registrado nesta categoria.</div>';
       modal.querySelector('#reExcluirFicha').hidden=!usuarioDemo?.isAdmin;
     }
-    function reAbrirEvento(){const m=document.getElementById('reEventoModal');m.querySelector('#reEventoTipo').value='Promocao';m.querySelector('#reEventoTitulo').value='';m.querySelector('#reEventoData').value=new Date().toISOString().slice(0,10);m.querySelector('#reEventoDetalhes').value='';m.querySelector('#reEventoOrigem').value='';m.querySelector('#reEventoDestino').value='';m.hidden=false;reAtualizarCamposEvento();}
-    function reAtualizarCamposEvento(){const t=document.getElementById('reEventoTipo').value;document.getElementById('reEventoTransferenciaCampos').hidden=t!=='Transferencia';}
-    async function reSalvarEvento(e){e.preventDefault();const f=e.currentTarget;const btn=f.querySelector('[type="submit"]');btn.disabled=true;try{const tipo=f.querySelector('#reEventoTipo').value;const titulo=f.querySelector('#reEventoTitulo').value.trim();if(!titulo)throw new Error('Informe a descrição do registro.');const row={registro_id:reSelecionado.id,tipo,titulo,data_evento:f.querySelector('#reEventoData').value,detalhes:f.querySelector('#reEventoDetalhes').value.trim()||null,origem:f.querySelector('#reEventoOrigem').value.trim()||null,destino:f.querySelector('#reEventoDestino').value.trim()||null,registrado_por:usuarioDemo?.id||null};const {error}=await supabaseClient.from('registro_efetivo_historico').insert(row);if(error)throw error;f.closest('.re-modal').hidden=true;await reAbrirFicha(reSelecionado.id);await reCarregar();}catch(err){alert('Não foi possível salvar o histórico: '+(err.message||err));}finally{btn.disabled=false;}}
+    function reAbrirEvento(){const m=document.getElementById('reEventoModal');m.querySelector('#reEventoTipo').value='Promocao';m.querySelector('#reEventoTitulo').value='';m.querySelector('#reEventoData').value=new Date().toISOString().slice(0,10);m.querySelector('#reEventoDetalhes').value='';m.hidden=false;reAtualizarCamposEvento();}
+    function reAtualizarCamposEvento(){const t=document.getElementById('reEventoTipo').value;const titulo=document.getElementById('reEventoTitulo');const detalhes=document.getElementById('reEventoDetalhes');if(t==='Baixa'){titulo.placeholder='Ex.: Baixa do efetivo — desligamento do batalhão';detalhes.placeholder='Informe o motivo da baixa e observações pertinentes.';}else{titulo.placeholder='Ex.: Promoção a 2º Sargento / Curso POP';detalhes.placeholder='Informações complementares, instituição, resultado, motivo...';}}
+    async function reSalvarEvento(e){e.preventDefault();const f=e.currentTarget;const btn=f.querySelector('[type="submit"]');btn.disabled=true;try{const tipo=f.querySelector('#reEventoTipo').value;const titulo=f.querySelector('#reEventoTitulo').value.trim();if(!titulo)throw new Error('Informe a descrição do registro.');const registroId=reSelecionado.id;const row={registro_id:registroId,tipo,titulo,data_evento:f.querySelector('#reEventoData').value,detalhes:f.querySelector('#reEventoDetalhes').value.trim()||null,origem:null,destino:null,registrado_por:usuarioDemo?.id||null};if(tipo==='Baixa'){if(reSelecionado.status==='Inativo')throw new Error('Este policial já consta como inativo.');if(!confirm('Confirmar a baixa deste policial? Ele deixará de aparecer nos seletores de efetivo ativo.'))return;const {error:baixaError}=await supabaseClient.from('registro_efetivo').update({status:'Inativo',updated_by:usuarioDemo?.id||null}).eq('id',registroId);if(baixaError)throw baixaError;}const {error}=await supabaseClient.from('registro_efetivo_historico').insert(row);if(error){if(tipo==='Baixa'){await supabaseClient.from('registro_efetivo').update({status:'Ativo'}).eq('id',registroId);}throw error;}f.closest('.re-modal').hidden=true;await reCarregar();await reAbrirFicha(registroId);if(tipo==='Baixa')alert('Baixa registrada. O policial agora consta como inativo no efetivo.');}catch(err){alert('Não foi possível salvar o histórico: '+(err.message||err));}finally{btn.disabled=false;}}
     async function reExcluirFicha(){if(!reSelecionado||!usuarioDemo?.isAdmin)return;if(!confirm('Excluir permanentemente esta ficha e todo o histórico associado? Esta ação não pode ser desfeita.'))return;const {error}=await supabaseClient.from('registro_efetivo').delete().eq('id',reSelecionado.id);if(error){alert('Não foi possível excluir: '+error.message);return;}document.getElementById('reFichaModal').hidden=true;await reCarregar();}
     document.getElementById('reBusca')?.addEventListener('input',reRenderLista);
     document.getElementById('reNovo')?.addEventListener('click',()=>reAbrirModal());
