@@ -1484,18 +1484,13 @@
         </div>
         <button class="menu-link menu-subitem" type="button" data-pagina="gabinete-instrucao">▣ &nbsp; GABINETE DE INSTRUÇÃO</button>
 
-        <div class="menu-grupo" id="menuGrupoEfetivo">
-          <button class="menu-grupo-titulo" type="button" aria-expanded="false">EFETIVO GERAL <span class="seta-menu">⌄</span></button>
+        <div class="menu-grupo" id="menuGrupoP1" hidden>
+          <button class="menu-grupo-titulo" type="button" aria-expanded="false">P1 · PESSOAL <span class="seta-menu">⌄</span></button>
           <div class="menu-subitens">
             <button class="menu-subitem" type="button" data-pagina="hierarquia">Hierarquia</button>
             <button class="menu-subitem" type="button" data-pagina="ausencia">Ausência</button>
             <button class="menu-subitem" type="button" data-pagina="controle-servico">Controle de Serviço</button>
-          </div>
-        </div>
-        <div class="menu-grupo" id="menuGrupoP1" hidden>
-          <button class="menu-grupo-titulo" type="button" aria-expanded="false">P1 · PESSOAL <span class="seta-menu">⌄</span></button>
-          <div class="menu-subitens">
-            <button class="menu-subitem" type="button" data-pagina="registro-efetivo">Registro de Efetivo</button>
+            <button class="menu-subitem" type="button" data-pagina="registro-efetivo" id="menuP1RegistroEfetivo">Registro de Efetivo</button>
           </div>
         </div>
 
@@ -2262,8 +2257,10 @@ Comando de Policiamento de Choque
       // Efetivo Geral: P3 e P4 em consulta, Mapa Força com cadastro, RSO completo.
       document.querySelectorAll('#menuGrupoP3 [data-pagina]').forEach(b=>{const page=b.dataset.pagina;b.hidden=page==="rso"?false:(!p3&&false);});
       document.querySelectorAll('#menuGrupoP4 [data-pagina]').forEach(b=>{b.hidden=false;});
-      // P1 mantém apenas o Registro de Efetivo como módulo restrito; Hierarquia/Ausência/Ponto são gerais.
-      const p1Menu=document.getElementById("menuGrupoP1");if(p1Menu)p1Menu.hidden=!p1;
+      // Mantém Hierarquia, Ausência e Controle de Serviço no menu P1 para todo o Efetivo Geral.
+      // Somente Registro de Efetivo continua restrito às funções P1.
+      const p1Menu=document.getElementById("menuGrupoP1");if(p1Menu)p1Menu.hidden=false;
+      const p1Registro=document.getElementById("menuP1RegistroEfetivo");if(p1Registro)p1Registro.hidden=!p1;
       const p2Menu=document.getElementById("menuGrupoP2");if(p2Menu)p2Menu.hidden=!p2;
       // Bloqueio visual das ações administrativas para quem só possui Efetivo Geral.
       const somenteBase=!p1&&!p2&&!p3&&!p4&&!p5&&!usuarioDemo.isAdmin;
