@@ -1484,13 +1484,18 @@
         </div>
         <button class="menu-link menu-subitem" type="button" data-pagina="gabinete-instrucao">▣ &nbsp; GABINETE DE INSTRUÇÃO</button>
 
+        <div class="menu-grupo" id="menuGrupoEfetivo">
+          <button class="menu-grupo-titulo" type="button" aria-expanded="false">EFETIVO GERAL <span class="seta-menu">⌄</span></button>
+          <div class="menu-subitens">
+            <button class="menu-subitem" type="button" data-pagina="hierarquia">Hierarquia</button>
+            <button class="menu-subitem" type="button" data-pagina="ausencia">Ausência</button>
+            <button class="menu-subitem" type="button" data-pagina="controle-servico">Controle de Serviço</button>
+          </div>
+        </div>
         <div class="menu-grupo" id="menuGrupoP1" hidden>
           <button class="menu-grupo-titulo" type="button" aria-expanded="false">P1 · PESSOAL <span class="seta-menu">⌄</span></button>
           <div class="menu-subitens">
-            <button class="menu-subitem" type="button" data-pagina="hierarquia">Hierarquia</button>
             <button class="menu-subitem" type="button" data-pagina="registro-efetivo">Registro de Efetivo</button>
-            <button class="menu-subitem" type="button" data-pagina="ausencia">Ausência</button>
-             <button class="menu-subitem" type="button" data-pagina="controle-servico">Controle de Serviço</button>
           </div>
         </div>
 
@@ -2235,59 +2240,47 @@ Comando de Policiamento de Choque
     });
 
     let usuarioSalasAcesso=[];
+    let usuarioConjuntosAcesso=["Efetivo Geral"];
     const rotaNormalizarTexto=v=>String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
     async function carregarPermissoesSalas(){
-      usuarioSalasAcesso=[];
+      usuarioSalasAcesso=[];usuarioConjuntosAcesso=["Efetivo Geral"];
       if(!usuarioDemo?.id)return;
-      if(usuarioDemo.isAdmin){usuarioSalasAcesso=["P1","P2","P3","P4","P5"];}
+      if(usuarioDemo.isAdmin){usuarioSalasAcesso=["P1","P2","P3","P4","P5"];usuarioConjuntosAcesso=["Efetivo Geral","P1","P2","P3","P4","P5","Chefe de Seções","Comandante","Subcomandante"];}
       else{
-        const fichas=[];
-        const colunas="funcao,status,profile_id,discord_id,nome_completo";
-        // Prioriza vínculos exatos com a conta autenticada.
-        try{
-          const porPerfil=await supabaseClient.from("registro_efetivo").select(colunas).eq("profile_id",usuarioDemo.id).limit(20);
-          if(!porPerfil.error&&Array.isArray(porPerfil.data))fichas.push(...porPerfil.data);
-        }catch(e){console.warn("Consulta de permissões por perfil:",e);}
-        if(usuarioDemo.discordId){
-          try{
-            const porDiscord=await supabaseClient.from("registro_efetivo").select(colunas).eq("discord_id",String(usuarioDemo.discordId)).limit(20);
-            if(!porDiscord.error&&Array.isArray(porDiscord.data))fichas.push(...porDiscord.data);
-          }catch(e){console.warn("Consulta de permissões por Discord:",e);}
+        for(const conjunto of ["P1","P2","P3","P4","P5","Chefe de Seções","Comandante","Subcomandante"]){
+          try{const {data,error}=await supabaseClient.rpc("usuario_tem_conjunto",{p_conjunto:conjunto});if(!error&&data===true)usuarioConjuntosAcesso.push(conjunto);}catch(e){console.warn("Validação do conjunto "+conjunto+":",e);}
         }
-        const normalizarNome=v=>rotaNormalizarTexto(v).replace(/\\s+/g," ").trim();
-        const nomeAtual=normalizarNome(usuarioDemo.nome);
-        if(nomeAtual){
-          try{
-            const porNome=await supabaseClient.from("registro_efetivo").select(colunas).ilike("nome_completo",String(usuarioDemo.nome).trim()).limit(2);
-            if(!porNome.error&&porNome.data?.length===1)fichas.push(porNome.data[0]);
-          }catch(e){console.warn("Consulta de permissões por nome:",e);}
-        }
-        const unicas=[...new Map(fichas.map((f,i)=>[f.id||[f.profile_id,f.discord_id,f.nome_completo,f.funcao].join("|")+i,f])).values()];
-        const correspondentes=unicas.filter(f=>String(f.status||"Ativo").toLowerCase()==="ativo"&&(
-          f.profile_id===usuarioDemo.id||
-          (usuarioDemo.discordId&&String(f.discord_id||"")===String(usuarioDemo.discordId))||
-          (unicas.length===1&&nomeAtual&&normalizarNome(f.nome_completo)===nomeAtual)
-        ));
-        const funcoes=[usuarioDemo.funcao,...correspondentes.map(f=>f.funcao)].map(rotaNormalizarTexto).join("; ");
-        if(/administrador geral|chefe de secao/.test(funcoes))usuarioSalasAcesso=["P1","P2","P3","P4","P5"];
-        else usuarioSalasAcesso=["P1","P2","P3","P4","P5"].filter(sala=>new RegExp("(^|[^a-z0-9])"+sala.toLowerCase()+"([^a-z0-9]|$)").test(funcoes));
-        // Confirma cada sala também pelo RPC SECURITY DEFINER; a leitura direta da ficha pode estar limitada por RLS.
         for(const sala of ["P1","P2","P3","P4","P5"]){
-          try{
-            const {data,error}=await supabaseClient.rpc("usuario_pode_acessar_sala",{p_sala:sala});
-            if(!error&&data===true&&!usuarioSalasAcesso.includes(sala))usuarioSalasAcesso.push(sala);
-          }catch(e){console.warn("Validação RPC "+sala+":",e);}
+          try{const {data,error}=await supabaseClient.rpc("usuario_pode_acessar_sala",{p_sala:sala});if(!error&&data===true)usuarioSalasAcesso.push(sala);}catch(e){console.warn("Validação RPC "+sala+":",e);}
         }
+        if(usuarioConjuntosAcesso.includes("Chefe de Seções"))usuarioSalasAcesso=["P1","P2","P3","P4","P5"];
       }
-      ["P1","P2","P3","P4","P5"].forEach(sala=>{const menu=document.getElementById("menuGrupo"+sala);if(menu)menu.hidden=!usuarioSalasAcesso.includes(sala);});
-      // Ausências, controle de serviço e RSO continuam disponíveis ao efetivo autenticado.
-      if(!usuarioDemo.isAdmin){
-        const p1=document.getElementById("menuGrupoP1");
-        const p3=document.getElementById("menuGrupoP3");
-        if(p1)p1.hidden=false;
-        if(p3)p3.hidden=false;
-        document.querySelectorAll('#menuGrupoP1 [data-pagina="hierarquia"],#menuGrupoP1 [data-pagina="registro-efetivo"]').forEach(b=>b.hidden=!usuarioSalasAcesso.includes("P1"));
-        const p3Permitido=usuarioSalasAcesso.includes("P3");document.querySelectorAll('#menuGrupoP3 [data-pagina="mapa-forca"],#menuGrupoP3 [data-pagina="escala-servico"],#menuGrupoP3 [data-pagina="operacoes"],#menuGrupoP3 [data-pagina="ordem-servico"],#menuGrupoP3 [data-pagina="planejamento-operacional"],#menuGrupoP3 [data-pagina="relatorios-operacionais"],#menuGrupoP3 [data-pagina="historico-operacoes"]').forEach(b=>b.hidden=!p3Permitido);
+      const tem=(x)=>usuarioConjuntosAcesso.includes(x);
+      const p1=tem("P1")||tem("Chefe de Seções"),p2=tem("P2")||tem("Chefe de Seções"),p3=tem("P3")||tem("Chefe de Seções"),p4=tem("P4")||tem("Chefe de Seções"),p5=tem("P5")||tem("Chefe de Seções");
+      const cmd=tem("Comandante")||tem("Subcomandante");
+      ["P1","P2","P3","P4","P5"].forEach(sala=>{const menu=document.getElementById("menuGrupo"+sala);if(menu)menu.hidden=!({P1:p1,P2:p2,P3:true,P4:true,P5:p5}[sala]);});
+      // Efetivo Geral: P3 e P4 em consulta, Mapa Força com cadastro, RSO completo.
+      document.querySelectorAll('#menuGrupoP3 [data-pagina]').forEach(b=>{const page=b.dataset.pagina;b.hidden=page==="rso"?false:(!p3&&false);});
+      document.querySelectorAll('#menuGrupoP4 [data-pagina]').forEach(b=>{b.hidden=false;});
+      // P1 mantém apenas o Registro de Efetivo como módulo restrito; Hierarquia/Ausência/Ponto são gerais.
+      const p1Menu=document.getElementById("menuGrupoP1");if(p1Menu)p1Menu.hidden=!p1;
+      const p2Menu=document.getElementById("menuGrupoP2");if(p2Menu)p2Menu.hidden=!p2;
+      // Bloqueio visual das ações administrativas para quem só possui Efetivo Geral.
+      const somenteBase=!p1&&!p2&&!p3&&!p4&&!p5&&!usuarioDemo.isAdmin;
+      const esconder=(el,cond)=>{if(el)el.hidden=!!cond;};
+      document.querySelectorAll('#paginaMapaForca [data-p3-open="mapa"],#paginaMapaForca #btnAbrirFormMapaForca').forEach(b=>{b.hidden=false;});
+      if(!p3){
+        document.querySelectorAll('#paginaEscalaServico [data-p3-open],#paginaOperacoes [data-p3-open],#paginaOrdemServico [data-p3-open],#paginaPlanejamentoOperacional [data-p3-open],#paginaRelatoriosOperacionais [data-p3-open],#paginaHistoricoOperacoes [data-p3-open]').forEach(b=>b.hidden=true);
+        const ro=document.getElementById("btnSalvarResultado");esconder(ro,true);
+        document.querySelectorAll('#paginaControleViaturas #p4VNovo,#paginaControleViaturas #p4LimiteForm').forEach(b=>b.hidden=true);
+        document.querySelectorAll('#paginaControleViaturas [data-p4-edit],#paginaControleViaturas [data-p4-delete]').forEach(b=>b.hidden=true);
+        document.querySelectorAll('#paginaControleEquipamentos [data-p4-section="catalogo"],#paginaControleEquipamentos [data-p4-section="autorizacoes"]').forEach(b=>b.hidden=true);
+      }else{
+        document.querySelectorAll('#paginaControleViaturas #p4VNovo,#paginaControleViaturas #p4LimiteForm').forEach(b=>b.hidden=false);
+        document.querySelectorAll('#paginaControleEquipamentos [data-p4-section]').forEach(b=>b.hidden=false);
+      }
+      if(!p4&&!p3){
+        document.querySelectorAll('#paginaEstatisticas .com-form,#paginaEstatisticas #btnSalvarResultado').forEach(b=>b.hidden=true);
       }
       ccAtualizarMenus();
     }
