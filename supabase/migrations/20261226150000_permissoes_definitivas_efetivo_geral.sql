@@ -49,7 +49,7 @@ declare v_discord text; v_funcoes text;
 begin
   if p_user_id is null then return; end if;
   select discord_user_id into v_discord from public.profiles where id=p_user_id;
-  select lower(unaccent(coalesce(string_agg(funcao,' '),''))) into v_funcoes
+  select lower(coalesce(string_agg(funcao,' '),'')) into v_funcoes
   from public.registro_efetivo
   where coalesce(status,'Ativo') in ('Ativo','ativo','ACTIVE','Active')
     and (profile_id=p_user_id or (v_discord is not null and discord_id=v_discord));
@@ -198,7 +198,7 @@ declare t text;
 begin
   foreach t in array array['p4_viaturas','p4_viaturas_limites','p4_itens_catalogo'] loop
     execute format('drop policy if exists rota_p4_escrita_definitiva on public.%I',t);
-    execute format('create policy rota_p4_escrita_definitiva on public.%I as restrictive for all to authenticated using (auth.uid() is not null and (current_setting(''request.method'',true) = ''GET'' or public.p4_usuario_autorizado())) with check (public.p4_usuario_autorizado())',t);
+    execute format('create policy rota_p4_escrita_definitiva on public.%I as restrictive for all to authenticated using (auth.uid() is not null) with check (public.p4_usuario_autorizado())',t);
   end loop;
 end $$;
 
