@@ -62,7 +62,7 @@ end $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['boletins_internos','bopms','oficios','relatorios_patrulha'] loop
+  foreach t in array array['boletins_internos','bopms','oficios'] loop
     if to_regclass('public.'||t) is not null then
       execute format('alter table public.%I enable row level security',t);
       execute format('drop policy if exists rota_documentos_efetivo_geral on public.%I',t);
@@ -71,6 +71,25 @@ begin
     end if;
   end loop;
 end $$;
+
+
+-- Relatório de Patrulha: qualquer usuário pode registrar e consultar;
+-- somente o autor ou Administrador Geral pode editar/excluir o próprio registro.
+do $
+begin
+  if to_regclass('public.relatorios_patrulha') is not null then
+    execute 'alter table public.relatorios_patrulha enable row level security';
+    execute 'drop policy if exists rota_relatorio_patrulha_leitura on public.relatorios_patrulha';
+    execute 'create policy rota_relatorio_patrulha_leitura on public.relatorios_patrulha for select to authenticated using (public.usuario_ativo())';
+    execute 'drop policy if exists rota_relatorio_patrulha_insercao on public.relatorios_patrulha';
+    execute 'create policy rota_relatorio_patrulha_insercao on public.relatorios_patrulha for insert to authenticated with check (public.usuario_ativo() and (registrado_por is null or registrado_por=auth.uid()))';
+    execute 'drop policy if exists rota_relatorio_patrulha_edicao on public.relatorios_patrulha';
+    execute 'create policy rota_relatorio_patrulha_edicao on public.relatorios_patrulha for update to authenticated using (registrado_por=auth.uid() or public.usuario_admin()) with check (registrado_por=auth.uid() or public.usuario_admin())';
+    execute 'drop policy if exists rota_relatorio_patrulha_exclusao on public.relatorios_patrulha';
+    execute 'create policy rota_relatorio_patrulha_exclusao on public.relatorios_patrulha for delete to authenticated using (registrado_por=auth.uid() or public.usuario_admin())';
+    execute 'grant select, insert, update, delete on public.relatorios_patrulha to authenticated';
+  end if;
+end $;
 
 -- Ponto: cada policial gerencia somente os próprios registros e pausas.
 do $$
