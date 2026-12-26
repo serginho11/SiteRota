@@ -1197,6 +1197,11 @@
       .painel-corpo{grid-template-columns:minmax(0,1fr)}
       .painel-menu{display:none;border-right:0;border-bottom:1px solid #38383d;padding:12px;max-height:55vh;overflow-y:auto}
       .painel-menu.aberto{display:block}
+      /* Menu móvel em painel flutuante: não desloca nem reinicia a rolagem da página */
+      .painel-menu.aberto{position:fixed;top:56px;left:0;bottom:0;width:min(86vw,360px);height:calc(100dvh - 56px);max-height:none;overflow-y:auto;overscroll-behavior:contain;z-index:60;background:#151515;box-shadow:12px 0 28px #0009;border-right:1px solid #444}
+      body.menu-painel-aberto::after{content:"";position:fixed;inset:56px 0 0;background:#0008;z-index:55}
+      .painel-topo{z-index:65}
+
       .painel-conteudo{width:min(100% - 28px,1100px);margin:22px auto}
       .painel-cartoes{grid-template-columns:1fr 1fr;gap:14px}
       .pmesp-graficos-grid,.pm-layout,.pmesp-paineis-apoio{grid-template-columns:1fr 1fr}
@@ -3333,7 +3338,7 @@ Comando de Policiamento de Choque
       const salaNecessaria=salaPorPagina[id];
       if(salaNecessaria&&!usuarioDemo?.isAdmin&&!usuarioSalasAcesso.includes(salaNecessaria)){alert("Seu usuário não possui autorização para acessar a sala "+salaNecessaria+". A função deve estar atribuída no Registro de Efetivo.");return;}
       document.querySelectorAll("[data-page-view]").forEach(secao => secao.hidden = secao.id !== id);
-      if(menuLateralPainel&&window.matchMedia("(max-width: 900px)").matches){menuLateralPainel.classList.remove("aberto");painelMenuToggle?.setAttribute("aria-expanded","false");if(painelMenuToggle)painelMenuToggle.textContent="☰ MENU";}
+      if(menuLateralPainel&&window.matchMedia("(max-width: 900px)").matches){menuLateralPainel.classList.remove("aberto");document.body.classList.remove("menu-painel-aberto");painelMenuToggle?.setAttribute("aria-expanded","false");if(painelMenuToggle)painelMenuToggle.textContent="☰ MENU";}
       if(id==="paginaCentralPendencias")cpCarregarPendencias().catch(e=>console.error("Central de Pendências:",e));
       if(id==="paginaRelatorioGerencial")rgCarregar();
       document.querySelectorAll(".menu-link,.menu-subitem").forEach(botao => botao.classList.remove("ativo"));
@@ -3397,11 +3402,22 @@ Comando de Policiamento de Choque
     const painelMenuToggle=document.getElementById("painelMenuToggle");
     const menuLateralPainel=document.getElementById("menuLateralPainel");
     if(painelMenuToggle&&menuLateralPainel){
+      const fecharMenuPainel=()=>{
+        menuLateralPainel.classList.remove("aberto");
+        document.body.classList.remove("menu-painel-aberto");
+        painelMenuToggle.setAttribute("aria-expanded","false");
+        painelMenuToggle.textContent="☰ MENU";
+      };
       painelMenuToggle.addEventListener("click",()=>{
         const aberto=menuLateralPainel.classList.toggle("aberto");
+        document.body.classList.toggle("menu-painel-aberto",aberto);
         painelMenuToggle.setAttribute("aria-expanded",String(aberto));
         painelMenuToggle.textContent=aberto?"× FECHAR MENU":"☰ MENU";
       });
+      document.addEventListener("click",e=>{
+        if(document.body.classList.contains("menu-painel-aberto")&&!menuLateralPainel.contains(e.target)&&!painelMenuToggle.contains(e.target))fecharMenuPainel();
+      });
+      document.addEventListener("keydown",e=>{if(e.key==="Escape")fecharMenuPainel();});
     }
 
     document.querySelectorAll(".menu-grupo-titulo").forEach(botao => {
