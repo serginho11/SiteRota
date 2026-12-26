@@ -93,7 +93,7 @@ returns trigger language plpgsql security definer set search_path = public
 as $$
 begin
   if tg_op='DELETE' then
-    if old.profile_id is not null then perform public.rota_sincronizar_conjuntos_usuario(old.profile_id); end if;
+    if old.profile_id is not null then perform public.rota_sincronizar_conjuntos_usuario(old.profile_id); elsif old.discord_id is not null then perform public.rota_sincronizar_conjuntos_usuario((select id from public.profiles where discord_user_id=old.discord_id limit 1)); end if;
     return old;
   end if;
   if new.profile_id is not null then perform public.rota_sincronizar_conjuntos_usuario(new.profile_id); elsif new.discord_id is not null then perform public.rota_sincronizar_conjuntos_usuario((select id from public.profiles where discord_user_id=new.discord_id limit 1)); end if;
