@@ -1182,6 +1182,88 @@
 .cc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}.cc-card,.cc-panel{background:#17191d;border:1px solid #343941;border-radius:12px;padding:16px}.cc-card small,.cc-muted{color:#aab0ba;font-size:12px}.cc-card strong{display:block;font-size:28px;margin:8px 0}.cc-panel{margin:14px 0}.cc-list{display:grid;gap:9px}.cc-item{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px;border-bottom:1px solid #30343b}.cc-item:last-child{border-bottom:0}.cc-item button{white-space:nowrap}.cc-pill{font-size:10px;border:1px solid #59616d;border-radius:20px;padding:3px 8px;color:#d8dee8}.cc-notif-unread{border-left:3px solid #d5a84b;background:#202127}.cc-actions{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:650px){.cc-item{display:block}.cc-item button{margin-top:8px}}
 
     .gi-form{padding:22px;border:1px solid #d5d5d5;border-radius:12px;background:#fff;color:#222;margin:16px 0 22px;box-shadow:0 5px 18px rgba(0,0,0,.07)}.gi-form h2{margin:0 0 6px;font-size:20px}.gi-form-intro{margin:0 0 18px;color:#666;font-size:13px}.gi-form .gi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}.gi-form .gi-grid label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:700;color:#333}.gi-form .gi-grid input,.gi-form .gi-grid textarea,.gi-form .gi-grid select{width:100%;min-height:42px;padding:10px 12px;border:1px solid #c9c9c9;border-radius:7px;background:#fff;color:#222;font:inherit}.gi-form .gi-grid textarea{resize:vertical}.gi-form .gi-grid .gi-wide{grid-column:1/-1}.gi-form-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:20px}.gi-form-actions button{min-width:150px;min-height:42px}.gi-form-actions button:disabled{opacity:.6;cursor:wait}.gi-form-actions .gi-cancelar{background:#30343a!important}.gi-save-status{margin:12px 0;padding:12px 14px;border-radius:7px;font-size:13px;font-weight:700}.gi-save-status.info{background:#e8f1ff;color:#164a83;border:1px solid #b8d2f3}.gi-save-status.erro{background:#fff0f0;color:#982323;border:1px solid #e7bcbc}@media(max-width:650px){.gi-form{padding:16px}.gi-form .gi-grid{grid-template-columns:1fr}.gi-form .gi-grid .gi-wide{grid-column:auto}.gi-form-actions{display:grid;grid-template-columns:1fr}.gi-form-actions button{width:100%}}
+
+    /* Responsividade global — preserva o layout desktop e reorganiza telas menores */
+    .menu-mobile-toggle,.painel-menu-toggle{display:none}
+    .painel-topo-acoes{display:flex;align-items:center;gap:9px}
+    img,video,canvas,iframe{max-width:100%}
+    .painel-demo,.painel-corpo,.painel-conteudo,.painel-menu{min-width:0}
+    .painel-conteudo{overflow-wrap:anywhere}
+    .painel-conteudo input,.painel-conteudo select,.painel-conteudo textarea,.login-caixa input{max-width:100%}
+    .painel-conteudo table{max-width:100%}
+    @media(max-width:900px){
+      header{padding:0 22px}
+      .painel-menu-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 13px;border:1px solid #555;border-radius:6px;background:#19191c;color:#fff;font:800 12px "Roboto Condensed",Arial,sans-serif;cursor:pointer}
+      .painel-corpo{grid-template-columns:minmax(0,1fr)}
+      .painel-menu{display:none;border-right:0;border-bottom:1px solid #38383d;padding:12px;max-height:55vh;overflow-y:auto}
+      .painel-menu.aberto{display:block}
+      .painel-conteudo{width:min(100% - 28px,1100px);margin:22px auto}
+      .painel-cartoes{grid-template-columns:1fr 1fr;gap:14px}
+      .pmesp-graficos-grid,.pm-layout,.pmesp-paineis-apoio{grid-template-columns:1fr 1fr}
+      .painel-menu .menu-link,.painel-menu .menu-grupo-titulo{min-height:44px}
+      .painel-menu .menu-subitem{min-height:42px;padding:11px}
+    }
+    @media(max-width:700px){
+      header{height:64px;padding:0 12px;gap:10px}
+      .marca{gap:7px;min-width:0}.marca img{width:39px;height:39px;flex:0 0 39px}
+      .marca-texto strong{font-size:17px}.marca-texto span{max-width:145px;font-size:9px;line-height:1.15;white-space:normal}
+      .menu-mobile-toggle{display:flex;flex:0 0 42px;width:42px;height:42px;align-items:center;justify-content:center;flex-direction:column;gap:5px;border:1px solid #555;border-radius:6px;background:#151515;cursor:pointer}
+      .menu-mobile-toggle span{display:block;width:19px;height:2px;background:#fff;border-radius:2px}
+      header>nav{display:none;position:absolute;top:61px;left:0;right:0;height:auto;margin:0;padding:10px 14px 14px;align-items:stretch;flex-direction:column;gap:0;background:#090909;border-bottom:3px solid var(--vermelho);box-shadow:0 12px 22px #0008;z-index:30}
+      header.mobile-nav-open>nav{display:flex}
+      header>nav>a,header>nav .menu-institucional,header>nav .menu-institucional-botao{display:flex!important;width:100%;min-height:46px;align-items:center}
+      header>nav>a{padding:10px 8px;border-bottom:1px solid #292929}
+      header>nav .menu-institucional{height:auto;display:block!important}
+      header>nav .menu-institucional-botao{justify-content:space-between;padding:10px 8px;border:0;border-bottom:1px solid #292929}
+      header>nav .submenu-institucional{position:static;width:100%;border:0;border-left:2px solid var(--vermelho);box-shadow:none;padding:0 0 0 8px}
+      header>nav .menu-institucional.aberto .submenu-institucional{display:block}
+      .portal-topo{height:40px;margin-left:auto;padding:0 10px;font-size:11px;white-space:nowrap}
+      .hero{min-height:calc(100svh - 64px);background-position:62% center}
+      .conteudo{width:90%;max-width:560px;padding-top:28px;padding-bottom:90px}
+      h1{font-size:clamp(48px,15vw,78px);letter-spacing:-1.5px;line-height:.98}
+      h2{font-size:25px}.descricao{font-size:15px;line-height:1.55}
+      .botoes{flex-direction:column;align-items:stretch;width:100%}.botao{width:100%;max-width:none;min-height:48px}
+      .painel-topo{position:sticky;top:0;z-index:25;padding:8px 12px;min-height:56px;gap:8px}
+      .painel-identidade{font-size:13px;gap:7px}.painel-identidade img{width:31px;height:31px}.painel-identidade small{font-size:9px}
+      .painel-topo-acoes{gap:6px}.painel-menu-toggle{min-height:40px;padding:8px 10px;font-size:11px}.painel-sair{min-height:40px;padding:8px 10px}
+      .painel-conteudo{width:calc(100% - 22px);margin:16px auto}
+      .painel-conteudo h1{font-size:clamp(23px,6vw,31px);line-height:1.15;letter-spacing:0}
+      .painel-conteudo h2{font-size:22px}
+      .painel-perfil{align-items:flex-start;flex-wrap:wrap}.painel-perfil h2{font-size:21px}
+      .painel-cartoes,.pmesp-graficos-grid,.pmesp-paineis-apoio,.pm-layout{grid-template-columns:minmax(0,1fr)}
+      .pmesp-dashboard-kpis,.pm-stats,.pm-meu-indicadores{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .pmesp-kpi{min-width:0;padding:12px}.pmesp-kpi strong{font-size:23px}
+      .ap-chart-card,.cc-panel,.cc-card{min-width:0;padding:13px}.ap-chart-head{align-items:flex-start;flex-wrap:wrap;gap:8px}
+      .painel-conteudo .pm-topnav{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .painel-conteudo .pm-nav-item{min-height:52px;padding:9px 6px;font-size:11px}
+      .painel-conteudo .pm-form-grid,.painel-conteudo .pm-crew,.painel-conteudo .p2-form-grid,.painel-conteudo .gi-form .gi-grid{grid-template-columns:minmax(0,1fr)}
+      .painel-conteudo .pm-field.full,.painel-conteudo .p2-wide,.painel-conteudo .gi-form .gi-grid .gi-wide{grid-column:auto}
+      .painel-conteudo .bi-cabecalho,.painel-conteudo .pm-page-heading{align-items:flex-start;flex-direction:column;gap:12px}
+      .painel-conteudo .bi-acoes,.painel-conteudo .bi-item-acoes,.painel-conteudo .pm-form-actions,.painel-conteudo .bopm-acoes,.painel-conteudo .p4-form-actions{display:flex;flex-direction:column;align-items:stretch}
+      .painel-conteudo button,.painel-conteudo .bi-botao,.painel-conteudo input[type="button"],.painel-conteudo input[type="submit"]{min-height:42px}
+      .painel-conteudo input:not([type="checkbox"]):not([type="radio"]),.painel-conteudo select,.painel-conteudo textarea{font-size:16px;min-height:44px}
+      .painel-conteudo textarea{min-height:110px}
+      .painel-conteudo table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+      .painel-conteudo th,.painel-conteudo td{white-space:normal;min-width:95px}
+      .painel-conteudo .p4-table th,.painel-conteudo .p4-table td{min-width:110px}
+      .painel-conteudo .p4-grid,.painel-conteudo .bopm-form-grid,.painel-conteudo .re-form-grid{grid-template-columns:minmax(0,1fr)}
+      .painel-conteudo .bopm-field.full,.painel-conteudo .re-form-grid .wide{grid-column:auto}
+      .painel-conteudo .gi-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .painel-conteudo .p5-albuns-grid,.painel-conteudo .p5-destaques,.painel-conteudo .p5-fotos-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .login-modal{padding:12px;overflow-y:auto}.login-caixa{width:100%;max-width:420px;max-height:calc(100svh - 24px);overflow-y:auto;padding:24px 18px}
+    }
+    @media(max-width:420px){
+      .marca-texto span{max-width:112px;font-size:8px}.portal-topo{font-size:10px;padding:0 7px}
+      .painel-identidade small{display:none}.painel-topo{padding:7px 9px}
+      .painel-menu-toggle{font-size:10px;padding:7px 8px}.painel-conteudo{width:calc(100% - 16px)}
+      .pmesp-dashboard-kpis,.pm-stats{gap:7px}.pmesp-kpi strong{font-size:20px}
+      .painel-conteudo .p5-albuns-grid,.painel-conteudo .p5-destaques,.painel-conteudo .p5-fotos-grid,.painel-conteudo .gi-tabs{grid-template-columns:minmax(0,1fr)}
+      .cc-item{padding:10px}
+    }
+    @media(orientation:landscape) and (max-height:520px) and (max-width:900px){
+      .login-caixa{max-height:calc(100svh - 12px);padding:16px}.painel-menu{max-height:45vh}.hero{min-height:calc(100svh - 64px)}
+    }
+
 </style>
 </head>
 
@@ -1195,7 +1277,8 @@
       </div>
     </a>
 
-    <nav aria-label="Menu principal">
+    <button class="menu-mobile-toggle" id="menuMobileToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menuPublico"><span></span><span></span><span></span></button>
+    <nav id="menuPublico" aria-label="Menu principal">
       <a href="#" id="menuInicioPublica">Início</a>
 
       <div class="menu-institucional" id="menuInstitucional">
@@ -1376,10 +1459,10 @@
   <section class="painel-demo" id="painelDemo" aria-label="Painel demonstrativo">
     <header class="painel-topo">
       <div class="painel-identidade"><img src="logo.webp" alt=""><div>PORTAL DO PM<small>ÁREA RESTRITA · ROTA</small></div></div>
-      <button class="painel-sair" id="sairPainel" type="button">Sair</button>
+      <div class="painel-topo-acoes"><button class="painel-menu-toggle" id="painelMenuToggle" type="button" aria-expanded="false" aria-controls="menuLateralPainel">☰ MENU</button><button class="painel-sair" id="sairPainel" type="button">Sair</button></div>
     </header>
     <div class="painel-corpo">
-      <aside class="painel-menu">
+      <aside class="painel-menu" id="menuLateralPainel">
         <strong>MENU DO PERFIL</strong>
         <button class="menu-link ativo" id="abrirInicio" type="button">▦ &nbsp; Painel PMESP</button>
 
@@ -3250,6 +3333,7 @@ Comando de Policiamento de Choque
       const salaNecessaria=salaPorPagina[id];
       if(salaNecessaria&&!usuarioDemo?.isAdmin&&!usuarioSalasAcesso.includes(salaNecessaria)){alert("Seu usuário não possui autorização para acessar a sala "+salaNecessaria+". A função deve estar atribuída no Registro de Efetivo.");return;}
       document.querySelectorAll("[data-page-view]").forEach(secao => secao.hidden = secao.id !== id);
+      if(menuLateralPainel&&window.matchMedia("(max-width: 900px)").matches){menuLateralPainel.classList.remove("aberto");painelMenuToggle?.setAttribute("aria-expanded","false");if(painelMenuToggle)painelMenuToggle.textContent="☰ MENU";}
       if(id==="paginaCentralPendencias")cpCarregarPendencias().catch(e=>console.error("Central de Pendências:",e));
       if(id==="paginaRelatorioGerencial")rgCarregar();
       document.querySelectorAll(".menu-link,.menu-subitem").forEach(botao => botao.classList.remove("ativo"));
@@ -3286,6 +3370,38 @@ Comando de Policiamento de Choque
        if (id === "paginaControleServico") rpAbrirControleServico().catch(error=>{console.error("Controle de Serviço:",error);document.getElementById("rpLista").innerHTML='<div class="rp-vazio">Não foi possível carregar o controle de serviço: '+reEsc(error?.message||"erro desconhecido")+'</div>';});
       if (id === "paginaMapaForca") { document.getElementById("mapaData").value=pmHojeISO(); carregarMapasForca(); }
        const p3TipoPorPagina={paginaEscalaServico:"escala",paginaOperacoes:"operacao",paginaOrdemServico:"os",paginaPlanejamentoOperacional:"planejamento",paginaRelatoriosOperacionais:"relatorio",paginaHistoricoOperacoes:"historico"};if(p3TipoPorPagina[id])p3Carregar(p3TipoPorPagina[id]);
+    }
+
+
+    const menuMobileToggle=document.getElementById("menuMobileToggle");
+    const menuPublico=document.getElementById("menuPublico");
+    if(menuMobileToggle&&menuPublico){
+      menuMobileToggle.addEventListener("click",()=>{
+        const headerPublico=document.querySelector("body>header");
+        const aberto=headerPublico.classList.toggle("mobile-nav-open");
+        menuMobileToggle.setAttribute("aria-expanded",String(aberto));
+        menuMobileToggle.setAttribute("aria-label",aberto?"Fechar menu":"Abrir menu");
+      });
+      menuPublico.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
+        document.querySelector("body>header").classList.remove("mobile-nav-open");
+        menuMobileToggle.setAttribute("aria-expanded","false");
+      }));
+      document.addEventListener("click",e=>{
+        const headerPublico=document.querySelector("body>header");
+        if(headerPublico&&!headerPublico.contains(e.target)){
+          headerPublico.classList.remove("mobile-nav-open");
+          menuMobileToggle.setAttribute("aria-expanded","false");
+        }
+      });
+    }
+    const painelMenuToggle=document.getElementById("painelMenuToggle");
+    const menuLateralPainel=document.getElementById("menuLateralPainel");
+    if(painelMenuToggle&&menuLateralPainel){
+      painelMenuToggle.addEventListener("click",()=>{
+        const aberto=menuLateralPainel.classList.toggle("aberto");
+        painelMenuToggle.setAttribute("aria-expanded",String(aberto));
+        painelMenuToggle.textContent=aberto?"× FECHAR MENU":"☰ MENU";
+      });
     }
 
     document.querySelectorAll(".menu-grupo-titulo").forEach(botao => {
