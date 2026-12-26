@@ -2256,7 +2256,7 @@ Comando de Policiamento de Choque
         if(usuarioConjuntosAcesso.includes("Chefe de Seções"))usuarioSalasAcesso=["P1","P2","P3","P4","P5"];
       }
       const tem=(x)=>usuarioConjuntosAcesso.includes(x);
-      const p1=tem("P1")||tem("Chefe de Seções"),p2=tem("P2")||tem("Chefe de Seções"),p3=tem("P3")||tem("Chefe de Seções"),p4=tem("P4")||tem("Chefe de Seções"),p5=tem("P5")||tem("Chefe de Seções");
+      const p1=usuarioSalasAcesso.includes("P1")||tem("Chefe de Seções"),p2=usuarioSalasAcesso.includes("P2")||tem("Chefe de Seções"),p3=usuarioSalasAcesso.includes("P3")||tem("Chefe de Seções"),p4=usuarioSalasAcesso.includes("P4")||tem("Chefe de Seções"),p5=usuarioSalasAcesso.includes("P5")||tem("Chefe de Seções");
       const cmd=tem("Comandante")||tem("Subcomandante");
       ["P1","P2","P3","P4","P5"].forEach(sala=>{const menu=document.getElementById("menuGrupo"+sala);if(menu)menu.hidden=!({P1:p1,P2:p2,P3:true,P4:true,P5:p5}[sala]);});
       // Efetivo Geral: P3 e P4 em consulta, Mapa Força com cadastro, RSO completo.

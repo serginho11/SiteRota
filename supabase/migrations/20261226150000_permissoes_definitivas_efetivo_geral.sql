@@ -110,8 +110,8 @@ for each row execute function public.rota_sync_registro_efetivo_conjuntos();
 do $$
 declare r record;
 begin
-  for r in select distinct profile_id from public.registro_efetivo where profile_id is not null loop
-    perform public.rota_sincronizar_conjuntos_usuario(r.profile_id);
+  for r in select id from public.profiles loop
+    perform public.rota_sincronizar_conjuntos_usuario(r.id);
   end loop;
 end $$;
 
@@ -123,6 +123,24 @@ as $$
     or exists (
       select 1 from public.usuario_conjuntos_acesso a
       where a.user_id=auth.uid() and a.conjunto=p_conjunto
+    )
+    or exists (
+      select 1
+      from public.registro_efetivo re
+      left join public.profiles p on p.id=auth.uid()
+      where coalesce(re.status,'Ativo') in ('Ativo','ativo','ACTIVE','Active')
+        and (re.profile_id=auth.uid() or (p.discord_user_id is not null and re.discord_id=p.discord_user_id))
+        and case p_conjunto
+          when 'P1' then lower(coalesce(re.funcao,'')) ~ '(^|[^a-z0-9])p1([^a-z0-9]|$)'
+          when 'P2' then lower(coalesce(re.funcao,'')) ~ '(^|[^a-z0-9])p2([^a-z0-9]|$)'
+          when 'P3' then lower(coalesce(re.funcao,'')) ~ '(^|[^a-z0-9])p3([^a-z0-9]|$)'
+          when 'P4' then lower(coalesce(re.funcao,'')) ~ '(^|[^a-z0-9])p4([^a-z0-9]|$)'
+          when 'P5' then lower(coalesce(re.funcao,'')) ~ '(^|[^a-z0-9])p5([^a-z0-9]|$)|ccomsoc|cco|msoc'
+          when 'Chefe de Seções' then lower(coalesce(re.funcao,'')) like '%chefe de secao%' or lower(coalesce(re.funcao,'')) like '%chefe de seção%'
+          when 'Comandante' then (lower(coalesce(re.funcao,'')) like '%comando aguiar%' or lower(coalesce(re.funcao,'')) like '%comandante%') and lower(coalesce(re.funcao,'')) not like '%subcomandante%'
+          when 'Subcomandante' then lower(coalesce(re.funcao,'')) like '%subcomando aguiar%' or lower(coalesce(re.funcao,'')) like '%subcomandante%'
+          else false
+        end
     )
   );
 $$;
