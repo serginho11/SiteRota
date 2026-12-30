@@ -3931,6 +3931,9 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
     document.getElementById("foData").addEventListener("input",foPreview);
     document.getElementById("buscaFolhaOcorrencia").addEventListener("input",e=>foRender(e.target.value));
     const foVisualModal=document.getElementById("modalVisualizarFolhaOcorrencia"),foFecharVisual=()=>foVisualModal.classList.remove("aberto");
+    // Garante que a visualização de uma folha nunca apareça sozinha ao carregar/atualizar o portal.
+    foVisualModal.classList.remove("aberto");
+    foModal.classList.remove("aberto");
     document.getElementById("fecharVisualizacaoFolhaOcorrencia").addEventListener("click",foFecharVisual);
     document.getElementById("fecharVisualizacaoFolhaOcorrenciaRodape").addEventListener("click",foFecharVisual);
     foVisualModal.addEventListener("click",e=>{if(e.target===foVisualModal)foFecharVisual();});
