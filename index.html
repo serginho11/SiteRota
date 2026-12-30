@@ -657,7 +657,7 @@
     }
 
 
-    .rp-vinculo-fo{display:flex;flex-direction:column;gap:7px;padding:12px;border:1px solid #444;background:#151518}.rp-vinculo-fo>small,.rp-vinculo-resultados small{color:#aaa;font-size:11px}.rp-vinculo-fo input{width:100%;padding:10px;border:1px solid #555;background:#202024;color:#fff}.rp-vinculo-resultados{display:grid;gap:6px;max-height:190px;overflow:auto}.rp-vinculo-opcao{display:flex;flex-direction:column;gap:3px;text-align:left;padding:9px;border:1px solid #444;background:#202024;color:#fff;cursor:pointer}.rp-vinculo-opcao:hover{border-color:#bd1e2d}.rp-vinculo-opcao span,.rp-vinculo-opcao small{font-size:11px;color:#bbb}.rp-vinculo-selecionada{padding:9px;border:1px solid #477b57;background:#17251b;color:#d9f4df;display:flex;flex-direction:column;gap:3px}.rp-vinculo-selecionada span{font-size:11px}.rp-doc-folha button{margin-top:10px}
+    .rp-vinculo-fo{display:flex;flex-direction:column;gap:7px;padding:12px;border:1px solid #444;background:#151518}.rp-vinculo-menu{border:0}.rp-vinculo-menu summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;color:#f2f2f2;font-weight:900;font-size:12px;letter-spacing:.4px;padding:5px 2px}.rp-vinculo-menu summary::-webkit-details-marker{display:none}.rp-vinculo-menu summary:after{content:"＋";font-size:18px;color:#d23b48}.rp-vinculo-menu[open] summary:after{content:"−"}.rp-vinculo-menu summary span{margin-left:auto;color:#aaa;font-size:10px;font-weight:600}.rp-vinculo-conteudo{display:flex;flex-direction:column;gap:8px;padding-top:12px}.rp-vinculo-conteudo>small,.rp-vinculo-resultados small{color:#aaa;font-size:11px}.rp-vinculo-label{font-size:11px;color:#ccc}.rp-vinculo-fo input{width:100%;padding:10px;border:1px solid #555;background:#202024;color:#fff}.rp-vinculo-resultados{display:grid;gap:6px;max-height:190px;overflow:auto}.rp-vinculo-opcao{display:flex;flex-direction:column;gap:3px;text-align:left;padding:9px;border:1px solid #444;background:#202024;color:#fff;cursor:pointer}.rp-vinculo-opcao:hover{border-color:#bd1e2d}.rp-vinculo-opcao span,.rp-vinculo-opcao small{font-size:11px;color:#bbb}.rp-vinculo-selecionada{padding:9px;border:1px solid #477b57;background:#17251b;color:#d9f4df;display:flex;flex-direction:column;gap:3px}.rp-vinculo-selecionada span{font-size:11px}.rp-doc-folha button{margin-top:10px}
     /* Relatório de Patrulha — módulo demonstrativo */
     .rp-secao { margin-top:34px; padding-top:26px; border-top:2px solid #45454a; }
     .rp-cabecalho { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; }
@@ -2114,10 +2114,15 @@ Comando de Policiamento de Choque
           <label class="bi-campo full">Ocorrências — histórico cronológico<textarea id="rpOcorrencias" placeholder="Ex.:\nÀs 19h47 - A equipe encontrava-se em organização pela Base Aguiar.\n\nÀs 19h50 - A equipe deslocou-se com destino à área de atuação..." required></textarea></label>
           <label class="bi-campo full">Observação<textarea id="rpObservacao" placeholder="Ex.: A viatura do Comando 10 Lota encontrava-se em manutenção."></textarea></label>
           <div class="bi-campo full rp-vinculo-fo">
-            <strong>FOLHA DE OCORRÊNCIA VINCULADA (OPCIONAL)</strong>
-            <small>Pesquise pelo número da folha, nome de quem assinou ou integrante da equipe e selecione o documento correspondente.</small>
-            <input id="rpBuscaFolha" type="search" placeholder="Clique para ver as últimas 24h ou digite o número completo de uma folha antiga..." autocomplete="off">
-            <div id="rpResultadosFolha" class="rp-vinculo-resultados"><small>Digite para localizar uma Folha de Ocorrência.</small></div>
+            <details class="rp-vinculo-menu">
+              <summary>＋ VINCULAR FOLHA DE OCORRÊNCIA <span>(OPCIONAL)</span></summary>
+              <div class="rp-vinculo-conteudo">
+                <small>As folhas das últimas 24 horas aparecem automaticamente. Para localizar uma folha mais antiga, informe o número completo e exato.</small>
+                <label class="rp-vinculo-label" for="rpBuscaFolha">Número da Folha de Ocorrência</label>
+                <input id="rpBuscaFolha" type="search" placeholder="Digite o número completo da folha antiga..." autocomplete="off">
+                <div id="rpResultadosFolha" class="rp-vinculo-resultados"><small>As folhas recentes aparecerão aqui.</small></div>
+              </div>
+            </details>
             <input id="rpFolhaOcorrenciaId" type="hidden">
             <div id="rpFolhaSelecionada" class="rp-vinculo-selecionada" hidden></div>
             <button id="rpRemoverFolha" class="bi-botao secundario" type="button" hidden>Remover vínculo</button>
