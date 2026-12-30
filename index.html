@@ -3817,7 +3817,7 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
     const foHoje=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
     const foDataBR=iso=>{if(!iso)return "—";const [a,m,d]=iso.split("-");return d+"/"+m+"/"+a;};
     const foNumero=()=>{const n=foMemoria.reduce((m,r)=>Math.max(m,Number(r.sequencia)||0),0)+1;return {sequencia:n,numero:"FO-1BPCHQ-ROTA-"+String(n).padStart(3,"0")+"/"+new Date().getFullYear()};};
-    const foLerCampos=()=>Object.fromEntries(foCampos.map(id=>[id.replace(/^fo/,"").replace(/[A-Z]/g,m=>"_"+m.toLowerCase()).replace(/^_/,"").toLowerCase(),document.getElementById(id).value.trim()]));
+    const foLerCampos=()=>Object.fromEntries(foCampos.map(id=>[id.replace(/^fo/,"").replace(/[A-Z]/g,m=>"_"+m.toLowerCase()).replace(/^_/,"").toLowerCase().replace(/([a-z])([123])$/,"$1_$2"),document.getElementById(id).value.trim()]));
     function foTexto(r){return ["Policia Militar do Estado de São Paulo","Comando de Policiamento de Choque","1º BPChq - ROTA","","Data: "+foDataBR(r.data),"Equipe: "+(r.equipe||"—"),"Viatura: "+(r.viatura||"—"),"",...([1,2,3].flatMap(i=>["QRU: "+(r["qru_"+i]||""),"QTR: "+(r["qtr_"+i]||""),"QTH: "+(r["qth_"+i]||""),"------"]))].join("\n");}
     async function foCarregar(){
       const {data,error}=await supabaseClient.from("folhas_ocorrencia").select("*").order("created_at",{ascending:false});
