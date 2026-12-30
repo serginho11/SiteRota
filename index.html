@@ -3731,15 +3731,19 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
       document.getElementById("rpPreviewCabecalho").textContent="RELATÓRIO DE PATRULHA — 1º BPChq - ROTA";document.getElementById("rpPreviewTexto").textContent=rpTexto(r);
     }
     async function rpCarregarFolhasVinculaveis(){
-      const {data,error}=await supabaseClient.from("folhas_ocorrencia").select("id,numero,data,equipe,viatura,assinatura_nome,assinatura_patente,registrado_por_nome").order("created_at",{ascending:false}).limit(500);
+      const {data,error}=await supabaseClient.from("folhas_ocorrencia").select("id,numero,data,equipe,viatura,assinatura_nome,assinatura_patente,registrado_por_nome,created_at").order("created_at",{ascending:false}).limit(500);
       if(error)throw error;rpFolhasCache=data||[];
     }
     function rpMostrarFolhas(filtro=""){
       const alvo=document.getElementById("rpResultadosFolha");if(!alvo)return;
       const termo=String(filtro||"").trim().toLocaleLowerCase("pt-BR");
-      if(!termo){alvo.innerHTML="<small>Digite para localizar uma Folha de Ocorrência.</small>";return;}
-      const itens=rpFolhasCache.filter(f=>[f.numero,f.equipe,f.assinatura_nome,f.assinatura_patente,f.registrado_por_nome].join(" ").toLocaleLowerCase("pt-BR").includes(termo)).slice(0,20);
-      alvo.innerHTML=itens.length?itens.map(f=>'<button type="button" class="rp-vinculo-opcao" data-rp-folha="'+escapeHTML(f.id)+'"><strong>'+escapeHTML(f.numero||"Folha sem número")+'</strong><span>'+escapeHTML(f.assinatura_nome||f.registrado_por_nome||"Autor não informado")+' · '+escapeHTML(rpDataBR(f.data))+'</span><small>'+escapeHTML(f.equipe||"Equipe não informada")+' · VTR '+escapeHTML(f.viatura||"—")+'</small></button>').join(""):"<small>Nenhuma folha encontrada com esse nome ou número.</small>";
+      const limite24h=Date.now()-(24*60*60*1000);
+      const base=termo
+        ?rpFolhasCache.filter(f=>[f.numero,f.equipe,f.assinatura_nome,f.assinatura_patente,f.registrado_por_nome].join(" ").toLocaleLowerCase("pt-BR").includes(termo))
+        :rpFolhasCache.filter(f=>f.created_at&&new Date(f.created_at).getTime()>=limite24h);
+      const itens=base.slice(0,termo?30:50);
+      const titulo=termo?"RESULTADOS DA PESQUISA":"FOLHAS REGISTRADAS NAS ÚLTIMAS 24 HORAS";
+      alvo.innerHTML='<div class="rp-vinculo-lista-titulo">'+titulo+'</div>'+(itens.length?itens.map(f=>'<button type="button" class="rp-vinculo-opcao" data-rp-folha="'+escapeHTML(f.id)+'"><strong>'+escapeHTML(f.numero||"Folha sem número")+'</strong><span>'+escapeHTML(f.assinatura_nome||f.registrado_por_nome||"Autor não informado")+' · '+escapeHTML(rpDataBR(f.data))+'</span><small>'+escapeHTML(f.equipe||"Equipe não informada")+' · VTR '+escapeHTML(f.viatura||"—")+'</small></button>').join(""):'<small>'+(termo?"Nenhuma folha encontrada com esse nome ou número.":"Nenhuma Folha de Ocorrência foi registrada nas últimas 24 horas. Você pode pesquisar por número, nome ou equipe.")+'</small>');
       alvo.querySelectorAll("[data-rp-folha]").forEach(btn=>btn.addEventListener("click",()=>rpSelecionarFolha(btn.dataset.rpFolha)));
     }
     function rpSelecionarFolha(id){
@@ -3772,7 +3776,7 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
         document.getElementById("tituloModalRelatorioPatrulha").textContent="EDITAR RELATÓRIO DE PATRULHA";
         form.querySelector('button[type="submit"]').textContent="SALVAR ALTERAÇÕES";
       }else{document.getElementById("rpData").value=rpHojeISO();document.getElementById("tituloModalRelatorioPatrulha").textContent="NOVO RELATÓRIO DE PATRULHA";form.querySelector('button[type="submit"]').textContent="SALVAR RELATÓRIO";}
-      rpAtualizarPreview();rpModal.classList.add("aberto");
+      rpMostrarFolhas(document.getElementById("rpBuscaFolha").value);rpAtualizarPreview();rpModal.classList.add("aberto");
     }
     function rpMontarLista(lista,itens,vazio){
       if(!lista)return;
@@ -3828,6 +3832,8 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
     document.addEventListener("keydown",e=>{if(e.key==="Escape")fecharVisualizarRP();});
     document.getElementById("novoRelatorioPatrulha").addEventListener("click",rpAbrirModal);
     document.getElementById("rpBuscaFolha").addEventListener("input",e=>rpMostrarFolhas(e.target.value));
+    document.getElementById("rpBuscaFolha").addEventListener("focus",e=>rpMostrarFolhas(e.target.value));
+    document.getElementById("rpBuscaFolha").addEventListener("click",e=>rpMostrarFolhas(e.target.value));
     document.getElementById("rpRemoverFolha").addEventListener("click",rpLimparFolha);
     document.getElementById("fecharModalRelatorioPatrulha").addEventListener("click",()=>rpModal.classList.remove("aberto"));
     document.getElementById("cancelarRelatorioPatrulha").addEventListener("click",()=>rpModal.classList.remove("aberto"));
