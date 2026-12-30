@@ -2132,20 +2132,13 @@ Comando de Policiamento de Choque
       <form id="formFolhaOcorrencia">
         <div class="bi-form-grid">
           <label class="bi-campo">Data<input id="foData" type="date" required></label>
-          <label class="bi-campo">Viatura<input id="foViatura" type="text" placeholder="Ex.: 91000 Comando Aguiar" required></label>
-          <label class="bi-campo full">Equipe<input id="foEquipe" type="text" placeholder="Ex.: Ten. Coronel Carlos | 1º Sgt Pinho | Major PM Batista" required></label>
-          <div class="bi-campo full"><strong>REGISTRO DE OCORRÊNCIAS</strong></div>
-          <label class="bi-campo full">QRU — 1<textarea id="foQru1" placeholder="Descreva a ocorrência..." rows="2"></textarea></label>
-          <label class="bi-campo full">QTR — 1<input id="foQtr1" type="text" placeholder="Horário / período"></label>
-          <label class="bi-campo full">QTH — 1<input id="foQth1" type="text" placeholder="Local da ocorrência"></label>
-          <div class="bi-campo full"><hr></div>
-          <label class="bi-campo full">QRU — 2<textarea id="foQru2" placeholder="Descreva a ocorrência..." rows="2"></textarea></label>
-          <label class="bi-campo full">QTR — 2<input id="foQtr2" type="text" placeholder="Horário / período"></label>
-          <label class="bi-campo full">QTH — 2<input id="foQth2" type="text" placeholder="Local da ocorrência"></label>
-          <div class="bi-campo full"><hr></div>
-          <label class="bi-campo full">QRU — 3<textarea id="foQru3" placeholder="Descreva a ocorrência..." rows="2"></textarea></label>
-          <label class="bi-campo full">QTR — 3<input id="foQtr3" type="text" placeholder="Horário / período"></label>
-          <label class="bi-campo full">QTH — 3<input id="foQth3" type="text" placeholder="Local da ocorrência"></label>
+          <label class="bi-campo full">RSO de referência<select id="foRso"><option value="">Selecione um RSO para importar equipe e viatura</option></select><small>Ao selecionar, equipe e viatura serão preenchidas automaticamente.</small></label>
+          <label class="bi-campo">Viatura<input id="foViatura" type="text" readonly placeholder="Selecione um RSO" required></label>
+          <label class="bi-campo">Equipe<input id="foEquipe" type="text" readonly placeholder="Selecione um RSO" required></label>
+          <div class="bi-campo full"><strong>REGISTRO DE OCORRÊNCIAS</strong><small>Adicione quantos registros forem necessários. Cada bloco contém QRU, QTR e QTH.</small></div>
+          <div id="foOcorrenciasLista" class="bi-campo full"></div>
+          <div class="bi-campo full"><button class="bi-botao secundario" id="foAdicionarOcorrencia" type="button">＋ Adicionar ocorrência</button></div>
+          <div class="bi-campo full"><strong>ASSINATURA DIGITAL</strong><div id="foAssinaturaPreview" class="bi-preview"></div></div>
         </div>
         <div class="bi-preview"><small>PRÉ-VISUALIZAÇÃO · FOLHA DE OCORRÊNCIA</small><p id="foPreviewTexto"></p></div>
         <div class="bi-modal-acoes"><button class="bi-botao secundario" id="cancelarFolhaOcorrencia" type="button">Cancelar</button><button class="bi-botao" type="submit">Salvar folha</button></div>
@@ -3810,48 +3803,84 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
     });
 
 
-    // Folha de Ocorrência — módulo P3, persistência compartilhada no Supabase.
-    let foMemoria=[],foEditandoId=null,foSalvando=false;
-    const foCampos=["foData","foEquipe","foViatura","foQru1","foQtr1","foQth1","foQru2","foQtr2","foQth2","foQru3","foQtr3","foQth3"];
+    // Folha de Ocorrência — integrada ao RSO, ocorrências dinâmicas e assinatura autenticada.
+    let foMemoria=[],foEditandoId=null,foSalvando=false,foRsos=[],foOcorrencias=[];
     const foModal=document.getElementById("modalFolhaOcorrencia");
     const foHoje=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
     const foDataBR=iso=>{if(!iso)return "—";const [a,m,d]=iso.split("-");return d+"/"+m+"/"+a;};
     const foNumero=()=>{const n=foMemoria.reduce((m,r)=>Math.max(m,Number(r.sequencia)||0),0)+1;return {sequencia:n,numero:"FO-1BPCHQ-ROTA-"+String(n).padStart(3,"0")+"/"+new Date().getFullYear()};};
-    const foLerCampos=()=>Object.fromEntries(foCampos.map(id=>[id.replace(/^fo/,"").replace(/[A-Z]/g,m=>"_"+m.toLowerCase()).replace(/^_/,"").toLowerCase().replace(/([a-z])([123])$/,"$1_$2"),document.getElementById(id).value.trim()]));
-    function foTexto(r){return ["Policia Militar do Estado de São Paulo","Comando de Policiamento de Choque","1º BPChq - ROTA","","Data: "+foDataBR(r.data),"Equipe: "+(r.equipe||"—"),"Viatura: "+(r.viatura||"—"),"",...([1,2,3].flatMap(i=>["QRU: "+(r["qru_"+i]||""),"QTR: "+(r["qtr_"+i]||""),"QTH: "+(r["qth_"+i]||""),"------"]))].join("\n");}
+    const foAssinante=()=>({nome:usuarioDemo?.nome||"Policial não identificado",patente:usuarioDemo?.patente||usuarioDemo?.posto||"Patente não informada"});
+    const foEquipeRso=r=>[["ENC",r.enc_nome],["MOT",r.mot_nome],["1º AUX",r.primeiro_aux_nome],["2º AUX",r.segundo_aux_nome]].filter(x=>x[1]).map(x=>x[0]+": "+x[1]).join(" | ");
+    async function foCarregarRsos(){
+      const {data,error}=await supabaseClient.from("rsos").select("id,numero,data_operacao,prefixo,enc_nome,mot_nome,primeiro_aux_nome,segundo_aux_nome").order("data_operacao",{ascending:false}).order("created_at",{ascending:false}).limit(500);
+      if(error)throw error;
+      foRsos=data||[];
+      const sel=document.getElementById("foRso"),atual=sel.value;
+      sel.innerHTML='<option value="">Selecione um RSO para importar equipe e viatura</option>'+foRsos.map(r=>'<option value="'+escapeHTML(r.id)+'">'+escapeHTML((r.numero||"RSO sem número")+" · "+foDataBR(r.data_operacao)+" · "+(r.prefixo||"Sem viatura"))+'</option>').join("");
+      if(atual&&foRsos.some(r=>String(r.id)===String(atual)))sel.value=atual;
+    }
+    function foAplicarRso(id){
+      const r=foRsos.find(x=>String(x.id)===String(id));
+      document.getElementById("foEquipe").value=r?foEquipeRso(r):"";
+      document.getElementById("foViatura").value=r?(r.prefixo||""):"";
+      foPreview();
+    }
+    function foRenderOcorrencias(){
+      const root=document.getElementById("foOcorrenciasLista");
+      root.innerHTML=foOcorrencias.map((o,i)=>'<section class="rp-doc-bloco" data-fo-ocorrencia="'+i+'"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><strong>OCORRÊNCIA '+(i+1)+'</strong>'+(foOcorrencias.length>1?'<button class="bi-botao secundario" type="button" data-fo-remover="'+i+'" aria-label="Remover ocorrência">Remover</button>':"")+'</div><label class="bi-campo full">QRU<textarea data-fo-campo="qru" data-fo-index="'+i+'" rows="2" placeholder="Descreva a ocorrência...">'+escapeHTML(o.qru||"")+'</textarea></label><label class="bi-campo full">QTR<input data-fo-campo="qtr" data-fo-index="'+i+'" value="'+escapeHTML(o.qtr||"")+'" placeholder="Horário / período"></label><label class="bi-campo full">QTH<input data-fo-campo="qth" data-fo-index="'+i+'" value="'+escapeHTML(o.qth||"")+'" placeholder="Local da ocorrência"></label></section>').join("");
+      root.querySelectorAll("[data-fo-campo]").forEach(el=>el.addEventListener("input",()=>{foOcorrencias[Number(el.dataset.foIndex)][el.dataset.foCampo]=el.value;foPreview();}));
+      root.querySelectorAll("[data-fo-remover]").forEach(el=>el.addEventListener("click",()=>{foOcorrencias.splice(Number(el.dataset.foRemover),1);if(!foOcorrencias.length)foOcorrencias.push({qru:"",qtr:"",qth:""});foRenderOcorrencias();foPreview();}));
+    }
+    function foLerCampos(){return {data:document.getElementById("foData").value,equipe:document.getElementById("foEquipe").value.trim(),viatura:document.getElementById("foViatura").value.trim(),rso_id:document.getElementById("foRso").value||null,ocorrencias:foOcorrencias.map(o=>({qru:String(o.qru||"").trim(),qtr:String(o.qtr||"").trim(),qth:String(o.qth||"").trim()}))};}
+    function foTexto(r){return ["Polícia Militar do Estado de São Paulo","Comando de Policiamento de Choque","1º BPChq - ROTA","","Data: "+foDataBR(r.data),"Equipe: "+(r.equipe||"—"),"Viatura: "+(r.viatura||"—"),"",...(r.ocorrencias||[]).flatMap((o,i)=>["QRU: "+(o.qru||""),"QTR: "+(o.qtr||""),"QTH: "+(o.qth||""),"------"]), "","Assinado digitalmente por: "+(r.assinatura_nome||foAssinante().nome),"Patente: "+(r.assinatura_patente||foAssinante().patente)].join("\n");}
     async function foCarregar(){
       const {data,error}=await supabaseClient.from("folhas_ocorrencia").select("*").order("created_at",{ascending:false});
       if(error)throw error;
-      foMemoria=(data||[]).map(x=>({...x,registradoPorId:x.registrado_por||null,registradoPor:x.registrado_por_nome||"Policial",sequencia:Number(String(x.numero||"").match(/-(\d+)\//)?.[1])||0}));
+      foMemoria=(data||[]).map(x=>({...x,ocorrencias:Array.isArray(x.ocorrencias)?x.ocorrencias:[1,2,3].map(i=>({qru:x["qru_"+i]||"",qtr:x["qtr_"+i]||"",qth:x["qth_"+i]||""})),registradoPorId:x.registrado_por||null,registradoPor:x.assinatura_nome||x.registrado_por_nome||"Policial",sequencia:Number(String(x.numero||"").match(/-(\d+)\//)?.[1])||0}));
       foRender(document.getElementById("buscaFolhaOcorrencia").value||"");
     }
-    function foPreview(){const r=foLerCampos();document.getElementById("foPreviewTexto").textContent=foTexto({data:r.data,equipe:r.equipe,viatura:r.viatura,...r});}
-    function foAbrir(id=null){
-      foEditandoId=id;const form=document.getElementById("formFolhaOcorrencia");form.reset();const r=id?foMemoria.find(x=>String(x.id)===String(id)):null;
-      if(r){foCampos.forEach(c=>{const k=c.replace(/^fo/,"").replace(/[A-Z]/g,m=>"_"+m.toLowerCase()).replace(/^_/,"").toLowerCase();document.getElementById(c).value=r[k]||"";});document.getElementById("tituloModalFolhaOcorrencia").textContent="EDITAR FOLHA DE OCORRÊNCIA";form.querySelector('[type="submit"]').textContent="SALVAR ALTERAÇÕES";}
-      else{document.getElementById("foData").value=foHoje();document.getElementById("tituloModalFolhaOcorrencia").textContent="NOVA FOLHA DE OCORRÊNCIA";form.querySelector('[type="submit"]').textContent="SALVAR FOLHA";}
-      foPreview();foModal.classList.add("aberto");
+    function foPreview(){
+      const r=foLerCampos(),a=foAssinante();
+      document.getElementById("foPreviewTexto").textContent=foTexto({...r,assinatura_nome:a.nome,assinatura_patente:a.patente});
+      document.getElementById("foAssinaturaPreview").innerHTML='<strong>Assinado digitalmente por:</strong><br>'+escapeHTML(a.nome)+'<br>'+escapeHTML(a.patente)+'<br><small>Identidade vinculada à sessão autenticada do Portal ROTA.</small>';
+    }
+    async function foAbrir(id=null){
+      foEditandoId=id;const form=document.getElementById("formFolhaOcorrencia");form.reset();
+      try{await foCarregarRsos();}catch(err){console.error("Falha ao carregar RSOs:",err);alert("Não foi possível carregar os RSOs para seleção. "+(err.message||""));return;}
+      const r=id?foMemoria.find(x=>String(x.id)===String(id)):null;
+      if(r){
+        document.getElementById("foData").value=r.data||foHoje();document.getElementById("foRso").value=r.rso_id||"";
+        document.getElementById("foEquipe").value=r.equipe||"";document.getElementById("foViatura").value=r.viatura||"";
+        foOcorrencias=Array.isArray(r.ocorrencias)?r.ocorrencias.map(o=>({...o})):[1,2,3].map(i=>({qru:r["qru_"+i]||"",qtr:r["qtr_"+i]||"",qth:r["qth_"+i]||""}));
+        document.getElementById("tituloModalFolhaOcorrencia").textContent="EDITAR FOLHA DE OCORRÊNCIA";form.querySelector('[type="submit"]').textContent="SALVAR ALTERAÇÕES";
+      }else{
+        document.getElementById("foData").value=foHoje();document.getElementById("tituloModalFolhaOcorrencia").textContent="NOVA FOLHA DE OCORRÊNCIA";form.querySelector('[type="submit"]').textContent="SALVAR FOLHA";
+        foOcorrencias=[{qru:"",qtr:"",qth:""}];
+      }
+      foRenderOcorrencias();foPreview();foModal.classList.add("aberto");
     }
     function foRender(filtro=""){
       const lista=document.getElementById("listaFolhasOcorrencia"),itens=[...foMemoria].sort((a,b)=>b.sequencia-a.sequencia),termo=String(filtro).toLowerCase();
       document.getElementById("totalFolhasOcorrencia").textContent=itens.length;
-      const filtrados=itens.filter(r=>(r.numero+" "+r.equipe+" "+r.viatura+" "+[1,2,3].map(i=>r["qru_"+i]+" "+r["qtr_"+i]+" "+r["qth_"+i]).join(" ")).toLowerCase().includes(termo));
+      const filtrados=itens.filter(r=>(r.numero+" "+r.equipe+" "+r.viatura+" "+(r.ocorrencias||[]).map(o=>(o.qru||"")+" "+(o.qtr||"")+" "+(o.qth||"")).join(" ")).toLowerCase().includes(termo));
       if(!filtrados.length){lista.innerHTML='<div class="bi-vazio">▤<br><strong>'+(itens.length?"Nenhum resultado encontrado.":"Nenhuma folha de ocorrência registrada.")+'</strong></div>';return;}
-      lista.innerHTML=filtrados.map(r=>'<article class="bi-item rp-card-clicavel" role="button" tabindex="0" data-fo-card="'+escapeHTML(r.id)+'"><div class="bi-item-topo"><div class="bi-numero">'+escapeHTML(r.numero)+'</div><div class="bi-data">'+escapeHTML(foDataBR(r.data))+'</div></div><p><strong>Equipe:</strong> '+escapeHTML(r.equipe||"—")+'<br><strong>Viatura:</strong> '+escapeHTML(r.viatura||"—")+'<br><strong>Assinado por:</strong> '+escapeHTML(r.registradoPor)+'</p>'+(String(r.registradoPorId||"")===String(usuarioDemo?.id||"")?'<div class="bi-item-acoes"><button class="bi-botao secundario" type="button" data-fo-editar="'+escapeHTML(r.id)+'">Editar minha folha</button></div>':"")+'</article>').join("");
+      lista.innerHTML=filtrados.map(r=>'<article class="bi-item rp-card-clicavel" role="button" tabindex="0" data-fo-card="'+escapeHTML(r.id)+'"><div class="bi-item-topo"><div class="bi-numero">'+escapeHTML(r.numero)+'</div><div class="bi-data">'+escapeHTML(foDataBR(r.data))+'</div></div><p><strong>Equipe:</strong> '+escapeHTML(r.equipe||"—")+'<br><strong>Viatura:</strong> '+escapeHTML(r.viatura||"—")+'<br><strong>Assinado por:</strong> '+escapeHTML(r.assinatura_nome||r.registradoPor)+'</p>'+(String(r.registradoPorId||"")===String(usuarioDemo?.id||"")?'<div class="bi-item-acoes"><button class="bi-botao secundario" type="button" data-fo-editar="'+escapeHTML(r.id)+'">Editar minha folha</button></div>':"")+'</article>').join("");
       lista.querySelectorAll("[data-fo-card]").forEach(card=>{const abrir=()=>foVisualizar(card.dataset.foCard);card.addEventListener("click",abrir);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();abrir();}});});
       lista.querySelectorAll("[data-fo-editar]").forEach(btn=>btn.addEventListener("click",e=>{e.stopPropagation();foAbrir(btn.dataset.foEditar);}));
     }
     function foVisualizar(id){
       const r=foMemoria.find(x=>String(x.id)===String(id));if(!r)return;
-      const blocos=[1,2,3].map(i=>'<section class="rp-doc-bloco"><small>REGISTRO '+i+'</small><p><strong>QRU:</strong> '+escapeHTML(r["qru_"+i]||"—")+'<br><strong>QTR:</strong> '+escapeHTML(r["qtr_"+i]||"—")+'<br><strong>QTH:</strong> '+escapeHTML(r["qth_"+i]||"—")+'</p></section>').join("");
-      document.getElementById("conteudoVisualizarFolhaOcorrencia").innerHTML='<article class="rp-documento"><header class="rp-doc-orgao">POLÍCIA MILITAR DO ESTADO DE SÃO PAULO<br>COMANDO DE POLICIAMENTO DE CHOQUE<br>1º BPChq - ROTA</header><h3 class="rp-doc-titulo">FOLHA DE OCORRÊNCIA</h3><div class="rp-doc-numero">Nº '+escapeHTML(r.numero)+'</div><div class="rp-doc-dados"><div class="rp-doc-dado"><small>DATA</small><strong>'+escapeHTML(foDataBR(r.data))+'</strong></div><div class="rp-doc-dado"><small>VIATURA</small><strong>'+escapeHTML(r.viatura||"—")+'</strong></div><div class="rp-doc-dado" style="grid-column:1/-1"><small>EQUIPE</small><strong>'+escapeHTML(r.equipe||"—")+'</strong></div></div>'+blocos+'<footer class="rp-doc-assinatura"><strong>Registrado e assinado por:</strong><br>'+escapeHTML(r.registradoPor)+'<br><small>Registro vinculado ao perfil autenticado no Portal do PM.</small></footer></article>';
+      const blocos=(r.ocorrencias||[]).map((o,i)=>'<section class="rp-doc-bloco"><small>OCORRÊNCIA '+(i+1)+'</small><p><strong>QRU:</strong> '+escapeHTML(o.qru||"—")+'<br><strong>QTR:</strong> '+escapeHTML(o.qtr||"—")+'<br><strong>QTH:</strong> '+escapeHTML(o.qth||"—")+'</p></section>').join("");
+      document.getElementById("conteudoVisualizarFolhaOcorrencia").innerHTML='<article class="rp-documento"><header class="rp-doc-orgao">POLÍCIA MILITAR DO ESTADO DE SÃO PAULO<br>COMANDO DE POLICIAMENTO DE CHOQUE<br>1º BPChq - ROTA</header><h3 class="rp-doc-titulo">FOLHA DE OCORRÊNCIA</h3><div class="rp-doc-numero">Nº '+escapeHTML(r.numero)+'</div><div class="rp-doc-dados"><div class="rp-doc-dado"><small>DATA</small><strong>'+escapeHTML(foDataBR(r.data))+'</strong></div><div class="rp-doc-dado"><small>VIATURA</small><strong>'+escapeHTML(r.viatura||"—")+'</strong></div><div class="rp-doc-dado" style="grid-column:1/-1"><small>EQUIPE</small><strong>'+escapeHTML(r.equipe||"—")+'</strong></div></div>'+blocos+'<footer class="rp-doc-assinatura"><strong>Assinado digitalmente por:</strong><br>'+escapeHTML(r.assinatura_nome||r.registradoPor)+'<br>'+escapeHTML(r.assinatura_patente||"Patente não informada")+'<br><small>Identidade vinculada ao perfil autenticado no Portal ROTA.</small></footer></article>';
       document.getElementById("modalVisualizarFolhaOcorrencia").classList.add("aberto");
     }
     document.getElementById("novaFolhaOcorrencia").addEventListener("click",()=>foAbrir());
     document.getElementById("fecharModalFolhaOcorrencia").addEventListener("click",()=>foModal.classList.remove("aberto"));
     document.getElementById("cancelarFolhaOcorrencia").addEventListener("click",()=>foModal.classList.remove("aberto"));
     foModal.addEventListener("click",e=>{if(e.target===foModal)foModal.classList.remove("aberto");});
-    foCampos.forEach(id=>document.getElementById(id).addEventListener("input",foPreview));
+    document.getElementById("foRso").addEventListener("change",e=>foAplicarRso(e.target.value));
+    document.getElementById("foAdicionarOcorrencia").addEventListener("click",()=>{foOcorrencias.push({qru:"",qtr:"",qth:""});foRenderOcorrencias();foPreview();});
+    document.getElementById("foData").addEventListener("input",foPreview);
     document.getElementById("buscaFolhaOcorrencia").addEventListener("input",e=>foRender(e.target.value));
     const foVisualModal=document.getElementById("modalVisualizarFolhaOcorrencia"),foFecharVisual=()=>foVisualModal.classList.remove("aberto");
     document.getElementById("fecharVisualizacaoFolhaOcorrencia").addEventListener("click",foFecharVisual);
@@ -3861,12 +3890,18 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
     document.getElementById("formFolhaOcorrencia").addEventListener("submit",async e=>{
       e.preventDefault();if(foSalvando)return;foSalvando=true;const btn=e.currentTarget.querySelector('[type="submit"]');btn.disabled=true;btn.textContent="SALVANDO...";
       try{
-        const v=foLerCampos();
-        if(foEditandoId){const original=foMemoria.find(r=>String(r.id)===String(foEditandoId));if(!original||String(original.registradoPorId)!==String(usuarioDemo?.id))throw new Error("Somente o autor pode editar esta folha.");const {error}=await supabaseClient.from("folhas_ocorrencia").update({data:v.data,equipe:v.equipe,viatura:v.viatura,qru_1:v.qru_1,qtr_1:v.qtr_1,qth_1:v.qth_1,qru_2:v.qru_2,qtr_2:v.qtr_2,qth_2:v.qth_2,qru_3:v.qru_3,qtr_3:v.qtr_3,qth_3:v.qth_3}).eq("id",foEditandoId).eq("registrado_por",usuarioDemo.id);if(error)throw error;}
-        else{const n=foNumero();const {error}=await supabaseClient.from("folhas_ocorrencia").insert({numero:n.numero,data:v.data,equipe:v.equipe,viatura:v.viatura,qru_1:v.qru_1,qtr_1:v.qtr_1,qth_1:v.qth_1,qru_2:v.qru_2,qtr_2:v.qtr_2,qth_2:v.qth_2,qru_3:v.qru_3,qtr_3:v.qtr_3,qth_3:v.qth_3,registrado_por:usuarioDemo.id,registrado_por_nome:usuarioDemo.nome||"Policial"});if(error)throw error;}
+        const v=foLerCampos(),a=foAssinante();
+        if(!v.rso_id)throw new Error("Selecione o RSO de referência para importar a equipe e a viatura.");
+        if(!v.ocorrencias.length)throw new Error("Adicione pelo menos uma ocorrência.");
+        const payload={rso_id:v.rso_id,numero:foEditandoId?undefined:foNumero().numero,data:v.data,equipe:v.equipe,viatura:v.viatura,ocorrencias:v.ocorrencias,assinatura_nome:a.nome,assinatura_patente:a.patente,registrado_por:usuarioDemo.id,registrado_por_nome:usuarioDemo.nome||"Policial"};
+        if(foEditandoId){
+          const original=foMemoria.find(r=>String(r.id)===String(foEditandoId));if(!original||String(original.registradoPorId)!==String(usuarioDemo?.id))throw new Error("Somente o autor pode editar esta folha.");
+          delete payload.numero;delete payload.registrado_por;delete payload.registrado_por_nome;
+          const {error}=await supabaseClient.from("folhas_ocorrencia").update(payload).eq("id",foEditandoId).eq("registrado_por",usuarioDemo.id);if(error)throw error;
+        }else{const {error}=await supabaseClient.from("folhas_ocorrencia").insert(payload);if(error)throw error;}
         await foCarregar();foEditandoId=null;foModal.classList.remove("aberto");alert("Folha de Ocorrência salva com sucesso.");
       }catch(error){console.error("Erro ao salvar Folha de Ocorrência:",error);alert("Não foi possível salvar a folha no banco. "+(error.message||""));}
-      finally{foSalvando=false;btn.disabled=false;btn.textContent="SALVAR FOLHA";}
+      finally{foSalvando=false;btn.disabled=false;btn.textContent=foEditandoId?"SALVAR ALTERAÇÕES":"SALVAR FOLHA";}
     });
 
     // ——— Resultado Operacional ———
