@@ -2116,7 +2116,7 @@ Comando de Policiamento de Choque
           <div class="bi-campo full rp-vinculo-fo">
             <strong>FOLHA DE OCORRÊNCIA VINCULADA (OPCIONAL)</strong>
             <small>Pesquise pelo número da folha, nome de quem assinou ou integrante da equipe e selecione o documento correspondente.</small>
-            <input id="rpBuscaFolha" type="search" placeholder="Pesquisar folha por número ou nome..." autocomplete="off">
+            <input id="rpBuscaFolha" type="search" placeholder="Clique para ver as últimas 24h ou digite o número completo de uma folha antiga..." autocomplete="off">
             <div id="rpResultadosFolha" class="rp-vinculo-resultados"><small>Digite para localizar uma Folha de Ocorrência.</small></div>
             <input id="rpFolhaOcorrenciaId" type="hidden">
             <div id="rpFolhaSelecionada" class="rp-vinculo-selecionada" hidden></div>
@@ -3738,12 +3738,15 @@ document.getElementById("giBuscaAprovados").addEventListener("input",giRenderApr
       const alvo=document.getElementById("rpResultadosFolha");if(!alvo)return;
       const termo=String(filtro||"").trim().toLocaleLowerCase("pt-BR");
       const limite24h=Date.now()-(24*60*60*1000);
+      // Sem número informado: mostrar somente as folhas registradas nas últimas 24 horas.
+      // Com pesquisa: exigir o número completo para localizar folhas mais antigas.
       const base=termo
-        ?rpFolhasCache.filter(f=>[f.numero,f.equipe,f.assinatura_nome,f.assinatura_patente,f.registrado_por_nome].join(" ").toLocaleLowerCase("pt-BR").includes(termo))
+        ?rpFolhasCache.filter(f=>String(f.numero||"").trim().toLocaleLowerCase("pt-BR")===termo)
         :rpFolhasCache.filter(f=>f.created_at&&new Date(f.created_at).getTime()>=limite24h);
-      const itens=base.slice(0,termo?30:50);
-      const titulo=termo?"RESULTADOS DA PESQUISA":"FOLHAS REGISTRADAS NAS ÚLTIMAS 24 HORAS";
-      alvo.innerHTML='<div class="rp-vinculo-lista-titulo">'+titulo+'</div>'+(itens.length?itens.map(f=>'<button type="button" class="rp-vinculo-opcao" data-rp-folha="'+escapeHTML(f.id)+'"><strong>'+escapeHTML(f.numero||"Folha sem número")+'</strong><span>'+escapeHTML(f.assinatura_nome||f.registrado_por_nome||"Autor não informado")+' · '+escapeHTML(rpDataBR(f.data))+'</span><small>'+escapeHTML(f.equipe||"Equipe não informada")+' · VTR '+escapeHTML(f.viatura||"—")+'</small></button>').join(""):'<small>'+(termo?"Nenhuma folha encontrada com esse nome ou número.":"Nenhuma Folha de Ocorrência foi registrada nas últimas 24 horas. Você pode pesquisar por número, nome ou equipe.")+'</small>');
+      const itens=base.slice(0,termo?10:50);
+      const titulo=termo?"RESULTADO PELO NÚMERO INFORMADO":"FOLHAS REGISTRADAS NAS ÚLTIMAS 24 HORAS";
+      const vazio=termo?"Nenhuma folha encontrada com esse número exato. Confira a numeração e tente novamente.":"Nenhuma Folha de Ocorrência foi registrada nas últimas 24 horas.";
+      alvo.innerHTML='<div class="rp-vinculo-lista-titulo">'+titulo+'</div>'+(itens.length?itens.map(f=>'<button type="button" class="rp-vinculo-opcao" data-rp-folha="'+escapeHTML(f.id)+'"><strong>'+escapeHTML(f.numero||"Folha sem número")+'</strong><span>'+escapeHTML(f.assinatura_nome||f.registrado_por_nome||"Autor não informado")+' · '+escapeHTML(rpDataBR(f.data))+'</span><small>'+escapeHTML(f.equipe||"Equipe não informada")+' · VTR '+escapeHTML(f.viatura||"—")+'</small></button>').join(""):'<small>'+vazio+'</small>');
       alvo.querySelectorAll("[data-rp-folha]").forEach(btn=>btn.addEventListener("click",()=>rpSelecionarFolha(btn.dataset.rpFolha)));
     }
     function rpSelecionarFolha(id){
